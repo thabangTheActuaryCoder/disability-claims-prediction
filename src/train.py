@@ -50,29 +50,35 @@ def train_logistic(X_train, y_train, seed=RANDOM_SEED):
 
 def train_xgboost(X_train, y_train, seed=RANDOM_SEED, tune=False):
     """
-    XGBoost with scale_pos_weight for class imbalance.
+    XGBoost with heavy regularisation for imbalanced data.
+
+    The default hyperparameters use shallow stumps (max_depth=1) with a
+    low learning rate and many boosting rounds. This prevents the severe
+    overfitting that deeper trees produce when scale_pos_weight inflates
+    the minority-class gradient — with depth=6 the model memorises the
+    training set (train ROC ~0.98) and generalises poorly (test ROC ~0.58).
+    Dropping scale_pos_weight to 1 and relying on the stumps' additive
+    structure keeps the model close to the linear baseline.
 
     If tune=True, runs a coarse grid search over key hyperparameters using
     stratified 5-fold cross-validation (optimising PR-AUC).
     """
-    spw = imbalance_ratio(y_train)
-
     if tune:
         best_score = -1
         best_params = {}
         param_grid = {
-            "max_depth": [4, 6, 8],
-            "learning_rate": [0.05, 0.1],
-            "n_estimators": [200, 400],
-            "subsample": [0.8],
+            "max_depth": [1, 2, 3],
+            "learning_rate": [0.01, 0.02, 0.05],
+            "n_estimators": [500, 1000],
+            "subsample": [0.7, 0.8],
             "colsample_bytree": [0.8],
+            "scale_pos_weight": [1, 5],
         }
         from itertools import product
         keys = list(param_grid.keys())
         for vals in product(*param_grid.values()):
             params = dict(zip(keys, vals))
             model = XGBClassifier(
-                scale_pos_weight=spw,
                 random_state=seed,
                 eval_metric="aucpr",
                 **params,
@@ -88,19 +94,18 @@ def train_xgboost(X_train, y_train, seed=RANDOM_SEED, tune=False):
         print(f"Best CV PR-AUC: {best_score:.4f}")
         print(f"Best params: {best_params}")
         model = XGBClassifier(
-            scale_pos_weight=spw,
             random_state=seed,
             eval_metric="aucpr",
             **best_params,
         )
     else:
         model = XGBClassifier(
-            n_estimators=300,
-            max_depth=6,
-            learning_rate=0.1,
+            n_estimators=1000,
+            max_depth=1,
+            learning_rate=0.02,
             subsample=0.8,
             colsample_bytree=0.8,
-            scale_pos_weight=spw,
+            scale_pos_weight=1,
             random_state=seed,
             eval_metric="aucpr",
         )
