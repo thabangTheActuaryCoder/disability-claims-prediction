@@ -22,8 +22,8 @@ Place the CSV at `data/disability_claims.csv` (not committed to git due to size)
 | Model | Approach |
 |---|---|
 | Logistic Regression | Baseline. StandardScaler + balanced class weights. |
-| XGBoost | Gradient-boosted trees with `scale_pos_weight` for imbalance. |
-| DNN (MLPClassifier) | 3-layer feed-forward network (128 → 64 → 32) with SMOTE oversampling. |
+| XGBoost | Depth-1 stumps (1 000 rounds, lr 0.02) — heavy regularisation to prevent overfitting on 3% positives. |
+| DNN (MLPClassifier) | Ensemble of 10 networks (256 → 128 → 64), RandomOverSampler on training fold, single-epoch training. |
 
 ## Project Structure
 
