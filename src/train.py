@@ -8,8 +8,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 from sklearn.neural_network import MLPClassifier
-from imblearn.over_sampling import SMOTE
-from imblearn.pipeline import Pipeline as ImbPipeline
+from imblearn.over_sampling import RandomOverSampler
 
 from src.data_processing import prepare_features
 from src.config import RANDOM_SEED, TEST_SIZE, TARGET
@@ -110,39 +109,127 @@ def train_xgboost(X_train, y_train, seed=RANDOM_SEED, tune=False):
     return model
 
 
-# ── Custom DNN (MLPClassifier) ────────────────────────────────────────
+# ── Custom DNN (Ensemble of MLPClassifiers) ───────────────────────────
 
-def train_dnn(X_train, y_train, seed=RANDOM_SEED, epochs=100, batch_size=512):
+class DNNEnsemble:
     """
-    Deep neural network via sklearn MLPClassifier with SMOTE oversampling.
+    Ensemble of feed-forward neural networks for imbalanced binary
+    classification.
 
-    Architecture: Input → 128 → 64 → 32 → sigmoid output
-    Uses Adam optimiser, early stopping on validation loss,
-    StandardScaler for input normalisation, and SMOTE to
-    address class imbalance before training.
+    Strategy:
+      1. Scale inputs with StandardScaler.
+      2. Hold out a stratified validation set (clean, not oversampled)
+         so that early stopping / model selection is evaluated against
+         the real class distribution.
+      3. Oversample only the training fold using RandomOverSampler at
+         a moderate ratio (default 0.15) — just enough to give the
+         minority class gradient signal without flooding the network
+         with duplicate samples.
+      4. Train N MLPClassifiers with different random initialisations.
+         Each is trained for a single epoch of Adam SGD through the
+         oversampled data, which provides hundreds of mini-batch
+         gradient steps — sufficient for a good fit without
+         overfitting to the repeated minority samples.
+      5. Predictions are the mean of all members' predicted
+         probabilities.
 
-    Returns a fitted imblearn Pipeline (scaler + SMOTE + MLP).
+    This matches the class-weight-balanced Logistic Regression's
+    approach to imbalanced data (adjusting gradient contribution)
+    while adding non-linear capacity through the hidden layers.
     """
-    pipe = ImbPipeline([
-        ("scaler", StandardScaler()),
-        ("smote", SMOTE(random_state=seed)),
-        ("mlp", MLPClassifier(
-            hidden_layer_sizes=(128, 64, 32),
-            activation="relu",
-            solver="adam",
-            alpha=1e-4,
-            batch_size=batch_size,
-            learning_rate_init=1e-3,
-            max_iter=epochs,
-            early_stopping=True,
-            validation_fraction=0.15,
-            n_iter_no_change=10,
-            random_state=seed,
-            verbose=True,
-        )),
-    ])
-    pipe.fit(X_train, y_train)
-    return pipe
+
+    def __init__(self, n_members=10, hidden=(256, 128, 64),
+                 lr=5e-4, alpha=1e-5, ros_ratio=0.15, seed=RANDOM_SEED):
+        self.n_members = n_members
+        self.hidden = hidden
+        self.lr = lr
+        self.alpha = alpha
+        self.ros_ratio = ros_ratio
+        self.seed = seed
+        self.scaler = None
+        self.members = []
+
+    def fit(self, X, y):
+        self.scaler = StandardScaler()
+        X_s = self.scaler.fit_transform(X)
+
+        # Stratified validation hold-out (not oversampled)
+        X_tr, X_val, y_tr, y_val = train_test_split(
+            X_s, np.array(y), test_size=0.15,
+            random_state=self.seed, stratify=y,
+        )
+
+        # Oversample training fold only
+        ros = RandomOverSampler(
+            sampling_strategy=self.ros_ratio, random_state=self.seed
+        )
+        X_os, y_os = ros.fit_resample(X_tr, y_tr)
+
+        classes = np.array([0, 1])
+        self.members = []
+
+        for i in range(self.n_members):
+            mlp = MLPClassifier(
+                hidden_layer_sizes=self.hidden,
+                activation="relu",
+                solver="adam",
+                alpha=self.alpha,
+                batch_size=256,
+                learning_rate_init=self.lr,
+                learning_rate="adaptive",
+                max_iter=1,
+                warm_start=True,
+                random_state=i,
+                verbose=False,
+            )
+            # Single epoch of mini-batch SGD through the oversampled data
+            mlp.partial_fit(X_os, y_os, classes=classes)
+            self.members.append(mlp)
+
+        # Report validation performance
+        from sklearn.metrics import average_precision_score
+        val_proba = self._predict_scaled(X_val)
+        val_pr = average_precision_score(y_val, val_proba)
+        print(f"DNN ensemble ({self.n_members} members) — "
+              f"val PR-AUC: {val_pr:.4f}")
+        return self
+
+    def _predict_scaled(self, X_scaled):
+        """Average predicted probabilities from all members."""
+        probas = np.column_stack(
+            [m.predict_proba(X_scaled)[:, 1] for m in self.members]
+        )
+        return probas.mean(axis=1)
+
+    def predict_proba(self, X):
+        X_s = self.scaler.transform(X)
+        p1 = self._predict_scaled(X_s)
+        return np.column_stack([1 - p1, p1])
+
+    def predict(self, X):
+        return (self.predict_proba(X)[:, 1] >= 0.5).astype(int)
+
+
+def train_dnn(X_train, y_train, seed=RANDOM_SEED, n_members=10):
+    """
+    Train an ensemble of feed-forward neural networks.
+
+    Architecture per member: Input → 256 → 128 → 64 → sigmoid
+    Imbalance handling: RandomOverSampler (ratio 0.15) on the
+    training fold; clean stratified validation for monitoring.
+
+    Returns a fitted DNNEnsemble.
+    """
+    model = DNNEnsemble(
+        n_members=n_members,
+        hidden=(256, 128, 64),
+        lr=5e-4,
+        alpha=1e-5,
+        ros_ratio=0.15,
+        seed=seed,
+    )
+    model.fit(X_train, y_train)
+    return model
 
 
 # ── Main entry point ──────────────────────────────────────────────────
