@@ -33,20 +33,6 @@ def evaluate_model(model, X_test, y_test, name="Model"):
     return y_proba
 
 
-def evaluate_dnn(model, scaler, X_test, y_test, name="DNN"):
-    """Evaluate a PyTorch DNN model."""
-    import torch
-    X_scaled = scaler.transform(X_test)
-    X_t = torch.tensor(X_scaled, dtype=torch.float32)
-    device = next(model.parameters()).device
-    X_t = X_t.to(device)
-    with torch.no_grad():
-        logits = model(X_t).cpu().numpy().ravel()
-    y_proba = 1.0 / (1.0 + np.exp(-logits))  # sigmoid
-    y_pred = (y_proba >= 0.5).astype(int)
-    print_metrics(y_test, y_proba, y_pred, name)
-    return y_proba
-
 
 # ── Plot functions ────────────────────────────────────────────────────
 
