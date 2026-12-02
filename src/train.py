@@ -7,8 +7,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
-import tensorflow as tf
-from tensorflow import keras
+import torch
+import torch.nn as nn
+from torch.utils.data import DataLoader, TensorDataset
 
 from src.data_processing import prepare_features
 from src.config import RANDOM_SEED, TEST_SIZE, TARGET
@@ -75,7 +76,6 @@ def train_xgboost(X_train, y_train, seed=RANDOM_SEED, tune=False):
                 scale_pos_weight=spw,
                 random_state=seed,
                 eval_metric="aucpr",
-                use_label_encoder=False,
                 **params,
             )
             cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
@@ -92,7 +92,6 @@ def train_xgboost(X_train, y_train, seed=RANDOM_SEED, tune=False):
             scale_pos_weight=spw,
             random_state=seed,
             eval_metric="aucpr",
-            use_label_encoder=False,
             **best_params,
         )
     else:
@@ -105,83 +104,108 @@ def train_xgboost(X_train, y_train, seed=RANDOM_SEED, tune=False):
             scale_pos_weight=spw,
             random_state=seed,
             eval_metric="aucpr",
-            use_label_encoder=False,
         )
 
     model.fit(X_train, y_train)
     return model
 
 
-# ── Custom DNN (Keras) ────────────────────────────────────────────────
+# ── Custom DNN (PyTorch) ──────────────────────────────────────────────
 
-def build_dnn(input_dim, hidden_units=(128, 64, 32), dropout_rate=0.3):
+class ClaimsDNN(nn.Module):
     """
     Feed-forward neural network for binary classification.
 
     Architecture:
-      Input → [Dense + BatchNorm + ReLU + Dropout] × 3 → Sigmoid output
+      Input → [Linear + BatchNorm + ReLU + Dropout] × 3 → Sigmoid output
     """
-    model = keras.Sequential()
-    model.add(keras.layers.Input(shape=(input_dim,)))
 
-    for units in hidden_units:
-        model.add(keras.layers.Dense(units))
-        model.add(keras.layers.BatchNormalization())
-        model.add(keras.layers.Activation("relu"))
-        model.add(keras.layers.Dropout(dropout_rate))
+    def __init__(self, input_dim, hidden_units=(128, 64, 32), dropout_rate=0.3):
+        super().__init__()
+        layers = []
+        prev = input_dim
+        for units in hidden_units:
+            layers.extend([
+                nn.Linear(prev, units),
+                nn.BatchNorm1d(units),
+                nn.ReLU(),
+                nn.Dropout(dropout_rate),
+            ])
+            prev = units
+        layers.append(nn.Linear(prev, 1))
+        self.network = nn.Sequential(*layers)
 
-    model.add(keras.layers.Dense(1, activation="sigmoid"))
-    return model
+    def forward(self, x):
+        return self.network(x)
 
 
 def train_dnn(X_train, y_train, seed=RANDOM_SEED, epochs=30, batch_size=512):
     """
     Train the DNN with class-weight balancing and early stopping.
 
-    Returns the fitted Keras model and a StandardScaler (needed for inference).
+    Returns the fitted PyTorch model (in eval mode) and a StandardScaler.
     """
-    tf.random.set_seed(seed)
+    torch.manual_seed(seed)
     np.random.seed(seed)
 
-    # Scale inputs for the neural network
+    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+
+    # Scale inputs
     scaler = StandardScaler()
     X_scaled = scaler.fit_transform(X_train)
+    y_np = np.array(y_train, dtype=np.float32)
 
-    # Compute class weights to handle imbalance
-    n_neg = int((y_train == 0).sum())
-    n_pos = int((y_train == 1).sum())
-    total = n_neg + n_pos
-    class_weights = {0: total / (2 * n_neg), 1: total / (2 * n_pos)}
+    # Compute pos_weight for imbalance (BCEWithLogitsLoss uses it directly)
+    n_neg = (y_np == 0).sum()
+    n_pos = (y_np == 1).sum()
+    pos_weight = torch.tensor([n_neg / n_pos], dtype=torch.float32, device=device)
 
-    model = build_dnn(X_scaled.shape[1])
-    model.compile(
-        optimizer=keras.optimizers.Adam(learning_rate=1e-3),
-        loss="binary_crossentropy",
-        metrics=[
-            keras.metrics.AUC(name="pr_auc", curve="PR"),
-            keras.metrics.AUC(name="roc_auc"),
-        ],
-    )
+    # Validation split (last 15%)
+    n_val = int(len(X_scaled) * 0.15)
+    X_val_t = torch.tensor(X_scaled[-n_val:], dtype=torch.float32).to(device)
+    y_val_t = torch.tensor(y_np[-n_val:], dtype=torch.float32).unsqueeze(1).to(device)
+    X_tr = torch.tensor(X_scaled[:-n_val], dtype=torch.float32)
+    y_tr = torch.tensor(y_np[:-n_val], dtype=torch.float32).unsqueeze(1)
 
-    callbacks = [
-        keras.callbacks.EarlyStopping(
-            monitor="val_pr_auc",
-            patience=5,
-            mode="max",
-            restore_best_weights=True,
-        ),
-    ]
+    train_ds = TensorDataset(X_tr, y_tr)
+    train_dl = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
 
-    model.fit(
-        X_scaled, y_train,
-        epochs=epochs,
-        batch_size=batch_size,
-        validation_split=0.15,
-        class_weight=class_weights,
-        callbacks=callbacks,
-        verbose=1,
-    )
+    model = ClaimsDNN(X_scaled.shape[1]).to(device)
+    criterion = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
+    optimiser = torch.optim.Adam(model.parameters(), lr=1e-3)
 
+    best_val_loss = float("inf")
+    patience_counter = 0
+    best_state = None
+
+    for epoch in range(epochs):
+        model.train()
+        for xb, yb in train_dl:
+            xb, yb = xb.to(device), yb.to(device)
+            optimiser.zero_grad()
+            loss = criterion(model(xb), yb)
+            loss.backward()
+            optimiser.step()
+
+        # Validation
+        model.eval()
+        with torch.no_grad():
+            val_loss = criterion(model(X_val_t), y_val_t).item()
+        if val_loss < best_val_loss:
+            best_val_loss = val_loss
+            patience_counter = 0
+            best_state = {k: v.cpu().clone() for k, v in model.state_dict().items()}
+        else:
+            patience_counter += 1
+        if patience_counter >= 5:
+            print(f"Early stopping at epoch {epoch + 1}")
+            break
+        if (epoch + 1) % 5 == 0:
+            print(f"Epoch {epoch+1}/{epochs}  val_loss={val_loss:.4f}")
+
+    if best_state is not None:
+        model.load_state_dict(best_state)
+    model.eval()
     return model, scaler
 
 
