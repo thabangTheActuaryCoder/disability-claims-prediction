@@ -1,125 +1,176 @@
-# Exercise 1B — Deployment, Governance, and MLOps
+# Exercise 1B — Deployment and Governance
 
-## CI/CD Pipeline
+## 1. Moving from Development to Governed Production
 
-The pipeline spans both platforms. Code lives in GitHub. Data and feature work runs in Fabric. Model training, registration, and serving run in AWS.
+The prototype is a manually-run Fabric notebook that reads from the Lakehouse and writes CSVs. Getting it to production means solving three problems: reproducibility, auditability, and operational reliability.
+
+**Step 1 — Extract the code from the notebook.** The notebook mixes exploration, data cleaning, training, and evaluation in a single file. Split it into versioned Python modules: `data_processing.py` (cleaning and feature engineering), `train.py` (model training), `evaluate.py` (metrics and diagnostics). Package these as a `.whl` that can be installed in both Fabric notebooks and AWS training containers. This is already done in the current repo.
+
+**Step 2 — Set up environment separation.** Three Fabric workspaces (dev / staging / prod) with matching AWS accounts or at least separate S3 prefixes and SageMaker project namespaces. Code and model artifacts promote through environments only via the CI/CD pipeline — nobody edits the production notebook directly.
+
+**Step 3 — Implement approval gates.** The SageMaker Model Registry holds every trained model with status `PendingApproval`. Promotion to `Approved` requires sign-off from the model owner (data science lead) and an actuarial reviewer. The Batch Transform job only picks up artifacts with `Approved` status. This creates an audit trail: who trained what, when it was approved, and by whom.
+
+**Step 4 — Governance documentation.** Before the first production run, produce a model card (intended use, training data profile, known limitations, fairness assessment, performance metrics) and a data-lineage document (source system → Lakehouse Bronze → Silver → S3 → model → Gold → Power BI). These go to Internal Audit and the governance board alongside the first model approval request.
+
+**Release governance adherence:** Every production change — whether a code update, a model retrain, or a configuration change — flows through a pull request, automated testing, and an approval gate. The pipeline blocks deployment if tests fail or if the model doesn't meet the performance threshold.
+
+## 2. Scoring Architecture: Batch vs Real-Time vs Hybrid
+
+**Recommendation: start with batch, add a real-time endpoint later if needed.**
+
+| Approach | Fits this use case? | Reasoning |
+|---|---|---|
+| **Batch scoring** | Yes — primary mode | The business consumes scores monthly for portfolio analytics, risk monitoring, and claims management. Scoring 100k members takes a few minutes on a single SageMaker instance. No latency requirement. |
+| **Real-time API** | Not initially | There's no current business process that needs sub-second scoring. Standing up a 24/7 endpoint for monthly consumption wastes money and adds operational surface. |
+| **Hybrid** | Yes — as the solution matures | Once the batch pipeline is stable, add a lightweight SageMaker real-time endpoint behind API Gateway for ad-hoc requests: scoring new joiners between monthly runs, or integrating with a claims-triage application that needs scores at intake time. |
+
+The hybrid path is the right long-term answer, but building the real-time endpoint in Phase 1 adds complexity without delivering value. The batch pipeline should be rock-solid before anything else gets layered on.
+
+## 3. CI/CD Process
 
 ```
-Developer push (GitHub)
-      │
-      ▼
-GitHub Actions
-  ├── Lint + unit tests (src/ modules)
-  ├── Data-schema contract tests
-  └── Package data_processing.py as .whl
-      │
-      ▼
-Fabric Deployment (feature pipeline)
-  ├── Upload .whl to Fabric Lakehouse files
-  ├── Update Spark notebook environment
-  └── Run integration test on a sample CSV
-      │
-      ▼
-AWS Deployment (model pipeline)
-  ├── SageMaker Training Job (retrain on latest labelled data)
-  │       │
-  │       ▼
-  ├── Evaluation gate: PR-AUC ≥ threshold?
-  │       │
-  │  Yes ─┼── No → block deployment, notify team via SNS + Teams
-  │       │
-  │       ▼
-  ├── Register model artifact in SageMaker Model Registry
-  │   (status: PendingApproval)
-  │       │
-  │       ▼
-  └── Manual approval by model owner / governance board
-          │
-          ▼
-    Promote to "Approved" → Batch Transform picks up new version
+GitHub (source of truth)
+    │
+    ├── Pull Request opened
+    │       │
+    │       ▼
+    │   GitHub Actions
+    │   ├── Lint (flake8/ruff)
+    │   ├── Unit tests (pytest — data_processing, train, evaluate modules)
+    │   ├── Schema contract tests (validate feature matrix shape, dtypes, no nulls)
+    │   └── Build .whl artifact
+    │       │
+    │       ▼
+    │   PR review + merge to main
+    │       │
+    │       ▼
+    │   CD pipeline (GitHub Actions or AWS CodePipeline)
+    │   ├── Upload .whl to Fabric staging workspace
+    │   ├── Run integration test: feature pipeline on a 1k-row sample
+    │   ├── Trigger SageMaker Training Job on staging data
+    │   ├── Evaluation gate: PR-AUC ≥ champion − tolerance?
+    │   │       │
+    │   │  Pass ─┼── Fail → block, notify team via SNS + Teams
+    │   │       │
+    │   │       ▼
+    │   ├── Register model in SageMaker Model Registry (PendingApproval)
+    │   └── Notify model owner for manual approval
+    │           │
+    │           ▼
+    │       Approval → promote .whl to prod workspace,
+    │       model status → Approved
+    │       Batch Transform picks up new version on next run
+    │
+    └── (Rollback: reject model in registry, revert .whl)
 ```
 
-### Key principles
+**What the CI/CD includes:**
 
-- **Immutable artifacts.** Every model is a versioned artifact in the SageMaker Model Registry with metadata: training data hash, hyperparameters, evaluation metrics, approval status. The feature-engineering `.whl` is similarly versioned in Fabric.
-- **No manual deployments.** All environment changes flow through the pipeline. Nobody SSHs into a production VM to swap a pickle file, and nobody manually edits a Fabric notebook in production.
-- **Gated promotion.** A model moves from development to staging to production only after passing automated metric thresholds and a human review.
-- **Synchronised versioning.** The model artifact and the feature-engineering package carry matching version tags. A model trained against `data_processing v2.1` must be scored with `data_processing v2.1`. The pipeline enforces this by tagging both artifacts with the same Git SHA.
+- **Linting and formatting** — catches style issues before review.
+- **Unit tests** — verify that `data_processing.py` handles edge cases (Salary format variants, Age outliers, missing values, unseen Scheme_Code values). Verify that `train.py` runs on a small sample without errors. Verify that `evaluate.py` metrics functions return valid numbers.
+- **Schema contract tests** — the feature matrix must have the expected number of columns, the expected dtypes, and zero nulls after processing. This catches silent changes in the upstream data or in the cleaning code.
+- **Integration test** — run the full pipeline (load → clean → train → score) on a small sample in the staging environment. Verifies that Fabric and AWS components work together.
+- **Evaluation gate** — the retrained model must meet a minimum PR-AUC threshold (pegged to the current champion's PR-AUC minus a small tolerance, e.g., 0.005). This prevents regressions from reaching production.
+- **Manual approval** — a human reviews the model card, checks the fairness metrics, and approves promotion. This step is non-negotiable in an insurance environment.
 
-## Experiment Tracking
+## 4. MLOps and Governance
 
-Use MLflow — either self-hosted on EC2/Fargate or through Fabric's built-in MLflow integration (Fabric provides a managed MLflow tracking server per workspace).
+### Experiment tracking
 
-Log for every training run:
-- Hyperparameters (learning rate, max_depth, scale_pos_weight, ensemble size, etc.)
-- Evaluation metrics per fold (ROC-AUC, PR-AUC, calibration error)
+Use Fabric's built-in MLflow integration. Every training run logs:
+- Hyperparameters (learning rate, max depth, ensemble size, oversampling ratio)
+- Evaluation metrics per fold (ROC-AUC, PR-AUC, Brier score, calibration error)
 - Feature importance rankings
 - Training data version (hash of the input Parquet)
+- Feature pipeline version (Git SHA of the `.whl`)
 - Random seed
-- The feature-engineering package version used to produce the training features
 
-Fabric's MLflow integration is convenient because the data science team already works in Fabric notebooks. If the model training itself moves to SageMaker, the SageMaker training job can log to the same MLflow server via the tracking URI.
+Fabric's MLflow server is already available in the workspace — no separate infrastructure to manage. If training moves to SageMaker, the SageMaker job can still log to the same MLflow tracking URI.
 
-## Model Monitoring and Drift Detection
+### Model registry
 
-### Data drift
+SageMaker Model Registry. Each entry stores:
+- Model artifact (serialised model file in S3)
+- Metadata: training data hash, hyperparameters, evaluation metrics, feature pipeline version
+- Status: `PendingApproval` / `Approved` / `Rejected` / `Archived`
+- Approval history: who approved, when, with what justification
 
-Compare the feature distributions of each month's scoring input against the training data distribution. The Population Stability Index (PSI) is standard in insurance for this:
+The registry is the single source of truth for which model is in production.
 
-- PSI < 0.1 — no significant shift
-- 0.1 ≤ PSI < 0.25 — moderate shift, investigate
-- PSI ≥ 0.25 — significant shift, consider retraining
+### Testing
 
-Compute PSI per feature and overall. The Fabric Spark notebook already touches the data, so PSI computation fits naturally at the end of the feature-engineering step. Write results to a monitoring Delta table that Power BI reads.
+Three layers:
+- **Unit tests**: individual functions in `data_processing.py`, `train.py`, `evaluate.py`. Run on every PR.
+- **Schema/contract tests**: validate the feature matrix shape, dtypes, null counts. Run on every pipeline execution.
+- **Integration tests**: end-to-end pipeline on sample data in the staging environment. Run on deployment.
 
-On the AWS side, SageMaker Model Monitor can run a scheduled data-quality check on the feature input as a second line of defence.
+### Data validation
 
-### Concept drift
+Built into the Fabric Spark notebook that runs feature engineering:
+- Row count within expected range (flag if population changes by more than 10%)
+- Null rates per column within historical bounds
+- No new unseen values in categorical columns (or flag them for review)
+- PSI per feature against the training distribution
+- Salary, Age, and other continuous features within expected ranges
 
-Once actual claim outcomes become available (12 months after scoring), compare predicted probabilities against observed claim rates across risk bands. Degradation in the Brier score or PR-AUC on live data signals that the relationship between features and the target has shifted.
+If any check fails, the notebook writes an error to a monitoring table, sends a Teams alert, and optionally blocks the S3 export (depending on severity).
 
-This feedback loop is slow — 12-month outcome window — so early indicators matter: upstream data-quality changes, sudden shifts in Scheme_Code distribution, or new industry codes appearing in the data.
+### Monitoring
 
-The Fabric Lakehouse is a natural place to store both predictions and eventual outcomes in the same Gold layer, making back-testing straightforward with a SQL join.
+Split across platforms:
 
-### Automated retraining
+**Fabric side:**
+- Data quality metrics (null rates, PSI, row counts) in a monitoring Delta table, surfaced in a Power BI data-quality dashboard.
+- Pipeline execution status (Data Factory pipeline success/failure).
 
-Schedule quarterly retraining jobs that incorporate the latest 24 months of labelled data. The retrained model must pass the evaluation gate (PR-AUC ≥ champion's PR-AUC minus a tolerance) before it can replace the current production model.
+**AWS side:**
+- Prediction distribution: mean, standard deviation, percentiles of predicted probabilities per monthly batch. CloudWatch custom metrics.
+- Alarms: scoring job failure, prediction distribution shift beyond threshold, S3 file not received on schedule, model version mismatch.
+- SageMaker Model Monitor: scheduled data-quality and model-quality checks.
 
-Avoid retraining on every monthly batch: with a 12-month outcome window, each month adds limited new signal, and frequent retraining introduces instability.
+### Model drift
 
-The retraining trigger can be a Fabric Data Factory pipeline that runs on a cron schedule, calls the AWS training job via an HTTP activity (SageMaker API), and waits for completion before proceeding to the evaluation gate.
+Two types to track:
 
-## Governance
+**Data drift (detectable immediately):**
+Compute PSI per feature each month, comparing the current scoring input against the training data distribution. Thresholds: PSI < 0.1 (no action), 0.1–0.25 (investigate), ≥ 0.25 (consider retraining). This runs in the Fabric notebook and alerts via Teams.
 
-### Model risk management
+**Concept drift (detectable after outcome window):**
+Once actual claim outcomes arrive (12 months after scoring), compare predicted probabilities against observed claim rates across risk bands. Degradation in Brier score or PR-AUC on live data confirms the feature-target relationship has shifted. This feedback loop is slow, so the data drift signals serve as early warning.
 
-This model influences underwriting decisions and member-level risk assessments. Governance requirements:
+### Retraining
 
-- **Model card**: A document stored alongside the model artifact in the SageMaker Model Registry. Records the intended use case, training data characteristics, known limitations, fairness assessment, and performance metrics. A copy lives in the Fabric Lakehouse as a versioned markdown or PDF so that actuarial reviewers can access it without AWS console access.
-- **Approval workflow**: New model versions require sign-off from the model owner (data science lead) and a member of the actuarial or risk team. The SageMaker Model Registry enforces `PendingApproval` status. Approval can be routed through an internal ticketing system or a Teams-based notification with approve/reject buttons (via Power Automate).
-- **Audit trail**: The Model Registry retains every version, its metrics, who approved it, and when. No model is deleted, only archived. Fabric's OneLake retains historical feature snapshots and prediction outputs in Delta format, providing a complete lineage from raw data through features to scores.
-- **Fairness review**: Before approving a new version, check that the model's false-negative rate does not vary disproportionately across Gender or Province groups. Run this as an automated step in the evaluation gate. This matters in insurance — regulatory bodies scrutinise underwriting models for unfair discrimination.
+Quarterly scheduled retraining using the latest 24 months of labelled data. The retrained model must pass the evaluation gate (PR-AUC ≥ champion − tolerance) before it can replace the current production model.
 
-### Access control
+Why not retrain monthly? With a 12-month outcome window, each month adds limited new labelled data. Monthly retraining introduces instability without proportionate benefit.
 
-| Resource | Who | How |
-|---|---|---|
-| Raw data (Bronze layer) | Data engineering team | Fabric workspace roles (Admin, Member, Contributor) |
-| Feature tables (Silver layer) | Data science team + feature pipeline service account | Fabric workspace roles + OneLake permissions |
-| Prediction output (Gold layer) | Actuarial team, underwriters, dashboard users | SQL Analytics Endpoint with row-level security in Power BI |
-| Model artifacts (S3 + Model Registry) | Training pipeline execution role (write), scoring pipeline role (read) | IAM roles, no shared credentials |
-| Prediction API (if stood up) | Authorised internal applications | API keys scoped per consumer, no public access |
-| PII handling | — | Member_ID is pseudonymised. Salary and demographic features are sensitive. The Power BI dashboard and API return risk scores, not raw features. |
+Emergency retraining triggers: PSI ≥ 0.25 on multiple features, or concept drift detected when outcomes arrive.
 
-## Rollback Strategy
+### Rollback procedures
 
-If a newly deployed model performs poorly in production:
+1. Set the current model status to `Rejected` in the SageMaker Model Registry.
+2. Batch Transform automatically falls back to the previous `Approved` version.
+3. If the feature pipeline also changed, revert the Fabric `.whl` to the version matching the previous model's Git SHA.
+4. Re-score the current month with the rolled-back model and pipeline.
+5. Post-mortem: review what the evaluation gate missed.
 
-1. The on-call engineer sets the model status to "Rejected" in the SageMaker Model Registry.
-2. The Batch Transform job automatically falls back to the previous "Approved" version.
-3. If the feature-engineering package also changed, revert the Fabric notebook environment to the previous `.whl` version (tagged with the matching Git SHA).
-4. Re-score the current month's data with the rolled-back model and feature pipeline.
-5. A post-mortem reviews what the evaluation gate missed — typically data drift between the training window and the scoring period, or a subtle bug in the feature pipeline that passed unit tests but produced different distributions at scale.
+Rollback is fast because previous artifacts remain in S3, the Model Registry, and Fabric Lakehouse files. No retraining is needed for an immediate rollback.
 
-Rollback is fast because previous model artifacts remain in S3 and the Model Registry, and previous feature package versions remain in the Fabric Lakehouse files. No retraining is needed for an immediate rollback.
+## 5. Evidence for Internal Governance Approval and Audit Reviews
+
+**For governance approval (before first production deployment):**
+
+- **Model card**: intended use case, target population, training data characteristics, algorithm description, known limitations, performance metrics (ROC-AUC, PR-AUC, calibration), fairness assessment (false-negative rates by Gender, Province).
+- **Data lineage document**: end-to-end flow from source system through Lakehouse Bronze/Silver to model input, model output, Gold layer, and Power BI. Names the owner of each step.
+- **Validation report**: hold-out test results, cross-validation results, comparison to baseline (a "predict the base rate" model), stability of predictions across random seeds.
+- **Feature engineering specification**: what each feature is, how it's computed, how missing values are handled, what encoding is used. Maps back to the source columns.
+- **Risk assessment**: what happens if the model fails silently (wrong predictions served with no alert)? What's the worst-case business impact? What controls are in place (monitoring, alarms, rollback)?
+
+**For audit reviews (ongoing):**
+
+- **Model Registry audit trail**: every model version with its training data hash, hyperparameters, metrics, approval status, approver, and timestamp.
+- **Prediction logs**: every monthly scoring output stored in the Gold layer with model version and score date. Auditors can reproduce any historical prediction.
+- **Drift monitoring history**: monthly PSI values and prediction distribution statistics. Shows whether the model's operating environment has changed.
+- **Change log**: Git history for all code changes, linked to the model versions they produced. Auditors can trace any prediction back to the exact code and data that produced it.
+- **Retraining records**: when each retrain happened, what data it used, how performance compared to the champion, who approved the promotion.
+- **Incident reports**: any post-mortems from prediction quality degradation, with root cause and resolution.
