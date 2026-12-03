@@ -1,0 +1,1036 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{longtable}
+\usepackage{mdframed}
+
+% Colour definitions for Medallion layers
+\definecolor{bronze}{HTML}{CD7F32}
+\definecolor{silver}{HTML}{708090}
+\definecolor{gold}{HTML}{DAA520}
+\definecolor{mlblue}{HTML}{2171B5}
+\definecolor{sqlbg}{HTML}{F5F5F5}
+\definecolor{fabricpurple}{HTML}{6C2D82}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=mlblue,
+    urlcolor=mlblue,
+}
+
+\lstset{
+    backgroundcolor=\color{sqlbg},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray!40},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    tabsize=4,
+    showstringspaces=false,
+}
+
+\lstdefinelanguage{sparksql}{
+    morekeywords={SELECT, FROM, WHERE, JOIN, LEFT, RIGHT, INNER, ON, AS, CASE, WHEN, THEN, ELSE, END,
+                  GROUP, BY, ORDER, HAVING, INSERT, INTO, CREATE, TABLE, DROP, ALTER, UPDATE, SET,
+                  DELETE, WITH, PARTITION, OVERWRITE, IF, NOT, NULL, AND, OR, IN, EXISTS, BETWEEN,
+                  LIKE, IS, DISTINCT, COUNT, SUM, AVG, MAX, MIN, COALESCE, CAST, TRIM, REPLACE,
+                  ROW_NUMBER, OVER, LEAD, LAG, RANK, DENSE_RANK, PERCENTILE_APPROX, MEDIAN,
+                  SCHEMA, FLOAT, INT, STRING, DATE, BOOLEAN, DOUBLE, BIGINT, TIMESTAMP,
+                  STORED, PARQUET, LOCATION, PARTITIONED, USING, FORMAT, OPTIONS},
+    sensitive=false,
+    morecomment=[l]{--},
+    morestring=[b]',
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Disability Claim Prediction --- Architecture Walkthrough}
+\lhead{Momentum Corporate}
+\rfoot{Page \thepage}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+
+\mdfdefinestyle{walkthrough}{
+    linecolor=mlblue,
+    linewidth=1.5pt,
+    leftmargin=0pt,
+    rightmargin=0pt,
+    innerleftmargin=10pt,
+    innerrightmargin=10pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+}
+
+\mdfdefinestyle{bronzestyle}{
+    linecolor=bronze,
+    linewidth=1.5pt,
+    backgroundcolor=bronze!5,
+    innerleftmargin=10pt,
+    innerrightmargin=10pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+}
+
+\mdfdefinestyle{silverstyle}{
+    linecolor=silver,
+    linewidth=1.5pt,
+    backgroundcolor=silver!5,
+    innerleftmargin=10pt,
+    innerrightmargin=10pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+}
+
+\mdfdefinestyle{goldstyle}{
+    linecolor=gold,
+    linewidth=1.5pt,
+    backgroundcolor=gold!5,
+    innerleftmargin=10pt,
+    innerrightmargin=10pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+}
+
+\mdfdefinestyle{fabricstyle}{
+    linecolor=fabricpurple,
+    linewidth=1.5pt,
+    backgroundcolor=fabricpurple!5,
+    innerleftmargin=10pt,
+    innerrightmargin=10pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{4cm}
+{\Huge\bfseries Productionising the Disability\\[0.3cm]
+Claim Prediction Model\par}
+\vspace{1cm}
+{\Large Architecture Walkthrough Document\par}
+\vspace{0.5cm}
+{\large Medallion Pattern on Microsoft Fabric + Azure ML\par}
+\vspace{2cm}
+{\large Thabang Baloyi\par}
+\vspace{0.3cm}
+{\large Momentum Corporate --- ML Engineer Role\par}
+\vspace{0.3cm}
+{\large December 2026\par}
+\vspace{3cm}
+{\small
+\begin{tabular}{ll}
+\textbf{Region:} & South Africa North (Johannesburg) \\
+\textbf{Data Platform:} & Microsoft Fabric (Lakehouse, OneLake) \\
+\textbf{ML Platform:} & Azure Machine Learning \\
+\textbf{Pattern:} & Medallion (Bronze $\to$ Silver $\to$ Gold) \\
+\textbf{Scoring:} & Weekly batch (100k members) + on-demand API \\
+\textbf{Dataset:} & 100,000 member records, 19 features \\
+\end{tabular}
+}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%% =========================================================================
+\section{Overview}
+%% =========================================================================
+
+This document walks through the full production architecture for Momentum Corporate's disability claim prediction model. It covers every stage from raw data in the Fabric Lakehouse through to scored output delivered to actuaries in Power BI.
+
+The pipeline follows the \textbf{Medallion architecture} pattern, implemented natively in Microsoft Fabric:
+
+\begin{itemize}
+    \item \textbf{\textcolor{bronze}{Bronze}} --- Raw data lands as-is from the source system into Lakehouse Delta tables. No transforms. Versioned for audit.
+    \item \textbf{\textcolor{silver}{Silver}} --- Data is cleaned, validated, deduplicated, and type-cast using Fabric Notebooks (SparkSQL). This is where data engineering happens.
+    \item \textbf{\textcolor{gold}{Gold}} --- Features are engineered for the model. Encoded, scaled, model-ready. Stored as feature tables in the Lakehouse.
+\end{itemize}
+
+The data platform is \textbf{Microsoft Fabric}, which is where actuarial and data science teams develop their prototypes in Fabric Notebooks against Lakehouse data. The ML engineer's role is to take those prototypes and operationalise them into production-grade pipelines that read from and write back to the same Lakehouse, using \textbf{Azure Machine Learning} for training, model registry, and serving.
+
+Everything runs in the \textbf{South Africa North (Johannesburg)} Azure region. Fabric capacity is provisioned in the same region, and the Azure ML workspace is deployed there. This keeps member data inside South Africa, satisfying POPIA data residency requirements.
+
+The dataset contains 100,000 member records with 19 columns. The target variable \texttt{Claim\_12M} is binary: whether a member filed a disability claim within the following 12 months.
+
+%% =========================================================================
+\section{Pipeline Architecture --- Layer by Layer}
+%% =========================================================================
+
+\subsection{Step 1: Data Source --- Fabric Lakehouse}
+
+\begin{mdframed}[style=fabricstyle]
+\textbf{Walkthrough Script}\par\medskip
+I would start at the source. In production, the data lives in a \textbf{Fabric Lakehouse} on \textbf{OneLake}. This is where actuaries and data scientists already work---they build prototypes in Fabric Notebooks, query member data through the Lakehouse SQL endpoint, and develop their models against these tables. The CSV dummy data (\texttt{disability\_claims.csv}) with 100,000 records simulates what would be in the Lakehouse: demographics, employment details, benefit structure, medical indicators, and a binary claim outcome. The key design principle is that the ML pipeline consumes the same Fabric artefacts the actuarial team already produces, rather than duplicating data into a separate system.
+\end{mdframed}
+
+\textbf{Platform:} Microsoft Fabric Lakehouse on OneLake
+
+\textbf{What it contains:} Member demographics (\texttt{Age}, \texttt{Gender}, \texttt{Province}), employment details (\texttt{Industry}, \texttt{Occupation\_Class}, \texttt{Service\_Years}, \texttt{Salary}, \texttt{Employer\_Size}), benefit structure (\texttt{Benefit\_Multiple}, \texttt{Waiting\_Period\_Days}, \texttt{Scheme\_Code}), medical indicators (\texttt{Smoker}, \texttt{Previous\_Sick\_Days}, \texttt{Chronic\_Condition\_Count}, \texttt{Mental\_Health\_Flag}, \texttt{Hospital\_Admissions\_Last3Y}), and the target variable (\texttt{Claim\_12M}).
+
+\textbf{Fabric artefacts in play:}
+\begin{itemize}
+    \item \textbf{Lakehouse:} The analytical store. Delta tables backed by OneLake (Parquet under the hood, with ACID transactions).
+    \item \textbf{Notebooks:} Where actuaries prototype models in PySpark and SparkSQL.
+    \item \textbf{SQL Endpoint:} Allows ad-hoc SQL queries against Lakehouse tables without spinning up Spark.
+    \item \textbf{Data Pipelines:} Fabric's orchestration tool (built on Azure Data Factory). Schedules and chains pipeline steps.
+    \item \textbf{OneLake:} The unified storage layer underneath everything. Data is written once and accessed by any Fabric workload---Notebooks, Data Pipelines, Warehouse, Power BI---without copying.
+\end{itemize}
+
+\textbf{Connects to:} Fabric Data Pipeline --- Bronze ingestion (Step 2).
+
+%% =========================================================================
+\subsection{Step 2: Bronze Layer --- Raw Ingestion into Lakehouse}
+%% =========================================================================
+
+\begin{mdframed}[style=bronzestyle]
+\textbf{\textcolor{bronze}{Bronze Layer --- Raw Ingestion}}\par\medskip
+
+\textbf{Service:} Fabric Data Pipeline $\to$ Lakehouse Delta table (Bronze schema)
+
+\textbf{What it does:} A scheduled Fabric Data Pipeline pulls the raw member data from the source system (policyholder admin or data warehouse) and writes it as a Delta table in the Lakehouse's Bronze schema. No transforms---the data lands exactly as it exists in the source. Each extraction is tagged with an \texttt{extraction\_date} column, and Delta's time-travel capability provides versioning.
+
+\textbf{Why Fabric Data Pipelines:} They are built on Azure Data Factory and support 90+ connectors out of the box---SQL Server, Oracle, REST APIs, flat files. The actuarial team already uses them for other data feeds, so the ML pipeline uses the same tooling rather than introducing a separate orchestrator.
+
+\textbf{Why no transforms here:} The bronze layer is a faithful copy. If something goes wrong downstream---a cleaning rule strips valid records, or a schema change breaks the pipeline---the raw data is still there, unchanged, recoverable via Delta time-travel. Auditors can compare any downstream output against the original input.
+
+\textbf{OneLake path:}
+\begin{lstlisting}[language=bash]
+abfss://MomentumClaims@onelake.dfs.fabric.microsoft.com/
+  ClaimsLakehouse.Lakehouse/Tables/
+    bronze_disability_claims/
+      # Delta table with extraction_date partition
+      _delta_log/
+      extraction_date=2026-12-06/
+        part-00000.parquet
+\end{lstlisting}
+
+\end{mdframed}
+
+\textbf{Connects to:} Fabric Notebook --- Silver cleaning (Step 3).
+
+%% =========================================================================
+\subsection{Step 3: Silver Layer --- Data Cleaning (Data Engineer's Work)}
+\label{sec:silver}
+%% =========================================================================
+
+\begin{mdframed}[style=silverstyle]
+\textbf{\textcolor{silver}{Silver Layer --- Cleaned and Validated}}\par\medskip
+
+\textbf{Service:} Fabric Notebook (SparkSQL) $\to$ Lakehouse Delta table (Silver schema)
+
+This is where the data engineering discipline sits. The raw data has real-world issues that must be resolved before any model touches it. Every downstream step---feature engineering, training, scoring---operates exclusively on Silver-layer data. No model ever sees Bronze data directly.
+
+The cleaning logic runs in a \textbf{Fabric Notebook} using SparkSQL. The same notebook environment the actuarial team uses for prototyping---so they can review and understand the cleaning logic without learning a separate tool.
+
+\end{mdframed}
+
+\subsubsection{Data Quality Issues Found}
+
+Profiling the raw dataset reveals the following issues. These are the patterns a data engineer looks for when receiving a new data feed:
+
+\begin{longtable}{p{3.5cm} p{3cm} p{6.5cm}}
+\toprule
+\textbf{Column} & \textbf{Issue} & \textbf{Resolution} \\
+\midrule
+\endhead
+\texttt{Salary} & Stored as string with space-separated thousands (e.g. \texttt{``548 599''}) & Strip spaces, cast to \texttt{FLOAT}. Reject rows where the result is null or $\leq 0$. \\
+\addlinespace
+\texttt{Service\_Years} & Missing values (nulls) & Impute with the median grouped by \texttt{Occupation\_Class} and \texttt{Industry}. A global median would mask the fact that government employees tend to have longer tenure than retail workers. \\
+\addlinespace
+\texttt{Age} & Outliers above 100 & Cap at 65 (retirement age for group disability cover). Values above 100 are data entry errors. \\
+\addlinespace
+\texttt{Hospital\_Admissions \_Last3Y} & Sparse nulls & Impute with 0---a null admission count most likely means zero admissions, not unknown. Confirm with the data warehouse team. \\
+\addlinespace
+\texttt{Industry} & Leading/trailing whitespace & \texttt{TRIM()} all string columns. \\
+\addlinespace
+\texttt{Scheme\_Code} & High cardinality (200+ schemes) & Leave as-is in Silver. Frequency encoding happens in Gold. \\
+\addlinespace
+\texttt{Feature\_Run\_Date} & Constant within a batch & Drop---adds no predictive signal. Retain in metadata for audit. \\
+\addlinespace
+\texttt{Member\_ID} & Identifier, not a feature & Drop from feature set. Retain in a lookup table for scoring output. \\
+\addlinespace
+Duplicate rows & Possible duplicate member records & Deduplicate on \texttt{Member\_ID}, keeping the row with the latest \texttt{Feature\_Run\_Date}. \\
+\addlinespace
+Schema drift & Columns added, renamed, or retyped upstream & Validate incoming schema against a registered contract before loading. Halt and alert on mismatch. \\
+\bottomrule
+\end{longtable}
+
+\subsubsection{Cleaning Pipeline --- SQL Implementation}
+
+The Silver-layer Fabric Notebook runs SparkSQL against the Bronze Delta table. Each step is a discrete transformation that could be unit-tested independently. The SQL is identical to what would run in any Spark environment---this portability matters if the team later moves compute to Databricks or a standalone Spark cluster.
+
+\begin{lstlisting}[language=sparksql, caption={Step 1: Schema validation and type casting}]
+-- Validate that all expected columns exist and cast types
+-- This runs BEFORE any transform; a missing column halts the pipeline
+
+CREATE OR REPLACE TEMP VIEW bronze_typed AS
+SELECT
+    CAST(Member_ID AS INT)                           AS member_id,
+    TRIM(Scheme_Code)                                AS scheme_code,
+    TRIM(Industry)                                   AS industry,
+    CAST(REPLACE(TRIM(Salary), ' ', '') AS FLOAT)    AS salary,
+    CAST(Age AS INT)                                 AS age,
+    TRIM(Gender)                                     AS gender,
+    CAST(Service_Years AS FLOAT)                     AS service_years,
+    TRIM(Occupation_Class)                           AS occupation_class,
+    TRIM(Province)                                   AS province,
+    CAST(Smoker AS INT)                              AS smoker,
+    CAST(Previous_Sick_Days AS INT)                  AS previous_sick_days,
+    CAST(Chronic_Condition_Count AS INT)             AS chronic_condition_count,
+    CAST(Mental_Health_Flag AS INT)                  AS mental_health_flag,
+    CAST(Hospital_Admissions_Last3Y AS INT)          AS hospital_admissions_last3y,
+    CAST(Benefit_Multiple AS INT)                    AS benefit_multiple,
+    CAST(Waiting_Period_Days AS INT)                 AS waiting_period_days,
+    CAST(Employer_Size AS INT)                       AS employer_size,
+    CAST(Claim_12M AS INT)                           AS claim_12m
+FROM ClaimsLakehouse.bronze_disability_claims;
+\end{lstlisting}
+
+\begin{lstlisting}[language=sparksql, caption={Step 2: Null handling and outlier treatment}]
+-- Compute group-level medians for imputation
+CREATE OR REPLACE TEMP VIEW service_medians AS
+SELECT
+    occupation_class,
+    industry,
+    PERCENTILE_APPROX(service_years, 0.5) AS med_service_years
+FROM bronze_typed
+WHERE service_years IS NOT NULL
+GROUP BY occupation_class, industry;
+
+-- Apply cleaning rules
+CREATE OR REPLACE TEMP VIEW cleaned AS
+SELECT
+    t.member_id,
+    t.scheme_code,
+    t.industry,
+    -- Salary: reject nulls and non-positive values
+    CASE
+        WHEN t.salary IS NULL OR t.salary <= 0 THEN NULL
+        ELSE t.salary
+    END AS salary,
+    -- Age: cap at 65 for values above 100
+    CASE
+        WHEN t.age > 100 THEN 65
+        ELSE t.age
+    END AS age,
+    t.gender,
+    -- Service_Years: impute with group median
+    COALESCE(t.service_years, m.med_service_years) AS service_years,
+    t.occupation_class,
+    t.province,
+    t.smoker,
+    t.previous_sick_days,
+    t.chronic_condition_count,
+    t.mental_health_flag,
+    -- Hospital admissions: null means zero
+    COALESCE(t.hospital_admissions_last3y, 0)
+        AS hospital_admissions_last3y,
+    t.benefit_multiple,
+    t.waiting_period_days,
+    t.employer_size,
+    t.claim_12m
+FROM bronze_typed t
+LEFT JOIN service_medians m
+    ON t.occupation_class = m.occupation_class
+   AND t.industry = m.industry;
+\end{lstlisting}
+
+\begin{lstlisting}[language=sparksql, caption={Step 3: Deduplication}]
+-- Keep the latest record per member
+CREATE OR REPLACE TEMP VIEW deduplicated AS
+SELECT *
+FROM (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (
+            PARTITION BY member_id
+            ORDER BY member_id DESC
+        ) AS rn
+    FROM cleaned
+)
+WHERE rn = 1;
+\end{lstlisting}
+
+\begin{lstlisting}[language=sparksql, caption={Step 4: Data quality checks (assertions)}]
+-- These run after cleaning. Any failure halts the pipeline.
+
+-- Check 1: No null salaries after cleaning
+SELECT COUNT(*) AS null_salary_count
+FROM deduplicated
+WHERE salary IS NULL;
+-- Expected: 0 (or below a threshold, e.g. < 50)
+
+-- Check 2: No ages outside valid range
+SELECT COUNT(*) AS invalid_age_count
+FROM deduplicated
+WHERE age < 18 OR age > 65;
+-- Expected: 0
+
+-- Check 3: No null service_years after imputation
+SELECT COUNT(*) AS null_service_count
+FROM deduplicated
+WHERE service_years IS NULL;
+-- Expected: 0
+
+-- Check 4: Row count within expected range
+SELECT COUNT(*) AS total_rows
+FROM deduplicated;
+-- Expected: between 95,000 and 105,000
+-- A sudden drop (e.g. 50k) means the source feed broke
+
+-- Check 5: Claim rate sanity check
+SELECT AVG(CAST(claim_12m AS FLOAT)) AS claim_rate
+FROM deduplicated;
+-- Expected: between 0.03 and 0.15
+-- Outside this range means label definition changed
+\end{lstlisting}
+
+\subsubsection{Silver Layer Output}
+
+The cleaned, validated, deduplicated data writes to a Silver Delta table in the same Lakehouse:
+
+\begin{lstlisting}[language=sparksql]
+-- Write the final Silver table
+CREATE OR REPLACE TABLE silver_disability_claims
+USING DELTA
+AS SELECT * FROM deduplicated WHERE rn = 1;
+\end{lstlisting}
+
+Every column has a defined type. Every row has passed the quality gates. This is the \textbf{single source of truth} for everything downstream---feature engineering, model training, batch scoring, and ad-hoc analysis all read from Silver, never from Bronze. Because it is a Delta table in the same Lakehouse, the actuarial team can query it through the SQL endpoint or join it with other tables in their own Notebooks without any data movement.
+
+%% =========================================================================
+\subsection{Step 4: Gold Layer --- Feature Engineering (Data Scientist's Work)}
+\label{sec:gold}
+%% =========================================================================
+
+\begin{mdframed}[style=goldstyle]
+\textbf{\textcolor{gold}{Gold Layer --- Feature-Engineered}}\par\medskip
+
+\textbf{Service:} Fabric Notebook (PySpark) $\to$ Lakehouse feature table + Azure ML Data Asset
+
+\textbf{What it does:} Reads the cleaned Silver Delta table, applies feature engineering transforms in a Fabric Notebook, and writes the model-ready feature vectors to a Gold-layer feature table in the Lakehouse. The same data is registered as an \textbf{Azure ML Data Asset} so that Azure ML training jobs can reference it by name and version.
+
+\end{mdframed}
+
+\subsubsection{Why Feature Engineering in Fabric Notebooks}
+
+Feature engineering involves ML-specific logic---encoding strategies, scaling, interaction terms---that the data science team develops and iterates on in Fabric Notebooks. Keeping this step in Fabric means the data scientists can modify feature logic, test it against Lakehouse data, and hand it off to the ML engineer for production scheduling, all within the same platform. The ML engineer wraps the notebook in a Fabric Data Pipeline for automated execution.
+
+\subsubsection{Feature Engineering Steps}
+
+The transforms applied to the cleaned data, based on what the prototype notebook does:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Drop identifiers:} \texttt{Member\_ID} (retained in a lookup table), \texttt{Feature\_Run\_Date} (constant per batch).
+
+    \item \textbf{Frequency-encode high-cardinality categoricals:} \texttt{Scheme\_Code} has 200+ unique values. One-hot encoding would create 200 sparse columns. Instead, replace each scheme code with its frequency proportion in the training set:
+    \begin{lstlisting}[language=Python]
+freq = df["Scheme_Code"].value_counts(normalize=True)
+df["Scheme_Code_freq"] = df["Scheme_Code"].map(freq)
+df = df.drop(columns=["Scheme_Code"])
+    \end{lstlisting}
+    This captures the signal (members in large schemes behave differently from those in small schemes) without the dimensionality explosion.
+
+    \item \textbf{One-hot encode low-cardinality categoricals:} \texttt{Industry} (10 levels), \texttt{Gender} (2), \texttt{Province} (9), \texttt{Occupation\_Class} (4), \texttt{Waiting\_Period\_Days} (3--4 levels), \texttt{Smoker} (binary), \texttt{Mental\_Health\_Flag} (binary). These produce a manageable number of dummy columns.
+
+    \item \textbf{Scaling:} For models that need it (Logistic Regression, neural networks), numeric features are standardised (zero mean, unit variance). Tree-based models (XGBoost) skip this.
+
+    \item \textbf{Point-in-time correctness:} The feature engineering code uses only data available at the prediction date. No future-leaked features (e.g., the claim outcome itself, or data recorded after the prediction window opens).
+\end{enumerate}
+
+\subsubsection{Feature Table Output}
+
+The Gold feature table is stored in the Lakehouse and registered with Azure ML:
+
+\begin{lstlisting}[language=bash]
+# Lakehouse path (OneLake)
+Tables/
+  gold_features/
+    _delta_log/
+    part-00000.parquet      # ~30-40 columns after encoding
+
+# Azure ML Data Asset registration
+az ml data create --name claims-features --version 12 \
+    --type uri_folder \
+    --path abfss://MomentumClaims@onelake.dfs.fabric.microsoft.com/
+           ClaimsLakehouse.Lakehouse/Tables/gold_features
+\end{lstlisting}
+
+Registering the data as an Azure ML Data Asset means training jobs reference features by name (\texttt{claims-features:12}) rather than hard-coded paths. When the feature engineering logic changes, the version increments and training automatically picks up the new version.
+
+%% =========================================================================
+\subsection{Step 5: Model Training}
+\label{sec:training}
+%% =========================================================================
+
+\begin{mdframed}[style=walkthrough]
+\textbf{Walkthrough Script}\par\medskip
+I would train three model families and compare them. Each training run is an Azure ML training job, and MLflow (integrated natively in both Fabric and Azure ML) logs every hyperparameter, metric, and artefact automatically. The three models are a Logistic Regression baseline, an XGBoost model with regularisation tuned for imbalanced data, and a DNN ensemble for non-linear capacity.
+\end{mdframed}
+
+\textbf{Service:} Azure ML Compute Cluster + MLflow Experiment Tracking
+
+\textbf{Why Azure ML for training (not just Fabric Notebooks):} Fabric Notebooks can train models, and actuaries use them for prototyping. But production training needs managed compute that scales independently, job queuing, automatic retries on failure, and integration with the model registry for approval workflows. Azure ML provides this. The training job reads features from OneLake directly (via the ABFS connector), so there is no data copy.
+
+\subsubsection{Model Architecture Decisions}
+
+\begin{longtable}{p{3cm} p{4cm} p{6cm}}
+\toprule
+\textbf{Model} & \textbf{Architecture} & \textbf{Imbalance Strategy} \\
+\midrule
+\endhead
+Logistic Regression & StandardScaler $\to$ Logistic Regression (SAGA solver) & \texttt{class\_weight="balanced"} --- adjusts the loss function to weight the minority class proportionally. \\
+\addlinespace
+XGBoost & 1,000 stumps (max\_depth=1), learning rate 0.02 & \texttt{scale\_pos\_weight=1} with shallow trees. Deeper trees (depth 6) memorise the training set (train ROC 0.98, test ROC 0.58). The regularised configuration generalises. \\
+\addlinespace
+DNN Ensemble & 10 MLPClassifiers, each 256$\to$128$\to$64$\to$sigmoid & RandomOverSampler at ratio 0.15 on the training fold only. Validation fold stays clean (original distribution). Single epoch of Adam SGD per member. \\
+\bottomrule
+\end{longtable}
+
+\subsubsection{Why These Three}
+
+\begin{itemize}
+    \item \textbf{Logistic Regression} gives a linear baseline. If the linear model performs comparably to the more complex models, the data does not have strong non-linear patterns, and the simpler model should be preferred for interpretability.
+    \item \textbf{XGBoost} captures non-linear interactions (e.g., the interaction between \texttt{Age}, \texttt{Occupation\_Class}, and \texttt{Chronic\_Condition\_Count}) that logistic regression misses.
+    \item \textbf{DNN Ensemble} tests whether a neural approach adds value. If it does not outperform XGBoost, it confirms the tree model is sufficient and avoids the operational complexity of serving neural networks.
+\end{itemize}
+
+\subsubsection{Experiment Tracking}
+
+Each training run logs to MLflow (accessible through both the Fabric workspace and Azure ML studio):
+\begin{itemize}
+    \item Hyperparameters (learning rate, depth, ensemble size)
+    \item Metrics: ROC-AUC, PR-AUC, calibration error, precision, recall at the operating threshold
+    \item Data version (Azure ML Data Asset version used for training)
+    \item Git commit hash of the training code
+    \item Tagged with business context: ``quarterly retrain Q1-2027''
+\end{itemize}
+
+\subsubsection{Evaluation Metrics}
+
+For imbalanced binary classification (claim rate around 5--8\%), the primary metric is \textbf{PR-AUC} (Precision-Recall Area Under Curve), not ROC-AUC. ROC-AUC is inflated by the large number of true negatives. PR-AUC directly measures the model's ability to find the minority class.
+
+Secondary metrics:
+\begin{itemize}
+    \item \textbf{Calibration curve:} Are predicted probabilities reliable? A model that says ``10\% chance of claim'' should be right about 10\% of the time. Actuaries use these probabilities directly in pricing.
+    \item \textbf{Cumulative gains chart:} If we rank members by predicted risk and review the top 20\%, what fraction of actual claims do we capture?
+    \item \textbf{SHAP values:} Which features drive predictions for specific members? Required for explainability in actuarial sign-off.
+\end{itemize}
+
+%% =========================================================================
+\subsection{Step 6: Model Registry}
+%% =========================================================================
+
+\begin{mdframed}[style=walkthrough]
+\textbf{Walkthrough Script}\par\medskip
+Once training finishes, the model artefact is registered in the Azure ML Model Registry. The registry enforces an approval gate: a model stays in a staging stage until the actuary or data science lead reviews the validation report and promotes it to production. Only production-stage models can be deployed to the scoring endpoints.
+\end{mdframed}
+
+\textbf{Service:} Azure ML Model Registry
+
+\textbf{Approval flow:} \texttt{Staging} $\to$ \texttt{Production} $\to$ \texttt{Archived}
+
+Each registered model carries:
+\begin{itemize}
+    \item The model artefact (MLflow model directory or \texttt{model.pkl})
+    \item Training data asset version
+    \item Performance metrics on the holdout set
+    \item The validation report (PDF or HTML) as a linked artefact
+    \item Who promoted it and when (audit trail via Azure ML)
+\end{itemize}
+
+Rollback is straightforward: point the batch endpoint at the previous model version. No code change required.
+
+%% =========================================================================
+\subsection{Step 7: Model Serving --- Batch + Real-time}
+%% =========================================================================
+
+\begin{mdframed}[style=walkthrough]
+\textbf{Walkthrough Script}\par\medskip
+I would implement a hybrid scoring architecture. The primary path is batch: every Friday at 06:00 SAST, an Azure ML batch endpoint scores the full 100,000-member portfolio, reading features from the Lakehouse and writing scored output back to a Delta table. The secondary path is a managed online endpoint for on-demand queries from claims managers who need a risk score mid-week.
+\end{mdframed}
+
+\textbf{Services:} Azure ML Batch Endpoint (primary) + Azure ML Managed Online Endpoint (secondary)
+
+\begin{longtable}{p{3cm} p{5cm} p{5cm}}
+\toprule
+ & \textbf{Batch Endpoint} & \textbf{Online Endpoint} \\
+\midrule
+\endhead
+Trigger & Friday 06:00 SAST via Fabric Data Pipeline & On-demand via HTTPS \\
+Volume & 100k members per run & Single member per request \\
+Latency & Minutes (acceptable) & $<$500ms p99 \\
+Cost & $\sim$R1,500/month & $\sim$R800/month (kept warm) \\
+Use case & Weekly portfolio risk snapshot & Mid-week case triage \\
+\bottomrule
+\end{longtable}
+
+\textbf{Batch output:} The scored Parquet lands back in the Lakehouse as a \texttt{scored\_members} Delta table, partitioned by \texttt{run\_date}. No data leaves OneLake---the scores are immediately available to Power BI and the actuarial team's Notebooks.
+
+\textbf{Why not real-time only?} Scoring 100k members through an endpoint is slower, harder to reconcile, and more expensive than a single batch job. \textbf{Why not batch only?} A claims assessor waiting until Friday for a score on a new member is an operational gap.
+
+%% =========================================================================
+\subsection{Step 8: Orchestration}
+%% =========================================================================
+
+\textbf{Service:} Fabric Data Pipelines (built on Azure Data Factory)
+
+A Fabric Data Pipeline chains the weekly pipeline:
+
+\begin{enumerate}[label=\arabic*.]
+    \item Schedule trigger fires (Friday 06:00 SAST)
+    \item Run the Bronze ingestion activity (copy from source $\to$ Bronze Delta table)
+    \item On success, invoke the Silver cleaning Notebook
+    \item On completion, run data quality assertion checks (notebook cell outputs validated)
+    \item Invoke the Gold feature engineering Notebook
+    \item On success, trigger the Azure ML batch endpoint (via REST activity calling the Azure ML API)
+    \item Validate output: row count matches input, no null predictions
+    \item Scored output writes to the \texttt{scored\_members} Delta table
+    \item Send completion notification via Microsoft Teams webhook (or email)
+\end{enumerate}
+
+If any step fails, the pipeline halts, logs the failure, and sends an alert. No partial output reaches consumers.
+
+\textbf{Why Fabric Data Pipelines over Airflow:} Fabric Data Pipelines are managed---no cluster to operate, no scheduler to monitor. They natively trigger Fabric Notebooks and integrate with OneLake. For a single weekly pipeline, the operational overhead of running an Airflow instance is not justified. The actuarial team already uses Fabric Data Pipelines for their own workflows, so the ML pipeline follows the same pattern.
+
+%% =========================================================================
+\subsection{Step 9: CI/CD}
+%% =========================================================================
+
+\textbf{Service:} Azure DevOps Pipelines + Fabric Deployment Pipelines
+
+Two CI/CD paths work together:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Code CI/CD (Azure DevOps):}
+    \begin{enumerate}[label=\alph*.]
+        \item \textbf{Source} --- triggered by a merge to \texttt{main}.
+        \item \textbf{Build and Test} --- pipeline runs:
+        \begin{itemize}
+            \item Unit tests for feature engineering and prediction logic
+            \item Integration tests against a sample dataset in the staging workspace
+            \item Data validation checks (schema conformance, feature distribution bounds)
+            \item Security scanning (dependency vulnerabilities, secrets detection via \texttt{detect-secrets})
+            \item Linting (\texttt{ruff}) and type checking (\texttt{mypy})
+        \end{itemize}
+        \item \textbf{Model Validation} --- if the pipeline includes a retrain, generate the validation report (ROC-AUC, PR-AUC, calibration, SHAP) and attach it to the Model Registry entry.
+        \item \textbf{Manual Approval Gate} --- the reviewer sees: test results, validation report, and a diff of what changed. Approval is logged with the reviewer's identity and timestamp.
+        \item \textbf{Production Deployment} --- promote the model to production stage in Azure ML, update the batch endpoint deployment.
+    \end{enumerate}
+
+    \item \textbf{Fabric Deployment Pipelines:}
+    \begin{itemize}
+        \item Fabric has its own deployment pipeline concept that promotes Lakehouse artefacts, Notebooks, and Data Pipelines across workspaces: \texttt{Dev} $\to$ \texttt{Staging} $\to$ \texttt{Production}.
+        \item When a Notebook is updated (e.g., the Silver cleaning logic changes), it moves through Fabric Deployment Pipelines with review gates at each stage.
+        \item This keeps the data-platform artefacts (Notebooks, Data Pipelines) in sync with the ML code (training scripts, endpoint configurations) deployed through Azure DevOps.
+    \end{itemize}
+\end{enumerate}
+
+No model reaches production without passing both automated gates and human sign-off.
+
+%% =========================================================================
+\subsection{Step 10: Monitoring}
+%% =========================================================================
+
+\textbf{Services:} Azure Monitor + Azure ML Model Monitoring + Microsoft Teams Alerts
+
+Three layers of monitoring run continuously after deployment:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Operational monitoring} (Azure Monitor): pipeline success/failure, endpoint latency, error rates, compute utilisation. Alerts fire if a Friday batch fails or the endpoint latency exceeds 500ms p99.
+
+    \item \textbf{Data quality monitoring} (Azure ML Data Drift Monitor): input feature distributions compared to the training baseline using PSI (Population Stability Index). PSI above 0.1 triggers a warning; above 0.2 triggers an investigation.
+
+    \item \textbf{Prediction monitoring} (custom metrics logged to Azure Monitor): weekly distribution of predicted probabilities (mean, median, P10, P90), compared against the previous 4-week rolling average. A shift of more than 10\% in the mean predicted probability triggers a review.
+\end{enumerate}
+
+\textbf{Drift detection:}
+\begin{itemize}
+    \item \textbf{Data drift:} PSI per feature, computed on every batch run.
+    \item \textbf{Concept drift:} Model performance (AUC, calibration) against labelled outcomes once claims data matures (12--18 months after scoring). Quarterly review compares actual vs predicted claim rates.
+\end{itemize}
+
+%% =========================================================================
+\subsection{Step 11: Reporting --- Consumers}
+%% =========================================================================
+
+\begin{mdframed}[style=walkthrough]
+\textbf{Walkthrough Script}\par\medskip
+Scored output writes directly to a Delta table in the Lakehouse. Because Power BI connects to Fabric Lakehouse in \textbf{DirectLake mode}, there is no data copy---the dashboards read the scored Parquet files directly from OneLake at query time. Actuaries and claims managers see claim risk distributions, portfolio-level metrics, and model health indicators in real time as soon as the batch completes. The claims team can also query individual risk scores through the Azure ML online endpoint.
+\end{mdframed}
+
+\textbf{Data flow:} Lakehouse Delta table (\texttt{scored\_members}) $\to$ Power BI (DirectLake)
+
+\begin{lstlisting}[language=bash]
+# Lakehouse table structure
+Tables/
+  scored_members/
+    run_date=2026-12-06/
+      part-00000.parquet
+      # Columns: member_id, predicted_probability, risk_tier,
+      #          model_version, scoring_timestamp
+\end{lstlisting}
+
+The scored output includes:
+\begin{itemize}
+    \item \texttt{member\_id}: links back to the source record
+    \item \texttt{predicted\_probability}: the model's raw output (0--1)
+    \item \texttt{risk\_tier}: High / Medium / Low based on threshold cutoffs agreed with the actuarial team
+    \item \texttt{model\_version}: which registered model produced the score
+    \item \texttt{scoring\_timestamp}: when the score was generated
+\end{itemize}
+
+\textbf{Why DirectLake matters:} Traditional Power BI connects to data via Import (copies data into the Power BI dataset) or DirectQuery (sends SQL queries at runtime). DirectLake is a third mode specific to Fabric: Power BI reads the Delta Parquet files from OneLake directly into the Vertipaq engine at query time, with no import step and no query translation. The result is near-real-time dashboards with no additional storage cost or ETL.
+
+%% =========================================================================
+\section{Data Profiling --- What a Data Engineer Looks For}
+\label{sec:profiling}
+%% =========================================================================
+
+Before writing a single cleaning rule, a data engineer profiles the incoming data. Here is what that assessment reveals for this dataset.
+
+\subsection{Column-Level Profile}
+
+\begin{longtable}{p{3.8cm} p{1.5cm} p{1.5cm} p{1.5cm} p{4.5cm}}
+\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Nulls} & \textbf{Unique} & \textbf{Notes} \\
+\midrule
+\endhead
+\texttt{Member\_ID} & INT & 0\% & 100k & Primary key. Must be unique. \\
+\texttt{Scheme\_Code} & STRING & 0\% & $\sim$200 & High cardinality. Needs encoding, not one-hot. \\
+\texttt{Industry} & STRING & 0\% & $\sim$10 & Has whitespace. TRIM needed. \\
+\texttt{Salary} & STRING & $<$1\% & --- & Space-separated thousands. Must parse to numeric. \\
+\texttt{Age} & INT & 0\% & 48 & Range 18--120. Outliers above 100. \\
+\texttt{Gender} & STRING & 0\% & 2 & Male/Female. \\
+\texttt{Service\_Years} & FLOAT & $\sim$5\% & --- & Missing at random. Correlates with tenure patterns by industry. \\
+\texttt{Occupation\_Class} & STRING & 0\% & 4 & Class\_1 to Class\_4 risk tiers. \\
+\texttt{Province} & STRING & 0\% & 9 & All 9 SA provinces. \\
+\texttt{Smoker} & INT & 0\% & 2 & Binary 0/1. \\
+\texttt{Previous\_Sick\_Days} & INT & 0\% & --- & Right-skewed. \\
+\texttt{Chronic\_Condition\_Count} & INT & 0\% & 0--8 & Count variable. \\
+\texttt{Mental\_Health\_Flag} & INT & 0\% & 2 & Binary 0/1. \\
+\texttt{Hospital\_Admissions \_Last3Y} & INT & $<$1\% & 0--5 & Sparse nulls. Null = likely 0. \\
+\texttt{Benefit\_Multiple} & INT & 0\% & 2--6 & Multiple of annual salary. \\
+\texttt{Waiting\_Period\_Days} & INT & 0\% & 3--4 & 7, 14, 30, 90, 180 day options. \\
+\texttt{Employer\_Size} & INT & 0\% & --- & Right-skewed. Some very large employers. \\
+\texttt{Feature\_Run\_Date} & DATE & 0\% & 1 & Constant per batch. Drop from features. \\
+\texttt{Claim\_12M} & INT & 0\% & 2 & Target. Binary 0/1. Imbalanced ($\sim$5--8\% positive). \\
+\bottomrule
+\end{longtable}
+
+\subsection{Data Quality Patterns to Watch}
+
+\begin{enumerate}
+    \item \textbf{Schema drift:} Columns added, removed, or renamed upstream. The pipeline must validate the incoming schema against a contract and halt on mismatch rather than silently dropping columns.
+
+    \item \textbf{Late-arriving data:} If some members' records arrive a day late, the Bronze layer's partition-by-date structure handles this---reprocess that partition.
+
+    \item \textbf{Label leakage:} \texttt{Claim\_12M} must only reflect claims filed \emph{after} the \texttt{Feature\_Run\_Date}. If the data warehouse accidentally includes concurrent claims, the model learns to predict the present rather than the future.
+
+    \item \textbf{Class imbalance stability:} If the claim rate shifts materially between batches (e.g., from 6\% to 12\%), that signals either a population change or a label definition change---both require investigation before retraining.
+
+    \item \textbf{Cardinality creep:} \texttt{Scheme\_Code} at 200 values today could grow to 500 as new employer groups join. The frequency encoding approach handles this gracefully; one-hot would not.
+\end{enumerate}
+
+%% =========================================================================
+\section{Model Analysis --- What a Data Scientist Looks For}
+\label{sec:analysis}
+%% =========================================================================
+
+\subsection{Exploratory Data Analysis Before Modelling}
+
+Before selecting a model architecture, the data scientist examines:
+
+\begin{enumerate}
+    \item \textbf{Target distribution:} Claim rate is approximately 5--8\%. This is not extreme imbalance (not 0.1\%), but standard techniques (class weighting, oversampling, PR-AUC evaluation) are still necessary. A model that predicts ``no claim'' for everyone achieves 92--95\% accuracy but is useless.
+
+    \item \textbf{Feature-target correlations:} Which features have the strongest univariate association with claims? Expect \texttt{Chronic\_Condition\_Count}, \texttt{Previous\_Sick\_Days}, \texttt{Mental\_Health\_Flag}, and \texttt{Hospital\_Admissions\_Last3Y} to be among the top predictors. If \texttt{Salary} or \texttt{Province} dominate, investigate whether they proxy for something else.
+
+    \item \textbf{Multicollinearity:} Check variance inflation factors. If \texttt{Chronic\_Condition\_Count} and \texttt{Hospital\_Admissions\_Last3Y} are highly correlated ($r > 0.8$), the logistic regression coefficients become unstable. Tree models handle this natively.
+
+    \item \textbf{Interaction effects:} Does the effect of \texttt{Age} on claim probability differ by \texttt{Occupation\_Class}? A 55-year-old in a physical labour role (Class 4) faces different risk than a 55-year-old in an office role (Class 1). XGBoost captures this automatically; logistic regression needs explicit interaction terms.
+
+    \item \textbf{Temporal stability:} If multiple batches are available, check that feature distributions and the feature-target relationship are stable across time. Instability means the model will degrade faster.
+\end{enumerate}
+
+\subsection{Model Selection Rationale}
+
+The prototype codebase trains three models. Here is the reasoning behind each:
+
+\begin{itemize}
+    \item \textbf{Logistic Regression (baseline):} Interpretable, fast to train, coefficients map directly to odds ratios that actuaries understand. If the relationship between features and claims is roughly linear (after encoding), this model is sufficient and preferred. Uses \texttt{class\_weight="balanced"} to handle imbalance through the loss function.
+
+    \item \textbf{XGBoost (primary candidate):} Gradient boosted decision stumps (max\_depth=1) with 1,000 rounds. The stumps approximate a linear model with automatic interaction detection---each stump splits on one feature, and the ensemble combines their effects additively. The deliberate use of depth 1 prevents the overfitting that deeper trees cause with \texttt{scale\_pos\_weight} inflation (train ROC 0.98, test ROC 0.58 at depth 6).
+
+    \item \textbf{DNN Ensemble (exploratory):} Ten MLPClassifiers (256-128-64 hidden units each) with different random initialisations. Oversampling at ratio 0.15 on the training fold gives the minority class enough gradient signal without flooding the network with duplicates. If this does not outperform XGBoost, it confirms the data does not have deep non-linear structure, and the simpler model is preferred.
+\end{itemize}
+
+\subsection{What the Actuary Needs to See}
+
+The model validation report presented for actuarial sign-off must include:
+
+\begin{enumerate}
+    \item \textbf{Discrimination:} ROC-AUC and PR-AUC on the holdout set.
+    \item \textbf{Calibration:} Reliability plot showing predicted vs actual claim rates across deciles. This is the metric actuaries care about most---they use the probabilities directly.
+    \item \textbf{Gains chart:} Cumulative capture rate. ``The top 20\% of predicted risk captures X\% of actual claims.''
+    \item \textbf{Feature importance:} SHAP summary plot showing which features drive predictions globally.
+    \item \textbf{Fairness analysis:} Model performance broken down by \texttt{Gender}, \texttt{Province}, and \texttt{Age} band. Disparate impact is a regulatory concern.
+    \item \textbf{Comparison against incumbent:} If this is a retrain, how does the new model compare to the one currently in production?
+\end{enumerate}
+
+%% =========================================================================
+\section{ML Engineering --- Pipeline as Code}
+\label{sec:pipeline}
+%% =========================================================================
+
+\subsection{Repository Structure}
+
+\begin{lstlisting}[language=bash]
+disability-claims-prediction/
+  data/
+    disability_claims.csv         # 100k records (not committed in prod)
+  src/
+    __init__.py
+    config.py                     # Paths, constants, column definitions
+    data_processing.py            # Load, clean, feature engineer
+    train.py                      # LR, XGBoost, DNN training
+    evaluate.py                   # Metrics, plots, SHAP
+  notebooks/
+    modelling.ipynb               # Exploratory analysis
+  fabric_notebooks/
+    01_silver_cleaning.py         # SparkSQL cleaning (runs in Fabric)
+    02_gold_features.py           # Feature engineering (runs in Fabric)
+  docs/
+    architecture_walkthrough.tex  # This document
+  azureml/
+    train_pipeline.yml            # Azure ML pipeline definition
+    batch_endpoint.yml            # Batch endpoint config
+    online_endpoint.yml           # Online endpoint config
+    environment.yml               # Conda environment spec
+  requirements.txt
+  README.md
+\end{lstlisting}
+
+\subsection{Production Module Mapping}
+
+In production, the Python modules map to pipeline steps:
+
+\begin{longtable}{p{4cm} p{4cm} p{5cm}}
+\toprule
+\textbf{Module} & \textbf{Pipeline Step} & \textbf{Runs As} \\
+\midrule
+\endhead
+\texttt{01\_silver\_cleaning.py} & Bronze $\to$ Silver & Fabric Notebook \\
+\texttt{02\_gold\_features.py} & Silver $\to$ Gold & Fabric Notebook \\
+\texttt{train.py} & Model Training & Azure ML Training Job \\
+\texttt{evaluate.py} & Model Validation & Azure ML Pipeline Step \\
+\texttt{config.py} & Configuration & Imported by all steps \\
+\bottomrule
+\end{longtable}
+
+The Fabric Notebooks (Silver cleaning, Gold feature engineering) are deployed through \textbf{Fabric Deployment Pipelines}. The Azure ML components (training, validation, endpoints) are deployed through \textbf{Azure DevOps Pipelines}. Both paths require manual approval before production promotion.
+
+\subsection{Environment Separation}
+
+Three Fabric workspaces and three Azure ML environments:
+
+\begin{itemize}
+    \item \textbf{Dev:} Unrestricted for experimentation. Data scientists can run Notebooks, try new features, retrain models freely. Azure ML compute uses small instances.
+    \item \textbf{Staging:} Mirrors production IAM policies, data schemas, and compute sizing. Integration tests run here. Fabric Deployment Pipeline gates promotion from Dev.
+    \item \textbf{Production:} Locked down. No direct Notebook edits. Deployments only through Fabric Deployment Pipelines and Azure DevOps. All changes auditable.
+\end{itemize}
+
+%% =========================================================================
+\section{DevOps --- Infrastructure and Pipeline Operations}
+\label{sec:devops}
+%% =========================================================================
+
+\subsection{Infrastructure as Code}
+
+All Azure resources are defined in \textbf{Bicep templates} (Azure's native IaC language, compiled to ARM). Nothing is created through the portal in staging or production. Fabric workspace configuration is managed through the Fabric REST API and Fabric Deployment Pipelines.
+
+\begin{lstlisting}[language=bash, caption={Infrastructure repository structure}]
+infra/
+  bicep/
+    main.bicep                     # Orchestrator module
+    modules/
+      azure-ml-workspace.bicep     # Workspace, compute, datastores
+      storage-account.bicep        # Staging area for non-OneLake data
+      key-vault.bicep              # Secrets and certificates
+      vnet.bicep                   # VNet, subnets, private endpoints
+      monitoring.bicep             # Azure Monitor, Log Analytics, alerts
+      container-registry.bicep     # ACR for custom training images
+  parameters/
+    dev.bicepparam
+    staging.bicepparam
+    prod.bicepparam                # Environment-specific overrides
+  fabric/
+    workspace-config.json          # Fabric workspace settings
+    deployment-pipeline.json       # Fabric Deployment Pipeline config
+\end{lstlisting}
+
+Each environment (dev, staging, prod) uses the same Bicep modules with different parameter files. This guarantees that staging mirrors production structurally---the only differences are scale (smaller compute in staging) and data (sample data in staging, full data in production).
+
+\subsection{Container Strategy}
+
+Azure ML training jobs run in managed environments (conda specs) or custom Docker containers. The team maintains two configurations:
+
+\begin{enumerate}
+    \item \textbf{Training environment:} Based on the Azure ML curated scikit-learn image, extended with the project's dependencies (XGBoost, imbalanced-learn, SHAP). Defined as an \texttt{environment.yml} in the repo. Azure ML builds and caches the image in Azure Container Registry.
+
+    \item \textbf{Inference environment:} Stripped-down environment with only the libraries needed for scoring (no training dependencies, no matplotlib). Smaller image = faster cold start on the online endpoint.
+\end{enumerate}
+
+\begin{lstlisting}[language=bash, caption={Azure ML environment definition}]
+# azureml/environment.yml
+name: claims-training
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python=3.11
+  - scikit-learn=1.5
+  - xgboost=2.1
+  - imbalanced-learn=0.12
+  - shap=0.44
+  - mlflow=2.16
+  - pip:
+    - azureml-mlflow
+\end{lstlisting}
+
+\subsection{Deployment Pipeline (Azure DevOps Detail)}
+
+The CI/CD pipeline has distinct paths for \textbf{code changes} and \textbf{infrastructure changes}:
+
+\subsubsection{Code Deployment Pipeline}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Source:} Merge to \texttt{main} in the application repository.
+    \item \textbf{Lint and Static Analysis:} \texttt{ruff} for code quality, \texttt{mypy} for type checking, \texttt{bandit} for security scanning.
+    \item \textbf{Unit Tests:} \texttt{pytest} runs all tests in \texttt{tests/}---feature engineering logic, model prediction functions, data validators.
+    \item \textbf{Build Environment:} Register the updated Azure ML environment (triggers an image rebuild in ACR if dependencies changed).
+    \item \textbf{Integration Tests:} Submit a training job to the staging Azure ML workspace with a sample dataset. Validate that scored output has the expected schema and row count.
+    \item \textbf{Model Validation:} If the pipeline includes a retrain, generate the validation report (ROC-AUC, PR-AUC, calibration, SHAP) and attach it to the Model Registry entry.
+    \item \textbf{Manual Approval Gate:} The reviewer sees: test results, validation report, environment diff, infrastructure diff (if any). Approval is logged with the reviewer's identity and timestamp.
+    \item \textbf{Production Deployment:} Promote the model to production stage in Azure ML. Update the batch endpoint deployment. If the online endpoint is active, perform a blue/green deployment: create a new deployment under the endpoint, shift traffic gradually (10\% canary, then 100\%), decommission the old deployment.
+\end{enumerate}
+
+\subsubsection{Infrastructure Deployment Pipeline}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Source:} Merge to \texttt{main} in the infrastructure repository.
+    \item \textbf{Template Validation:} \texttt{az bicep build} validates syntax. Custom policies check for public endpoints, overly permissive RBAC, and unencrypted resources.
+    \item \textbf{What-If Preview:} Run \texttt{az deployment group what-if} against the staging resource group. The reviewer sees exactly what will change---new resources, modified properties, deleted resources.
+    \item \textbf{Staging Deploy:} Apply the Bicep templates to staging. Run smoke tests to confirm the pipeline still works end-to-end.
+    \item \textbf{Manual Approval:} Same gate as code deployment.
+    \item \textbf{Production Deploy:} Apply the Bicep templates to the production resource group.
+\end{enumerate}
+
+\subsection{Secrets and Configuration Management}
+
+\begin{itemize}
+    \item \textbf{Azure Key Vault:} Service principal credentials, API keys, connection strings for external systems. Rotated automatically. Azure ML and Fabric Notebooks retrieve secrets at runtime via managed identity---no credentials in code or environment variables.
+    \item \textbf{Azure App Configuration:} Non-secret configuration: OneLake paths, model registry names, pipeline schedule expressions, alert thresholds. Feature flags for gradual rollout of new model versions.
+    \item \textbf{No secrets in code:} The CI pipeline runs \texttt{detect-secrets} to block commits that contain hardcoded credentials.
+\end{itemize}
+
+\subsection{Networking and Security}
+
+\begin{itemize}
+    \item The Azure ML workspace, compute clusters, and endpoints run inside a \textbf{VNet} with private subnets. No public internet access.
+    \item OneLake access from Azure ML is through \textbf{managed private endpoints}---data never traverses the public internet.
+    \item \textbf{Encryption:} OneLake data is encrypted at rest with Microsoft-managed keys (or customer-managed keys via Key Vault). Azure ML compute volumes are encrypted. All transit is TLS 1.2+.
+    \item \textbf{RBAC:} Azure role-based access control at the resource group level. The training compute's managed identity can read Gold data and write to the registry, but cannot modify Lakehouse tables. The Fabric Notebook's identity can read Bronze and write Silver/Gold, but cannot access the Model Registry.
+    \item \textbf{Logging:} Azure Activity Log captures all control-plane operations. Diagnostic Settings stream Azure ML and Fabric logs to Log Analytics for forensics.
+\end{itemize}
+
+\subsection{Observability Stack}
+
+Beyond the monitoring in Step 10, the DevOps layer adds:
+
+\begin{itemize}
+    \item \textbf{Centralised logging:} All Fabric Notebook outputs, Azure ML training logs, and Data Pipeline execution logs stream to \textbf{Azure Log Analytics}. KQL (Kusto Query Language) dashboards surface errors, slow steps, and anomalies.
+    \item \textbf{Pipeline health dashboard:} An Azure Monitor workbook showing:
+    \begin{itemize}
+        \item Weekly pipeline success/failure rate (trailing 12 weeks)
+        \item Average pipeline duration by step
+        \item Data volume trending (row counts per Bronze extraction)
+        \item Container image age (alerts if the production image is older than 30 days without a deliberate freeze)
+    \end{itemize}
+    \item \textbf{Alerting tiers:}
+    \begin{itemize}
+        \item \textbf{P1 (page):} Pipeline failure on Friday morning, endpoint down, scoring output missing.
+        \item \textbf{P2 (Teams/email):} Data quality warning (PSI 0.1--0.2), endpoint latency degradation, environment build failure.
+        \item \textbf{P3 (dashboard only):} Prediction distribution shift, storage cost trending upward, training job duration increase.
+    \end{itemize}
+    \item \textbf{Runbook:} Operational runbook living alongside the infrastructure code, covering: how to trigger a manual pipeline rerun, how to roll back to the previous model, how to scale the endpoint, who to contact for Lakehouse data issues.
+\end{itemize}
+
+\subsection{Disaster Recovery}
+
+\begin{itemize}
+    \item \textbf{Data:} OneLake stores Delta tables with time-travel (versioned history). Fabric provides built-in redundancy within the region. POPIA requires data to remain in South Africa, so cross-region replication is not configured.
+    \item \textbf{Model artefacts:} Stored in Azure ML Model Registry, backed by Azure Blob Storage with LRS (locally redundant storage). Every approved version is retained indefinitely.
+    \item \textbf{Pipeline state:} Fabric Data Pipeline run history is retained for 45 days. The pipeline definition is in version control.
+    \item \textbf{Recovery point:} If the entire pipeline needs to be rebuilt, the Bicep templates, Fabric workspace configuration, and application code in git are sufficient to reconstruct the environment from scratch. Data survives in OneLake.
+\end{itemize}
+
+%% =========================================================================
+\section{Cost Estimate}
+%% =========================================================================
+
+\begin{longtable}{p{5cm} p{4cm} p{4cm}}
+\toprule
+\textbf{Component} & \textbf{Monthly Cost (est.)} & \textbf{Usage Pattern} \\
+\midrule
+\endhead
+Fabric Capacity (F2) & $\sim$R4,500 & Shared across Notebooks, Pipelines, Lakehouse \\
+Azure ML Batch Endpoint & $\sim$R1,200 & Weekly, 100k rows \\
+Azure ML Online Endpoint & $\sim$R800 & Kept warm, low QPS \\
+Azure ML Compute (training) & $\sim$R600 per cycle & Quarterly retrain \\
+Azure Container Registry & $\sim$R150 & 2 images \\
+Azure Key Vault & $\sim$R50 & Low volume \\
+Azure Monitor / Log Analytics & $\sim$R300 & Continuous \\
+\midrule
+\textbf{Total steady-state} & \textbf{R6,500--R8,500/month} & \\
+\bottomrule
+\end{longtable}
+
+The Fabric capacity cost covers the data platform (Lakehouse storage, Notebook compute, Data Pipeline orchestration, Power BI DirectLake). This is a shared cost across the analytics team, not solely attributable to the ML pipeline.
+
+%% =========================================================================
+\section{Summary --- Architecture at a Glance}
+%% =========================================================================
+
+\begin{center}
+\begin{tabular}{r@{\quad$\to$\quad}l}
+Fabric Lakehouse (OneLake) & \textit{Data source} \\
+Data Pipeline $\to$ Bronze Delta table & \textcolor{bronze}{\textit{Bronze: faithful copy}} \\
+Fabric Notebook (SparkSQL) $\to$ Silver table & \textcolor{silver}{\textit{Silver: validated, cleaned}} \\
+Fabric Notebook (PySpark) $\to$ Gold table & \textcolor{gold}{\textit{Gold: model-ready features}} \\
+Azure ML Training $\to$ Model Registry & \textit{Train, version, approve} \\
+Batch Endpoint + Online Endpoint & \textit{Score} \\
+Fabric Data Pipelines & \textit{Orchestrate} \\
+Azure DevOps + Fabric Deployment Pipelines & \textit{CI/CD} \\
+Azure Monitor + ML Data Drift & \textit{Monitor} \\
+Lakehouse $\to$ Power BI (DirectLake) & \textit{Deliver to business} \\
+\end{tabular}
+\end{center}
+
+Every step downstream of Bronze operates on cleaned data. The Silver layer is the gatekeeper---nothing passes through without validation. Models train on Gold-layer features that come exclusively from Silver. Scoring reads from the Gold feature table, which was populated from Silver. The chain is unbroken: raw $\to$ clean $\to$ engineered $\to$ scored.
+
+The architecture leverages Microsoft Fabric artefacts at every data-touching step (Lakehouse, Notebooks, Data Pipelines, OneLake, Power BI) and uses Azure ML where production ML rigour is needed (managed training compute, model registry with approval gates, batch and online endpoints with blue/green deployment). Both platforms share the same Azure AD identity and the same OneLake storage, so there is no data duplication between the data platform and the ML platform.
+
+\end{document}
