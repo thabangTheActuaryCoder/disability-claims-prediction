@@ -1,142 +1,81 @@
-# Exercise 1A — Architecture for Disability Claims Prediction
+# Exercise 1A — Solution Architecture
 
-## Problem Statement
+## Current State
 
-Deploy the disability claims prediction model so that it ingests monthly extract data from the group-scheme administration system, scores every active member, stores predictions, and surfaces results through an API and dashboard. The organisation runs Microsoft Fabric as its analytics platform and uses AWS for ML model serving.
+The prototype runs manually in a Fabric notebook, reads from a Fabric Lakehouse, and writes CSV outputs. No monitoring, CI/CD, deployment process, governance framework, or retraining strategy exists. The business wants this in production within six months.
 
-## Architecture Overview
+## 1. AWS Production Architecture
+
+The prototype already lives in Microsoft Fabric — the data team runs notebooks there, and the Lakehouse holds the source data. Rather than migrate everything to AWS and force the team onto unfamiliar tooling, the architecture keeps Fabric for what it already does well (data ingestion, feature engineering, dashboards) and adds AWS for what Fabric lacks (production-grade model serving, model registry, infrastructure monitoring).
+
+### 1a. High-Level Architecture Diagram
 
 ```
-┌───────────────┐
-│ Admin System  │── monthly CSV
-│ (on-prem /    │
-│  SFTP)        │
-└──────┬────────┘
-       │
-       ▼
-┌──────────────────────────────────────────────────────┐
-│                 MICROSOFT FABRIC                      │
-│                                                       │
-│  ┌────────────┐    ┌──────────────┐    ┌───────────┐ │
-│  │ Data       │    │ Lakehouse    │    │ Notebook   │ │
-│  │ Factory    │───▶│ (OneLake)    │───▶│ (Spark)    │ │
-│  │ Pipeline   │    │ Bronze/Silver│    │ Feature    │ │
-│  └────────────┘    └──────────────┘    │ Engineering│ │
-│                                        └─────┬─────┘ │
-│                                              │        │
-│  ┌──────────────┐    ┌────────────────┐      │        │
-│  │ Power BI     │◀───│ SQL Analytics  │      │        │
-│  │ Dashboard    │    │ Endpoint       │      │        │
-│  │ (risk bands, │    │ (prediction    │      │        │
-│  │  trends)     │    │  history)      │      │        │
-│  └──────────────┘    └────────────────┘      │        │
-│                                              │        │
-└──────────────────────────────────────────────┼────────┘
-                                               │
-                              Feature Parquet  │
-                              via OneLake      │
-                              shortcut / S3    │
-                                               ▼
-                    ┌──────────────────────────────────────┐
-                    │              AWS                      │
-                    │                                       │
-                    │  ┌──────────────┐  ┌───────────────┐ │
-                    │  │ S3           │  │ SageMaker     │ │
-                    │  │ (features/)  │──▶ Batch Transform│ │
-                    │  │              │  │ (scoring)     │ │
-                    │  └──────────────┘  └──────┬────────┘ │
-                    │                           │          │
-                    │  ┌──────────────┐  ┌──────▼────────┐ │
-                    │  │ CloudWatch   │  │ S3 (scores/)  │ │
-                    │  │ (alerts,     │  │               │ │
-                    │  │  metrics)    │  └───────────────┘ │
-                    │  └──────────────┘                    │
-                    │                                       │
-                    └──────────────────────────────────────┘
-                              │
-                    Scores written back
-                    to Fabric Lakehouse
-                    via Data Factory
+DATA LAYER (Microsoft Fabric)                    ML SERVING LAYER (AWS)
+┌─────────────────────────────────┐              ┌─────────────────────────────────┐
+│                                 │              │                                 │
+│  Admin System ──► Data Factory  │              │  S3 (features/)                 │
+│                   Pipeline      │              │       │                         │
+│                      │          │              │       ▼                         │
+│                      ▼          │              │  SageMaker Batch Transform      │
+│              Lakehouse (OneLake)│              │  (monthly scoring)              │
+│              ┌────────────────┐ │              │       │                         │
+│              │ Bronze (raw)   │ │              │       ▼                         │
+│              │ Silver (clean) │─┼── Parquet ──►│  S3 (scores/)                   │
+│              │ Gold (scores)  │◄┼── scores ───│       │                         │
+│              └────────────────┘ │              │       ▼                         │
+│                      │          │              │  SageMaker Model Registry       │
+│                      ▼          │              │  (versioned artifacts)          │
+│              Spark Notebook     │              │                                 │
+│              (feature eng.)     │              │  CloudWatch                     │
+│                      │          │              │  (alerts, drift metrics)        │
+│                      ▼          │              │                                 │
+│              Power BI           │              │  [Optional] API Gateway +       │
+│              (dashboards)       │              │  SageMaker Endpoint             │
+│                                 │              │  (on-demand scoring)            │
+└─────────────────────────────────┘              └─────────────────────────────────┘
 ```
 
-## Why Hybrid?
+**Data flow:**
 
-Momentum Corporate already runs Microsoft Fabric for enterprise analytics and Power BI for business reporting. The actuarial and underwriting teams consume dashboards there. Moving all reporting to AWS would force those teams onto unfamiliar tooling with no real payoff.
+1. Admin system drops a monthly CSV. A Fabric Data Factory pipeline validates the schema and lands it in the Lakehouse Bronze layer.
+2. A scheduled Spark notebook applies the same cleaning and encoding used during training (packaged as a `.whl` to prevent training-serving skew). Output goes to Silver as Delta/Parquet.
+3. Data Factory copies the feature Parquet to an S3 bucket via its native S3 connector.
+4. SageMaker Batch Transform loads the latest approved model from the Model Registry, scores the full population, writes predictions to S3.
+5. Data Factory copies scores back into the Lakehouse Gold layer.
+6. Power BI reads the Gold layer through a SQL Analytics Endpoint. Underwriters and actuaries see risk bands, trends, and member-level scores.
 
-AWS earns its place on the ML serving side. SageMaker's Model Registry, Batch Transform, and endpoint infrastructure are more mature than Fabric's ML capabilities for production-grade model deployment. The split keeps each platform doing what it does well.
+### 1b. Risks, Trade-offs, Cost Implications, and Deployment Recommendations
 
-## Component Breakdown
+**Risks**
 
-### Data Ingestion — Fabric Data Factory
-
-The admin system drops a monthly CSV via SFTP or a shared file location. A Fabric Data Factory pipeline picks up the file, validates the schema (column names, row count, no gross corruption), and lands it in the Bronze layer of a Fabric Lakehouse on OneLake.
-
-Failed validations write an error row to a monitoring table and send an alert through Microsoft Teams (via a Logic App or Power Automate flow). The raw file is preserved as-is in Bronze for audit purposes.
-
-### Feature Engineering — Fabric Spark Notebook
-
-A scheduled Fabric notebook reads the Bronze data and applies the same cleaning and encoding logic used during training: strip-and-convert Salary strings, cap Age outliers, impute missing values, frequency-encode Scheme_Code, one-hot encode low-cardinality categoricals.
-
-The notebook writes the cleaned feature matrix to the Silver layer as Delta tables (Parquet-backed). Keeping the feature pipeline in a Fabric notebook rather than a separate Glue job means the data science team can iterate on features without leaving the platform they already use for exploration.
-
-The key constraint: the notebook must run the identical `data_processing.py` logic used during model training. Packaging that module as a `.whl` file and installing it in the Fabric environment prevents training-serving skew.
-
-### Cross-Cloud Data Transfer — OneLake to S3
-
-The feature Parquet files need to reach AWS for scoring. Two options:
-
-| Approach | Mechanism | Latency |
+| Risk | Impact | Mitigation |
 |---|---|---|
-| **OneLake shortcut to ADLS Gen2 + S3 sync** | Fabric writes to OneLake, which backs to ADLS Gen2. An Azure Data Factory pipeline (or azcopy cron job) syncs the relevant path to an S3 bucket. | Minutes |
-| **Fabric Data Factory → S3 directly** | Data Factory has an S3 connector. A pipeline step copies the Silver Parquet to `s3://bucket/features/YYYY-MM/` after the notebook completes. | Minutes |
+| Cross-cloud data transfer failure | Scoring doesn't run; stale predictions served to business | Retry logic in Data Factory with dead-letter alerting via Teams. CloudWatch alarm if S3 feature file doesn't arrive by expected time. |
+| Training-serving skew | Model scores on features computed differently from training, producing silently wrong predictions | Package `data_processing.py` as a versioned `.whl`. Tag it with the same Git SHA as the model artifact. Pipeline refuses to score if versions don't match. |
+| Fabric Lakehouse availability | If OneLake goes down, the entire data layer is unavailable | The monthly scoring cadence provides a natural buffer — a few hours of downtime is tolerable. For tighter SLAs, replicate the Silver Parquet to S3 on write. |
+| Model artifact corruption or swap | Wrong model scores the population, undetected | Batch Transform logs the model version. CloudWatch alarm compares the logged version against the latest "Approved" in the registry. |
+| Regulatory and compliance exposure | Insurance models face actuarial and regulatory scrutiny; an ungoverned model creates audit risk | Model Registry enforces approval gating. Model cards stored alongside artifacts. Fairness checks automated in the evaluation pipeline. |
 
-The second option is simpler. The first gives more flexibility if other AWS services need to read from ADLS directly.
+**Trade-offs**
 
-### Model Scoring — SageMaker Batch Transform
+| Decision | What you gain | What you give up |
+|---|---|---|
+| Fabric for data + AWS for ML | Data team stays on familiar tooling; AWS brings mature model serving | Cross-cloud data movement adds latency and a failure point |
+| Batch Transform over real-time endpoint | ~90% cost reduction; simpler ops for monthly bulk scoring | No sub-second scoring for ad-hoc requests (new joiners between monthly runs) |
+| Power BI over QuickSight | No new licences or training; actuaries already use Power BI | Tighter coupling to Microsoft ecosystem |
+| Delta/Parquet in Lakehouse over RDS | Schema evolution, time travel, no database management | SQL queries are slightly slower than a tuned PostgreSQL instance for point lookups |
 
-SageMaker Batch Transform picks up the feature Parquet from S3, loads the latest approved model artifact from the SageMaker Model Registry, scores the full member population, and writes predictions to `s3://bucket/scores/YYYY-MM/`.
+**Cost implications**
 
-Batch Transform suits this use case better than a real-time endpoint: scoring runs once a month on the full population, so there is no need to keep an endpoint warm continuously. If the business later requires on-demand scoring (new joiners between monthly runs), a SageMaker real-time endpoint behind API Gateway can run alongside the batch path.
+- **SageMaker Batch Transform**: pay only for the compute during the monthly scoring run. For 100k rows with a small model, this is a few dollars per run on an `ml.m5.xlarge` instance.
+- **S3 storage**: negligible — a few hundred MB of Parquet per month.
+- **Data Factory S3 connector**: charged per activity run and per data movement volume. For a monthly batch of <1 GB, this is under $1/month.
+- **CloudWatch**: custom metrics and alarms are low-cost at this scale.
+- **The expensive part is not compute — it's engineering time.** Building the pipeline, testing it, and getting governance approval will consume most of the six-month budget. The architecture deliberately keeps the number of moving parts low to reduce that cost.
 
-### Scores Back to Fabric — Prediction Storage
+**Deployment recommendations**
 
-After scoring completes, a Data Factory pipeline copies the prediction output from S3 back into the Fabric Lakehouse (Gold layer). The Gold table schema tracks:
-
-- `member_id`, `score_date`, `predicted_probability`, `risk_band`, `model_version`
-
-A SQL Analytics Endpoint on the Lakehouse makes this table queryable by Power BI and by any internal application that speaks SQL (JDBC/ODBC).
-
-### Dashboard — Power BI
-
-A Power BI report connected to the SQL Analytics Endpoint provides:
-
-- **Current risk-band distribution**: bar chart of members per risk tier, filterable by scheme, industry, province.
-- **Trend over time**: line chart of monthly average predicted probability and claim rate by risk band.
-- **Member lookup**: table view where an underwriter can search by member ID and see the latest score, historical scores, and key risk factors.
-- **Data-quality summary**: row counts, null rates, PSI values from the latest run.
-
-Power BI is where the actuarial and underwriting teams already work. Using it avoids the adoption overhead of standing up a separate dashboard (e.g., QuickSight on AWS).
-
-### Monitoring
-
-Monitoring splits across both platforms:
-
-**Fabric side (data quality):**
-- Data Factory pipeline success/failure alerts via Teams.
-- Null-rate and row-count checks in the Spark notebook, written to a monitoring Delta table.
-- PSI per feature comparing the current month's data to the training distribution. Alert if any feature crosses 0.25.
-
-**AWS side (model and infrastructure):**
-- CloudWatch metrics: Batch Transform job duration, prediction distribution (mean, std, percentiles).
-- CloudWatch Alarms trigger SNS notifications when the monthly scoring job fails, prediction distribution shifts beyond a threshold, or the S3 sync from Fabric doesn't arrive by the expected time.
-- SageMaker Model Monitor can run a scheduled data-quality or model-quality check on the prediction output.
-
-## Cost and Risk Trade-offs
-
-| Decision | Trade-off |
-|---|---|
-| Feature engineering in Fabric vs. AWS Glue | Fabric keeps the data team on a single platform for EDA and feature work. Glue would add operational overhead for a team that doesn't otherwise use AWS for data engineering. The cost is cross-cloud data transfer for the feature Parquet. |
-| Batch Transform vs. real-time endpoint | Batch is cheaper (~90% cost reduction) for monthly bulk scoring. Adds latency for ad-hoc requests, but those are rare in this use case. |
-| Power BI vs. QuickSight | Power BI is already adopted. QuickSight would require new licences and training. |
-| Cross-cloud data movement | Adds latency (a few minutes) and a failure point. Mitigated by retry logic in Data Factory and an alerting pipeline if the S3 file doesn't arrive on schedule. |
-| Single-model scoring vs. champion-challenger | Start with a single model. Once the pipeline matures, run a challenger model in shadow mode (scoring but not surfacing results) to evaluate new models without risk. |
+- **Phase 1 (months 1–3)**: Stand up the batch pipeline end-to-end. Automate the Fabric notebook, the S3 transfer, the Batch Transform job, and the scores-back-to-Fabric loop. Get one clean monthly run working.
+- **Phase 2 (months 3–5)**: Add monitoring (CloudWatch alarms, PSI drift checks, prediction distribution tracking). Wire up the Model Registry with approval gating. Run the first governed model promotion.
+- **Phase 3 (month 5–6)**: Add the CI/CD pipeline (GitHub Actions), automated testing, and the governance documentation package. If the business needs on-demand scoring, stand up a SageMaker real-time endpoint behind API Gateway alongside the batch path.
