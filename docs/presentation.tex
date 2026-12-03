@@ -1,0 +1,813 @@
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+% ── Momentum brand colours (from momentum.co.za) ───────────────────
+\usepackage{xcolor}
+\definecolor{tealdark}{HTML}{003366}     % Primary dark blue
+\definecolor{tealmid}{HTML}{1A5276}      % Mid blue
+\definecolor{teallight}{HTML}{C1E6ED}    % Light cyan (hover states)
+\definecolor{gold}{HTML}{FF3A30}         % Red accent (Momentum signature)
+\definecolor{charcoal}{HTML}{333333}
+\definecolor{graymed}{HTML}{666666}
+\definecolor{graylight}{HTML}{E0F3F5}    % Very light cyan
+\definecolor{coral}{HTML}{FF3A30}        % Same red accent
+\definecolor{awsorange}{HTML}{FF9900}    % AWS orange
+
+% ── Beamer theme ────────────────────────────────────────────────────
+\usetheme{default}
+\usecolortheme{default}
+\setbeamercolor{structure}{fg=tealdark}
+\setbeamercolor{frametitle}{fg=tealdark, bg=graylight}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=teallight}
+\setbeamercolor{normal text}{fg=charcoal}
+\setbeamercolor{block title}{fg=white, bg=tealdark}
+\setbeamercolor{block body}{bg=teallight}
+\setbeamercolor{block title alerted}{fg=white, bg=coral}
+\setbeamercolor{block body alerted}{bg=coral!10}
+\setbeamercolor{block title example}{fg=white, bg=gold}
+\setbeamercolor{block body example}{bg=gold!10}
+\setbeamercolor{itemize item}{fg=tealdark}
+\setbeamercolor{itemize subitem}{fg=tealmid}
+\setbeamercolor{enumerate item}{fg=tealdark}
+\setbeamercolor{page number in head/foot}{fg=white}
+\setbeamercolor{footline}{bg=tealdark, fg=white}
+
+\setbeamertemplate{itemize item}{\color{tealdark}\rule[0.5ex]{0.6ex}{0.6ex}}
+\setbeamertemplate{itemize subitem}{\color{tealmid}\rule[0.5ex]{0.5ex}{0.5ex}}
+\setbeamertemplate{navigation symbols}{}
+
+% ── Gold accent bar at top of every frame ───────────────────────────
+\addtobeamertemplate{frametitle}{}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[gold] (current page.north west) rectangle
+      ([yshift=-2pt]current page.north east);
+  \end{tikzpicture}%
+}
+
+% ── Custom footer ──────────────────────────────────────────────────
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth, ht=6mm, dp=2mm]{footline}%
+      \hspace{4mm}%
+      {\footnotesize\textbf{momentum}
+       \textcolor{teallight!60!white}{\scriptsize CORPORATE}
+       \hfill
+       Disability Claims Prediction --- ML Engineer Case Study
+       \hfill
+       \insertframenumber/\inserttotalframenumber
+       \hspace{4mm}}%
+    \end{beamercolorbox}%
+  }%
+}
+
+% ── Packages ────────────────────────────────────────────────────────
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.geometric, arrows.meta, calc, fit}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{fontspec}
+\setmainfont{Helvetica Neue}
+\setsansfont{Helvetica Neue}
+
+% ── Title info ──────────────────────────────────────────────────────
+\title{Disability Claims Prediction}
+\subtitle{Productionising and Modelling a 12-Month Claim Risk Predictor}
+\author{Thabang Baloyi}
+\date{Advanced Analytics --- ML Engineer Case Study \textbar\ Round 2}
+
+\begin{document}
+
+% ════════════════════════════════════════════════════════════════════
+% TITLE SLIDE
+% ════════════════════════════════════════════════════════════════════
+{
+\setbeamercolor{background canvas}{bg=tealdark}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[gold] (current page.north west) rectangle
+    ([yshift=-3pt]current page.north east);
+  \node[anchor=north west, text=white, font=\bfseries\large]
+    at ([xshift=8mm, yshift=-5mm]current page.north west)
+    {momentum};
+  \node[anchor=north west, text=teallight!60!white, font=\scriptsize]
+    at ([xshift=8mm, yshift=-12mm]current page.north west)
+    {CORPORATE};
+  \fill[tealdark!70!black] ([yshift=15mm]current page.south west)
+    rectangle (current page.south east);
+\end{tikzpicture}
+
+\vspace{15mm}
+{\Huge\bfseries\textcolor{white}{Disability Claims Prediction}}
+
+\vspace{2mm}
+\textcolor{gold}{\rule{50mm}{0.8pt}}
+
+\vspace{3mm}
+{\large\textcolor{teallight!80!white}{Productionising and Modelling a 12-Month Claim Risk Predictor}}
+
+\vspace{8mm}
+{\textcolor{teallight!60!white}{Advanced Analytics --- ML Engineer Case Study \textbar\ Round 2}}
+
+\vspace{3mm}
+{\textcolor{white}{\textbf{Thabang Baloyi}}}
+\end{frame}
+}
+
+
+% ════════════════════════════════════════════════════════════════════
+% AGENDA
+% ════════════════════════════════════════════════════════════════════
+\begin{frame}{Agenda}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+{\large\textbf{\textcolor{tealdark}{Exercise 1 --- Productionising the Model}}}
+\hfill\textcolor{gold}{\textbf{45 min}}
+
+\vspace{1mm}
+\begin{itemize}
+  \item[A.] Solution Architecture --- AWS + Fabric hybrid
+  \item[B.] Deployment and Governance --- CI/CD, MLOps, audit evidence
+  \item[C.] Production Incident --- investigation and resolution
+\end{itemize}
+\end{column}
+
+\begin{column}{0.42\textwidth}
+{\large\textbf{\textcolor{tealdark}{Exercise 2 --- Predictive Modelling}}}
+\hfill\textcolor{gold}{\textbf{15 min}}
+
+\vspace{1mm}
+\begin{itemize}
+  \item[A.] Data Understanding --- EDA, key drivers
+  \item[B.] Model Development --- LR, XGBoost, DNN
+  \item[C.] Performance --- SHAP, interpretation
+\end{itemize}
+
+\vspace{5mm}
+\textcolor{graymed}{\small Q\&A: 30 min}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% ════════════════════════════════════════════════════════════════════
+% EXERCISE 1 SECTION
+% ════════════════════════════════════════════════════════════════════
+{
+\setbeamercolor{background canvas}{bg=tealdark}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[gold] (current page.north west) rectangle
+    ([yshift=-3pt]current page.north east);
+\end{tikzpicture}
+\vspace{20mm}
+
+{\Huge\bfseries\textcolor{white}{Exercise 1}}
+
+\vspace{2mm}
+\textcolor{gold}{\rule{40mm}{0.8pt}}
+
+\vspace{3mm}
+{\Large\textcolor{teallight!80!white}{Productionising the Model}}
+\end{frame}
+}
+
+
+% ── Current State ──────────────────────────────────────────────────
+\begin{frame}{Current State --- What We're Working With}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\textbf{\textcolor{tealdark}{Prototype today:}}
+\begin{itemize}
+  \item Runs manually in a Fabric notebook
+  \item Reads data from a Fabric Lakehouse
+  \item Produces CSV outputs
+  \item No monitoring, CI/CD, or deployment
+  \item No model governance framework
+  \item No retraining strategy
+\end{itemize}
+\end{column}
+
+\begin{column}{0.50\textwidth}
+\begin{block}{Target state (6 months)}
+\begin{itemize}
+  \item Automated monthly scoring pipeline
+  \item Governed model registry with approval gates
+  \item CI/CD from code push to production
+  \item Drift monitoring and alerting
+  \item Auditability and rollback capability
+  \item Power BI dashboards for stakeholders
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{3mm}
+\textcolor{graymed}{\footnotesize Audience: Actuaries, Data Scientists, IT Ops, Information Security, Business Owners}
+\end{frame}
+
+
+% ── Architecture Diagram ──────────────────────────────────────────
+\begin{frame}{1A. Solution Architecture --- Hybrid Fabric + AWS}
+\begin{tikzpicture}[
+  node distance=4mm,
+  box/.style={draw=none, rounded corners=2pt, minimum width=42mm,
+    minimum height=9mm, font=\footnotesize, align=center},
+  platform/.style={draw=none, rounded corners=4pt, inner sep=4mm},
+  arrow/.style={-{Stealth[length=3mm]}, thick, tealmid},
+  label/.style={font=\footnotesize\bfseries},
+]
+
+% Fabric panel
+\node[platform, fill=teallight, minimum width=58mm, minimum height=52mm]
+  (fab) at (0, 0) {};
+\node[label, text=tealdark] at ([yshift=-2mm]fab.north) {MICROSOFT FABRIC};
+
+\node[box, fill=white] (df) at (0, 1.1) {Data Factory Pipeline};
+\node[box, fill=white] (lh) at (0, 0.1) {Lakehouse (OneLake)};
+\node[box, fill=white] (nb) at (0, -0.9) {Spark Notebook};
+\node[box, fill=white] (pbi) at (0, -1.9) {Power BI Dashboard};
+
+% AWS panel
+\node[platform, fill=gold!15, minimum width=58mm, minimum height=52mm]
+  (aws) at (8.5, 0) {};
+\node[label, text=awsorange] at ([yshift=-2mm]aws.north) {AMAZON WEB SERVICES};
+
+\node[box, fill=white] (s3f) at (8.5, 1.1) {S3 (features/)};
+\node[box, fill=white] (bt) at (8.5, 0.1) {SageMaker Batch Transform};
+\node[box, fill=white] (mr) at (8.5, -0.9) {Model Registry};
+\node[box, fill=white] (cw) at (8.5, -1.9) {CloudWatch Monitoring};
+
+% Arrows
+\draw[arrow] (nb.east) -- node[above, font=\scriptsize] {Parquet} (s3f.west);
+\draw[arrow, tealdark!50] (bt.west) -- node[below, font=\scriptsize] {Scores} (lh.east);
+
+\end{tikzpicture}
+\end{frame}
+
+
+% ── Why Hybrid ─────────────────────────────────────────────────────
+\begin{frame}{Why Hybrid? --- Justification}
+\begin{description}[\textbf{Power BI stays}]
+  \item[\textcolor{tealdark}{\textbf{Keep Fabric for data}}]
+    Team already works in Fabric notebooks. Lakehouse holds the source
+    data. Migrating to AWS adds cost and risk with no payoff.
+
+  \item[\textcolor{tealdark}{\textbf{Add AWS for ML serving}}]
+    SageMaker's Model Registry, Batch Transform, and monitoring are
+    more mature than Fabric's ML capabilities for production deployment.
+
+  \item[\textcolor{tealdark}{\textbf{Power BI stays}}]
+    Actuaries and underwriters already use Power BI. QuickSight would
+    need new licences and training for the same result.
+
+  \item[\textcolor{tealdark}{\textbf{Cross-cloud cost}}]
+    Data Factory's S3 connector transfers the monthly Parquet (<1\,GB)
+    in minutes for under \$1/month.
+\end{description}
+\end{frame}
+
+
+% ── Risks and Trade-offs ──────────────────────────────────────────
+\begin{frame}{1A(b). Risks, Trade-offs, and Cost}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\small
+\begin{alertblock}{Risks \& Mitigations}
+\begin{tabular}{@{}p{28mm}p{32mm}@{}}
+\toprule
+\textbf{Risk} & \textbf{Mitigation} \\
+\midrule
+Cross-cloud failure & Retry + dead-letter alert \\
+Training-serving skew & Version-lock .whl to Git SHA \\
+Silent data drift & PSI per feature monthly \\
+Artifact corruption & Registry audit + hold-out re-score \\
+\bottomrule
+\end{tabular}
+\end{alertblock}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\small
+\begin{exampleblock}{Monthly Cost (100k members)}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Component} & \textbf{Cost} \\
+\midrule
+SageMaker Batch Transform & \textasciitilde\$5 \\
+S3 storage & <\$1 \\
+Data Factory S3 connector & <\$1 \\
+CloudWatch & \textasciitilde\$3 \\
+\midrule
+\textbf{Total infrastructure} & \textbf{\textasciitilde\$10/mo} \\
+\bottomrule
+\end{tabular}
+
+\vspace{2mm}
+\textcolor{graymed}{\footnotesize The real cost is engineering time to build and govern the pipeline.}
+\end{exampleblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% ── Deployment Phases ─────────────────────────────────────────────
+\begin{frame}{Deployment Recommendation --- Phased Approach}
+\begin{columns}[T]
+\begin{column}{0.31\textwidth}
+\begin{block}{Phase 1 --- Months 1--3}
+\textbf{\textcolor{tealdark}{PIPELINE}}
+\begin{itemize}\small
+  \item Automate Fabric notebook + S3 transfer
+  \item Set up Batch Transform
+  \item Scores back to Gold layer
+  \item First clean monthly run
+\end{itemize}
+\end{block}
+\end{column}
+
+\begin{column}{0.31\textwidth}
+\begin{block}{Phase 2 --- Months 3--5}
+\textbf{\textcolor{tealmid}{MONITORING}}
+\begin{itemize}\small
+  \item CloudWatch alarms
+  \item PSI drift checks
+  \item Model Registry + approval gates
+  \item First governed promotion
+\end{itemize}
+\end{block}
+\end{column}
+
+\begin{column}{0.31\textwidth}
+\begin{block}{Phase 3 --- Months 5--6}
+\textbf{\textcolor{gold}{GOVERNANCE}}
+\begin{itemize}\small
+  \item CI/CD pipeline
+  \item Automated testing + eval gate
+  \item Governance documentation
+  \item Optional: real-time endpoint
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% ════════════════════════════════════════════════════════════════════
+% SECTION B
+% ════════════════════════════════════════════════════════════════════
+{
+\setbeamercolor{background canvas}{bg=tealdark}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[gold] (current page.north west) rectangle
+    ([yshift=-3pt]current page.north east);
+\end{tikzpicture}
+\vspace{20mm}
+
+{\Huge\bfseries\textcolor{white}{1B. Deployment \& Governance}}
+
+\vspace{2mm}
+\textcolor{gold}{\rule{40mm}{0.8pt}}
+
+\vspace{3mm}
+{\Large\textcolor{teallight!80!white}{Moving from notebook to governed production}}
+\end{frame}
+}
+
+
+% ── Dev to Prod ───────────────────────────────────────────────────
+\begin{frame}{Q1. Development $\to$ Production Promotion}
+\begin{enumerate}
+  \item \textbf{Extract code from notebook}\\
+    {\small Split into versioned Python modules. Package as \texttt{.whl} for
+    both Fabric and AWS.}
+
+  \item \textbf{Environment separation}\\
+    {\small Three Fabric workspaces (dev / staging / prod) with matching AWS
+    namespaces. No manual edits in prod.}
+
+  \item \textbf{Approval gates}\\
+    {\small SageMaker Model Registry: \texttt{PendingApproval} $\to$
+    \texttt{Approved}. Requires DS lead + actuarial sign-off.}
+
+  \item \textbf{Governance documentation}\\
+    {\small Model card, data lineage, risk assessment --- submitted before
+    first production run.}
+\end{enumerate}
+
+\vspace{2mm}
+\textcolor{graymed}{\footnotesize Every production change flows through PR $\to$ automated tests
+$\to$ approval gate. No exceptions.}
+\end{frame}
+
+
+% ── Scoring Architecture ─────────────────────────────────────────
+\begin{frame}{Q2. Scoring Architecture --- Batch $\to$ Hybrid}
+\textbf{\textcolor{tealdark}{Recommendation: start with batch, add real-time later.}}
+
+\vspace{3mm}
+\begin{columns}[T]
+\begin{column}{0.31\textwidth}
+\begin{block}{\checkmark\ Batch --- NOW}
+\begin{itemize}\small
+  \item Scores 100k monthly
+  \item Few minutes compute
+  \item No idle endpoint cost
+  \item Matches business cadence
+\end{itemize}
+\end{block}
+\end{column}
+
+\begin{column}{0.31\textwidth}
+\begin{alertblock}{$\times$ Real-Time --- NOT YET}
+\begin{itemize}\small
+  \item No sub-second need today
+  \item 24/7 endpoint wastes money
+  \item Adds operational surface
+  \item Premature optimisation
+\end{itemize}
+\end{alertblock}
+\end{column}
+
+\begin{column}{0.31\textwidth}
+\begin{exampleblock}{$\to$ Hybrid --- PHASE 3}
+\begin{itemize}\small
+  \item Batch as primary path
+  \item Lightweight endpoint for ad-hoc
+  \item New joiners between runs
+  \item Claims-triage integration
+\end{itemize}
+\end{exampleblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% ── CI/CD ─────────────────────────────────────────────────────────
+\begin{frame}{Q3. CI/CD Pipeline}
+\begin{tikzpicture}[
+  node distance=2mm,
+  step/.style={draw=none, rounded corners=2pt, minimum width=22mm,
+    minimum height=14mm, font=\scriptsize, align=center, text=white},
+  arr/.style={-{Stealth[length=2mm]}, thick, gold},
+]
+
+\node[step, fill=tealdark] (gh) at (0,0) {GitHub\\Push};
+\node[step, fill=tealdark, right=4mm of gh] (lint) {Lint +\\Unit Tests};
+\node[step, fill=tealdark, right=4mm of lint] (whl) {Build\\.whl};
+\node[step, fill=tealmid, right=4mm of whl] (fab) {Fabric\\Staging};
+\node[step, fill=awsorange, right=4mm of fab] (train) {SageMaker\\Train};
+\node[step, fill=awsorange, right=4mm of train] (eval) {Eval\\Gate};
+\node[step, fill=awsorange, right=4mm of eval] (reg) {Model\\Registry};
+\node[step, fill=tealdark!70!black, right=4mm of reg] (appr) {Human\\Approval};
+
+\draw[arr] (gh) -- (lint);
+\draw[arr] (lint) -- (whl);
+\draw[arr] (whl) -- (fab);
+\draw[arr] (fab) -- (train);
+\draw[arr] (train) -- (eval);
+\draw[arr] (eval) -- (reg);
+\draw[arr] (reg) -- (appr);
+
+\end{tikzpicture}
+
+\vspace{4mm}
+\begin{columns}[T]
+\begin{column}{0.31\textwidth}
+\textbf{Unit tests}\\
+{\small data\_processing, train, evaluate --- edge cases, schema}
+\end{column}
+\begin{column}{0.31\textwidth}
+\textbf{Contract tests}\\
+{\small Feature matrix shape, dtypes, zero nulls after processing}
+\end{column}
+\begin{column}{0.31\textwidth}
+\textbf{Evaluation gate}\\
+{\small PR-AUC $\geq$ champion $-$ tolerance; fairness checks}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% ── MLOps ─────────────────────────────────────────────────────────
+\begin{frame}{Q4. MLOps and Governance Elements}
+\small
+\begin{tabular}{@{}p{32mm}p{95mm}@{}}
+\toprule
+\textbf{Element} & \textbf{Implementation} \\
+\midrule
+Experiment tracking & Fabric MLflow --- logs hyperparams, metrics, data version, .whl version \\
+Model registry & SageMaker --- versioned artifacts, PendingApproval / Approved / Rejected \\
+Testing & 3 layers: unit (pytest), schema contract, integration (staging) \\
+Data validation & Fabric Spark notebook: null rates, PSI per feature, range checks \\
+Monitoring & Fabric: data quality $\to$ Power BI \quad AWS: prediction distribution $\to$ CloudWatch \\
+Drift detection & Data drift: monthly PSI (threshold 0.25) \quad Concept drift: predicted vs actual \\
+Retraining & Quarterly on latest 24 months. Emergency if PSI $\geq$ 0.25 on multiple features \\
+Rollback & Reject in registry $\to$ previous Approved. Revert Fabric .whl to matching version \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+
+% ── Governance Evidence ──────────────────────────────────────────
+\begin{frame}{Q5. Evidence for Governance Approval \& Audit}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\textbf{\textcolor{tealdark}{Pre-deployment package:}}
+\begin{itemize}\small
+  \item Model card (use case, limitations, fairness, metrics)
+  \item Data lineage (source $\to$ Bronze $\to$ Silver $\to$ model $\to$ Gold $\to$ BI)
+  \item Validation report (hold-out, CV, baseline comparison)
+  \item Feature engineering specification
+  \item Risk assessment (silent failure scenarios, controls)
+\end{itemize}
+\end{column}
+
+\begin{column}{0.47\textwidth}
+\textbf{\textcolor{tealdark}{Ongoing audit artifacts:}}
+\begin{itemize}\small
+  \item Model Registry audit trail (versions, approvers, dates)
+  \item Prediction logs (Gold layer, every monthly output)
+  \item Drift monitoring history (PSI, distribution stats)
+  \item Git change log (code $\to$ model version traceability)
+  \item Retraining records + incident post-mortems
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% ════════════════════════════════════════════════════════════════════
+% SECTION C
+% ════════════════════════════════════════════════════════════════════
+{
+\setbeamercolor{background canvas}{bg=tealdark}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[gold] (current page.north west) rectangle
+    ([yshift=-3pt]current page.north east);
+\end{tikzpicture}
+\vspace{20mm}
+
+{\Huge\bfseries\textcolor{white}{1C. Production Incident}}
+
+\vspace{2mm}
+\textcolor{gold}{\rule{40mm}{0.8pt}}
+
+\vspace{3mm}
+{\Large\textcolor{teallight!80!white}{Prediction quality deteriorates --- no technical failures}}
+\end{frame}
+}
+
+
+% ── Incident ─────────────────────────────────────────────────────
+\begin{frame}{Q6. Investigation $\to$ Root Cause $\to$ Resolution}
+\begin{columns}[T]
+\begin{column}{0.31\textwidth}
+\textbf{\textcolor{tealdark}{a) Investigation}}
+\begin{enumerate}\scriptsize
+  \item Quantify: pull prediction distributions, compare risk bands, compute PSI
+  \item Data checks: schema, nulls, Salary format, new categoricals, outliers
+  \item Feature-level: per-feature PSI, KS tests
+  \item Model: re-score hold-out, check registry version
+  \item Upstream: contact admin system team
+\end{enumerate}
+\end{column}
+
+\begin{column}{0.31\textwidth}
+\textbf{\textcolor{tealdark}{b) Root Causes (ranked)}}
+\begin{enumerate}\scriptsize
+  \item \textbf{Upstream data change} --- field semantics silently changed
+  \item \textbf{Population drift} --- large employer joined/left
+  \item \textbf{Concept drift} --- economic or policy shifts
+  \item \textbf{Pipeline version mismatch} --- .whl and model out of sync
+  \item \textbf{Artifact corruption} --- wrong model version deployed
+\end{enumerate}
+\end{column}
+
+\begin{column}{0.31\textwidth}
+\textbf{\textcolor{tealdark}{c) Resolution}}
+
+\textbf{\scriptsize Immediate (24h):}\\
+{\scriptsize Fix data/pipeline $\to$ re-score, or rollback model + .whl}
+
+\vspace{2mm}
+\textbf{\scriptsize Short-term (1--2 wks):}\\
+{\scriptsize Retrain on latest labelled data, run evaluation gate}
+
+\vspace{2mm}
+\textbf{\scriptsize Long-term:}\\
+{\scriptsize Auto data-quality gates, version-lock, prediction-distribution alarms, shadow scoring, runbook}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% ════════════════════════════════════════════════════════════════════
+% EXERCISE 2 SECTION
+% ════════════════════════════════════════════════════════════════════
+{
+\setbeamercolor{background canvas}{bg=tealdark}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[gold] (current page.north west) rectangle
+    ([yshift=-3pt]current page.north east);
+\end{tikzpicture}
+\vspace{20mm}
+
+{\Huge\bfseries\textcolor{white}{Exercise 2}}
+
+\vspace{2mm}
+\textcolor{gold}{\rule{40mm}{0.8pt}}
+
+\vspace{3mm}
+{\Large\textcolor{teallight!80!white}{Predictive Modelling --- Disability Claim Risk}}
+\end{frame}
+}
+
+
+% ── Data Understanding ───────────────────────────────────────────
+\begin{frame}{2A. Data Understanding --- Key Findings}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{\textcolor{tealdark}{Dataset:}} 100k rows, 19 columns\\
+\textbf{\textcolor{tealdark}{Target:}} \texttt{Claim\_12M} (binary, 3\% positive)
+
+\vspace{3mm}
+\textbf{Data quality issues:}
+\begin{itemize}\small
+  \item Salary: space-formatted string (``548 599'')
+  \item Age outliers: values of 999
+  \item Missing: Service\_Years (10k), Salary (5k), Hospital\_Admissions (3k)
+  \item Constant: Feature\_Run\_Date (single date)
+  \item High cardinality: Scheme\_Code (200 levels)
+\end{itemize}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\textbf{Key claim drivers:}
+\begin{itemize}\small
+  \item Occupation class (Class 4 High Risk highest)
+  \item Previous sick days
+  \item Hospital admissions in last 3 years
+  \item Chronic condition count
+  \item Smoker status
+  \item Industry sector (Construction, Security)
+\end{itemize}
+
+\vspace{3mm}
+\textcolor{coral}{\textbf{Severe class imbalance:}} 97/3 split.\\
+Accuracy is misleading; PR-AUC is the right metric.
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% ── Model Development ────────────────────────────────────────────
+\begin{frame}{2B. Model Development --- Three Approaches}
+\begin{columns}[T]
+\begin{column}{0.31\textwidth}
+\begin{block}{Logistic Regression}
+\textbf{\footnotesize BASELINE}
+\begin{itemize}\scriptsize
+  \item StandardScaler + balanced class weights
+  \item Solver: SAGA, max\_iter=300
+  \item Additive linear model
+  \item Fully interpretable coefficients
+\end{itemize}
+\end{block}
+\end{column}
+
+\begin{column}{0.31\textwidth}
+\begin{block}{XGBoost}
+\textbf{\footnotesize TREE-BASED}
+\begin{itemize}\scriptsize
+  \item Depth-1 stumps, 1000 rounds, lr=0.02
+  \item No scale\_pos\_weight (spw=1)
+  \item Heavy regularisation needed
+  \item Original depth-6: train 0.98, test 0.58
+\end{itemize}
+\end{block}
+\end{column}
+
+\begin{column}{0.31\textwidth}
+\begin{block}{DNN Ensemble}
+\textbf{\footnotesize NEURAL NETWORK}
+\begin{itemize}\scriptsize
+  \item 10 MLPClassifiers (256$\to$128$\to$64)
+  \item RandomOverSampler (ratio 0.15)
+  \item Clean stratified validation
+  \item Single-epoch training per member
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{3mm}
+\textcolor{graymed}{\footnotesize Validation: stratified 80/20 split \textbar\
+Metrics: ROC-AUC, PR-AUC (primary), classification report, confusion matrix, calibration, gains chart}
+\end{frame}
+
+
+% ── Performance Results ──────────────────────────────────────────
+\begin{frame}{2C. Model Performance Results}
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Metric} & \textbf{Logistic Regression} & \textbf{XGBoost} & \textbf{DNN Ensemble} \\
+\midrule
+ROC-AUC & \textbf{0.698} & 0.696 & 0.689 \\
+PR-AUC  & \textbf{0.091} & 0.089 & 0.082 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{2mm}
+\begin{block}{Key takeaway: the signal is largely linear}
+\begin{itemize}\small
+  \item LR marginally leads both tree-based and neural models --- claim risk
+        is driven by additive feature contributions, not interactions.
+  \item XGBoost required depth-1 stumps and no class weighting to avoid
+        memorising the 3\% minority. The original config overfit by 0.40 ROC.
+  \item The DNN needed ROS instead of SMOTE, clean validation, and single-epoch
+        training. Without these, it predicted all zeros.
+  \item \textbf{Production recommendation: LR} --- comparable performance,
+        full interpretability, simpler deployment, easier governance approval.
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+% ── Feature Importance ───────────────────────────────────────────
+\begin{frame}{2C. Feature Importance \& Business Interpretation}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\textbf{\textcolor{tealdark}{Top features (SHAP + XGBoost gain):}}
+
+\vspace{2mm}
+\begin{tikzpicture}
+  \foreach \w/\name [count=\i from 0] in {
+    50mm/Occupation Class,
+    43mm/Previous Sick Days,
+    37mm/Hospital Admissions (3yr),
+    31mm/Chronic Condition Count,
+    26mm/Smoker Status,
+    21mm/Industry Sector%
+  } {
+    \fill[tealmid] (0, -\i*7mm) rectangle (\w, -\i*7mm+5mm);
+    \node[anchor=west, text=white, font=\scriptsize\bfseries]
+      at (1mm, -\i*7mm+2.5mm) {\name};
+  }
+\end{tikzpicture}
+\end{column}
+
+\begin{column}{0.46\textwidth}
+\textbf{\textcolor{tealdark}{Business recommendations:}}
+\begin{itemize}\small
+  \item \textbf{Risk tiering}: segment members into bands using predicted probabilities
+  \item \textbf{Threshold tuning}: optimal cutoff \textasciitilde0.03--0.10 (not 0.5) given the 3\% base rate
+  \item \textbf{Wellness interventions}: target high-risk members proactively
+  \item \textbf{Fairness review}: check false-negative rates across Gender and Province
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+% ════════════════════════════════════════════════════════════════════
+% THANK YOU
+% ════════════════════════════════════════════════════════════════════
+{
+\setbeamercolor{background canvas}{bg=tealdark}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[gold] (current page.north west) rectangle
+    ([yshift=-3pt]current page.north east);
+  \node[anchor=north west, text=white, font=\bfseries\large]
+    at ([xshift=8mm, yshift=-5mm]current page.north west)
+    {momentum};
+  \node[anchor=north west, text=teallight!60!white, font=\scriptsize]
+    at ([xshift=8mm, yshift=-12mm]current page.north west)
+    {CORPORATE};
+  \fill[tealdark!70!black] ([yshift=15mm]current page.south west)
+    rectangle (current page.south east);
+\end{tikzpicture}
+
+\vspace{15mm}
+\begin{center}
+{\Huge\bfseries\textcolor{white}{Thank You}}
+
+\vspace{3mm}
+\textcolor{gold}{\rule{45mm}{0.8pt}}
+
+\vspace{4mm}
+{\Large\textcolor{teallight!80!white}{Q \& A}}
+
+\vspace{8mm}
+{\textcolor{teallight!60!white}{Thabang Baloyi \textbar\ ML Engineer Case Study \textbar\ Round 2}}
+\end{center}
+\end{frame}
+}
+
+\end{document}
