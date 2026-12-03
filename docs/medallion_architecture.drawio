@@ -1,0 +1,458 @@
+<mxfile host="Electron" agent="Claude">
+  <diagram id="medallion-arch" name="Medallion Architecture">
+    <mxGraphModel dx="1858" dy="1166" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1500" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=20;fontStyle=1;fontColor=#1a1a1a;" value="Medallion Architecture — Disability Claim Prediction Pipeline" vertex="1">
+          <mxGeometry height="35" width="600" x="550" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=13;fontColor=#666666;" value="Fabric Lakehouse  →  AWS Pipeline (af-south-1)  →  Fabric + Power BI  ·  Bronze → Silver → Gold → Serve  ·  Weekly Batch + On-Demand API" vertex="1">
+          <mxGeometry height="25" width="940" x="380" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-source" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#6C2D82;dashed=0;strokeWidth=2;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#6C2D82;arcSize=6;" value="DATA SOURCE — FABRIC LAKEHOUSE" vertex="1">
+          <mxGeometry height="120" width="1540" x="60" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="fabric-source" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.generic_database;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="140" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="source-label" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=13;fontStyle=1;fontColor=#232F3E;" value="Fabric Lakehouse on OneLake" vertex="1">
+          <mxGeometry height="22" width="230" x="210" y="123" as="geometry" />
+        </mxCell>
+        <mxCell id="source-desc" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=11;fontColor=#555555;" value="Actuaries prototype here  ·  Delta tables  ·  SQL Endpoint  ·  Notebooks  ·  CSV dummy data simulates production" vertex="1">
+          <mxGeometry height="20" width="580" x="210" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-bronze" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#CD7F32;strokeWidth=2;verticalAlign=top;fontSize=12;arcSize=5;" value="" vertex="1">
+          <mxGeometry height="150" width="1540" x="60" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="bronze-title" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=13;fontStyle=1;fontColor=#CD7F32;" value="BRONZE — Raw Ingestion" vertex="1">
+          <mxGeometry height="22" width="190" x="80" y="237" as="geometry" />
+        </mxCell>
+        <mxCell id="glue-extract" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glue;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="170" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="glue-extract-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="AWS Glue&#xa;ETL Extract" vertex="1">
+          <mxGeometry height="30" width="90" x="150" y="335" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow1" edge="1" parent="1" source="glue-extract" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#CD7F32;" target="s3-bronze">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-bronze" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="520" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-bronze-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="Amazon S3 — Raw Zone&#xa;Parquet  ·  Versioned  ·  Partitioned by date" vertex="1">
+          <mxGeometry height="30" width="240" x="425" y="335" as="geometry" />
+        </mxCell>
+        <mxCell id="bronze-note" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=12;fontColor=#8B6914;" value="No transforms — faithful copy for audit.  S3 versioning preserves every snapshot." vertex="1">
+          <mxGeometry height="20" width="510" x="850" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-silver" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#708090;strokeWidth=2;verticalAlign=top;fontSize=12;arcSize=5;" value="" vertex="1">
+          <mxGeometry height="160" width="1540" x="60" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="silver-title" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=13;fontStyle=1;fontColor=#708090;" value="SILVER — Cleaned and Validated" vertex="1">
+          <mxGeometry height="22" width="240" x="80" y="407" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow2" edge="1" parent="1" source="s3-bronze" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#708090;" target="glue-clean">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="glue-clean" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glue;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="170" y="445" as="geometry" />
+        </mxCell>
+        <mxCell id="glue-clean-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="AWS Glue&#xa;ETL Clean (SparkSQL)" vertex="1">
+          <mxGeometry height="30" width="150" x="120" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow3" edge="1" parent="1" source="glue-clean" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#708090;" target="s3-silver">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-silver" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="520" y="445" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-silver-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="Amazon S3 — Clean Zone&#xa;Schema-enforced Parquet" vertex="1">
+          <mxGeometry height="30" width="210" x="440" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="silver-note" parent="1" style="text;html=0;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=12;fontColor=#4A5568;" value="✓  Salary: strip spaces, cast to FLOAT          ✓  Service_Years: group-median imputation&#xa;✓  Age: cap outliers at 65                              ✓  Deduplication on Member_ID&#xa;✓  Schema validation + quality gate assertions" vertex="1">
+          <mxGeometry height="50" width="520" x="850" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-gold" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#DAA520;strokeWidth=2;verticalAlign=top;fontSize=12;arcSize=5;" value="" vertex="1">
+          <mxGeometry height="155" width="1540" x="60" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="gold-title" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=13;fontStyle=1;fontColor=#DAA520;" value="GOLD — Feature-Engineered" vertex="1">
+          <mxGeometry height="22" width="210" x="80" y="587" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow4" edge="1" parent="1" source="s3-silver" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#DAA520;" target="sm-processing">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sm-processing" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="170" y="625" as="geometry" />
+        </mxCell>
+        <mxCell id="sm-processing-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="SageMaker&#xa;Processing Job" vertex="1">
+          <mxGeometry height="30" width="110" x="140" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow5" edge="1" parent="1" source="sm-processing" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#DAA520;" target="feature-store">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="feature-store" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="520" y="625" as="geometry" />
+        </mxCell>
+        <mxCell id="feature-store-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="SageMaker Feature Store&#xa;Offline (S3) + Online (low-latency)" vertex="1">
+          <mxGeometry height="30" width="230" x="430" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="gold-note" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=12;fontColor=#8B6914;" value="Frequency-encode Scheme_Code  ·  One-hot encode categoricals  ·  StandardScaler for LR / DNN  ·  Point-in-time correct" vertex="1">
+          <mxGeometry height="20" width="640" x="850" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-ml" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#2171B5;strokeWidth=2;verticalAlign=top;fontSize=12;arcSize=5;" value="" vertex="1">
+          <mxGeometry height="170" width="1540" x="60" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="ml-title" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=13;fontStyle=1;fontColor=#2171B5;" value="ML PLATFORM — Amazon SageMaker" vertex="1">
+          <mxGeometry height="22" width="280" x="80" y="762" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow6" edge="1" parent="1" source="feature-store" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#2171B5;" target="sm-training">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sm-training" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="140" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="sm-training-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="SageMaker Training&#xa;+ Experiments" vertex="1">
+          <mxGeometry height="30" width="130" x="100" y="865" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow7" edge="1" parent="1" source="sm-training" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#2171B5;" target="model-registry">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="model-registry" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="400" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="model-registry-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="SageMaker&#xa;Model Registry&#xa;Approval Gate" vertex="1">
+          <mxGeometry height="45" width="110" x="370" y="865" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow8" edge="1" parent="1" source="model-registry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#2171B5;" target="batch-transform">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="batch-transform" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="680" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="batch-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="Batch Transform&#xa;Weekly  ·  100k members" vertex="1">
+          <mxGeometry height="30" width="140" x="635" y="865" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow9" edge="1" parent="1" source="model-registry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#2171B5;dashed=1;" target="rt-endpoint">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="425" y="790" />
+              <mxPoint x="985" y="790" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rt-endpoint" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="960" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="rt-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="Real-time Endpoint&#xa;On-demand  ·  &lt;500ms p99" vertex="1">
+          <mxGeometry height="30" width="160" x="910" y="865" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow10" edge="1" parent="1" source="rt-endpoint" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#E7157B;" target="api-gw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="api-gw" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="1240" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="apigw-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="API Gateway&#xa;REST  ·  Throttled" vertex="1">
+          <mxGeometry height="30" width="110" x="1210" y="865" as="geometry" />
+        </mxCell>
+        <mxCell id="5Eof55zNMQ11DmxKe9SH-1" edge="1" parent="1" source="ml-models-note" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="zone-orch" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5Eof55zNMQ11DmxKe9SH-2" edge="1" parent="1" source="ml-models-note" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="zone-orch" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ml-models-note" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=11;fontColor=#1565C0;fontStyle=2;" value="3 models:  Logistic Regression (baseline)  ·  XGBoost regularised stumps  ·  DNN Ensemble (10 MLPs)" vertex="1">
+          <mxGeometry height="20" width="400" x="80" y="905" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-orch" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;strokeWidth=1.5;verticalAlign=top;fontSize=12;arcSize=6;" value="" vertex="1">
+          <mxGeometry height="150" width="740" x="60" y="955" as="geometry" />
+        </mxCell>
+        <mxCell id="orch-title" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=13;fontStyle=1;fontColor=#666666;" value="ORCHESTRATION + CI/CD" vertex="1">
+          <mxGeometry height="22" width="190" x="80" y="962" as="geometry" />
+        </mxCell>
+        <mxCell id="step-functions" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.step_functions;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="130" y="993" as="geometry" />
+        </mxCell>
+        <mxCell id="sf-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="Step Functions&#xa;Pipeline Orchestrator" vertex="1">
+          <mxGeometry height="30" width="140" x="85" y="1058" as="geometry" />
+        </mxCell>
+        <mxCell id="eventbridge" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eventbridge;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="370" y="993" as="geometry" />
+        </mxCell>
+        <mxCell id="eb-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="EventBridge&#xa;Fri 06:00 SAST" vertex="1">
+          <mxGeometry height="30" width="100" x="345" y="1058" as="geometry" />
+        </mxCell>
+        <mxCell id="codepipeline" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#C7131F;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.codepipeline;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="610" y="993" as="geometry" />
+        </mxCell>
+        <mxCell id="cp-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="CodePipeline&#xa;CI/CD + Approval Gate" vertex="1">
+          <mxGeometry height="30" width="150" x="560" y="1058" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-mon" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;strokeWidth=1.5;verticalAlign=top;fontSize=12;arcSize=6;" value="" vertex="1">
+          <mxGeometry height="150" width="740" x="860" y="955" as="geometry" />
+        </mxCell>
+        <mxCell id="mon-title" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=13;fontStyle=1;fontColor=#666666;" value="MONITORING + ALERTING" vertex="1">
+          <mxGeometry height="22" width="190" x="880" y="962" as="geometry" />
+        </mxCell>
+        <mxCell id="cloudwatch" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="940" y="993" as="geometry" />
+        </mxCell>
+        <mxCell id="cw-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="CloudWatch&#xa;Metrics + Alarms" vertex="1">
+          <mxGeometry height="30" width="110" x="910" y="1058" as="geometry" />
+        </mxCell>
+        <mxCell id="model-monitor" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="1160" y="993" as="geometry" />
+        </mxCell>
+        <mxCell id="mm-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="SageMaker Model Monitor&#xa;Data + Concept Drift  ·  PSI" vertex="1">
+          <mxGeometry height="30" width="170" x="1100" y="1058" as="geometry" />
+        </mxCell>
+        <mxCell id="sns" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="1410" y="993" as="geometry" />
+        </mxCell>
+        <mxCell id="sns-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="Amazon SNS&#xa;Alerts to Team" vertex="1">
+          <mxGeometry height="30" width="100" x="1385" y="1058" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-consumers" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#6C2D82;dashed=0;strokeWidth=2;verticalAlign=top;fontSize=12;arcSize=5;" value="" vertex="1">
+          <mxGeometry height="160" width="1540" x="60" y="1125" as="geometry" />
+        </mxCell>
+        <mxCell id="consumer-title" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=13;fontStyle=1;fontColor=#6C2D82;" value="CONSUMERS + REPORTING" vertex="1">
+          <mxGeometry height="22" width="200" x="80" y="1132" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow11" edge="1" parent="1" source="batch-transform" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#3F8624;" target="s3-scored">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-scored" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="170" y="1170" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-scored-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="S3 — Scored Output&#xa;Partitioned by run_date" vertex="1">
+          <mxGeometry height="30" width="160" x="115" y="1235" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow12" edge="1" parent="1" source="s3-scored" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#666666;" target="fabric-report">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fabric-report" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.generic_database;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="480" y="1170" as="geometry" />
+        </mxCell>
+        <mxCell id="fabric-report-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="Fabric Lakehouse&#xa;Delta Tables" vertex="1">
+          <mxGeometry height="30" width="110" x="450" y="1235" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow13" edge="1" parent="1" source="fabric-report" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#666666;" target="powerbi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="powerbi" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.management_console;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="780" y="1170" as="geometry" />
+        </mxCell>
+        <mxCell id="pbi-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="Power BI&#xa;Dashboards" vertex="1">
+          <mxGeometry height="30" width="100" x="755" y="1235" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow14" edge="1" parent="1" source="powerbi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#666666;" target="stakeholders">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="stakeholders" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#D86613;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.users;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="1100" y="1170" as="geometry" />
+        </mxCell>
+        <mxCell id="stake-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=11;fontStyle=1;fontColor=#232F3E;" value="Actuaries  ·  Claims Managers  ·  Risk Officers" vertex="1">
+          <mxGeometry height="20" width="250" x="1020" y="1235" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-devops" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=1.5;dashed=1;verticalAlign=top;fontSize=12;arcSize=4;" value="" vertex="1">
+          <mxGeometry height="1055" width="220" x="1660" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="devops-title" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=14;fontStyle=1;fontColor=#E65100;" value="DEVOPS + SECURITY" vertex="1">
+          <mxGeometry height="22" width="140" x="1710" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="cloudformation" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudformation;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="1745" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="cf-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=10;fontStyle=1;fontColor=#232F3E;" value="CloudFormation&#xa;Infrastructure as Code" vertex="1">
+          <mxGeometry height="30" width="130" x="1705" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="ecr" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecr;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="1745" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="ecr-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=10;fontStyle=1;fontColor=#232F3E;" value="ECR&#xa;Docker Images" vertex="1">
+          <mxGeometry height="30" width="90" x="1725" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="secrets" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.secrets_manager;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="1745" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="secrets-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=10;fontStyle=1;fontColor=#232F3E;" value="Secrets Manager&#xa;Credentials + Keys" vertex="1">
+          <mxGeometry height="30" width="120" x="1710" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="iam" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.identity_and_access_management;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="1745" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="iam-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=10;fontStyle=1;fontColor=#232F3E;" value="IAM&#xa;Least-Privilege Roles" vertex="1">
+          <mxGeometry height="30" width="120" x="1710" y="695" as="geometry" />
+        </mxCell>
+        <mxCell id="cloudtrail" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudtrail;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="1745" y="745" as="geometry" />
+        </mxCell>
+        <mxCell id="ct-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=10;fontStyle=1;fontColor=#232F3E;" value="CloudTrail&#xa;Audit Logging" vertex="1">
+          <mxGeometry height="30" width="100" x="1720" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="kms" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.key_management_service;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="1745" y="860" as="geometry" />
+        </mxCell>
+        <mxCell id="kms-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=10;fontStyle=1;fontColor=#232F3E;" value="KMS&#xa;Encryption at Rest" vertex="1">
+          <mxGeometry height="30" width="120" x="1710" y="925" as="geometry" />
+        </mxCell>
+        <mxCell id="vpc" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.vpc;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="1745" y="975" as="geometry" />
+        </mxCell>
+        <mxCell id="vpc-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=10;fontStyle=1;fontColor=#232F3E;" value="VPC&#xa;Private Subnets" vertex="1">
+          <mxGeometry height="30" width="100" x="1720" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-ver" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="1745" y="1090" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-ver-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;fontSize=10;fontStyle=1;fontColor=#232F3E;" value="S3 Versioning&#xa;Disaster Recovery" vertex="1">
+          <mxGeometry height="30" width="120" x="1710" y="1155" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-src-bronze" edge="1" parent="1" source="fabric-source" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#CD7F32;" target="glue-extract">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="data-source" name="1 · Data Source">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="ds-h" value="STEP 1 · DATA SOURCE — FABRIC LAKEHOUSE" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#6C2D82;strokeColor=none;fontColor=#FFFFFF;fontSize=18;fontStyle=1;verticalAlign=middle;align=center;" vertex="1" parent="1"><mxGeometry x="30" y="20" width="1540" height="55" as="geometry"/></mxCell>
+        <mxCell id="ds-s" value="Where actuaries work today — the ML pipeline extracts data from here into AWS" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontColor=#777;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="30" y="82" width="1540" height="20" as="geometry"/></mxCell>
+        <mxCell id="ds-i1" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.generic_database;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="400" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="ds-l1" value="Fabric Lakehouse&#xa;OneLake Storage" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="355" y="200" width="150" height="30" as="geometry"/></mxCell>
+        <mxCell id="ds-a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#6C2D82;" edge="1" parent="1" source="ds-i1" target="ds-i2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ds-i2" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="1050" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="ds-l2" value="AWS Pipeline&#xa;(af-south-1)" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="1015" y="200" width="130" height="30" as="geometry"/></mxCell>
+        <mxCell id="ds-p1" value="&lt;b&gt;Dataset Overview&lt;/b&gt;&lt;br&gt;&lt;br&gt;• 100,000 disability insurance policy records&lt;br&gt;• 19 features: demographics, policy, employment, health&lt;br&gt;• Target: Claim_Status (binary — did the member claim?)&lt;br&gt;• Class imbalance: only 5–8% of members actually claim&lt;br&gt;• Imbalanced classification drives PR-AUC as primary metric&lt;br&gt;&lt;br&gt;&lt;b&gt;Key Columns&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Age, Gender, Salary — demographics&lt;br&gt;• Occupation, Service_Years — employment history&lt;br&gt;• Scheme_Code, Cover_Amount — policy details&lt;br&gt;• Smoker, BMI_Category — health risk indicators&lt;br&gt;• Claim_Status — prediction target (0 or 1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="40" y="250" width="740" height="320" as="geometry"/></mxCell>
+        <mxCell id="ds-p2" value="&lt;b&gt;Why Fabric as Data Source&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Actuaries already work in Fabric — zero disruption&lt;br&gt;• Delta tables provide ACID transactions and time travel&lt;br&gt;• SQL Endpoint for ad-hoc actuarial queries without Spark&lt;br&gt;• Notebooks for prototyping before production pipeline&lt;br&gt;• OneLake unified storage layer for all Fabric items&lt;br&gt;&lt;br&gt;&lt;b&gt;Data Flow to AWS&lt;/b&gt;&lt;br&gt;&lt;br&gt;• AWS Glue connects via OneLake REST API&lt;br&gt;• Weekly extract — full refresh (100k rows is small)&lt;br&gt;• Lands in S3 Bronze zone as Apache Parquet&lt;br&gt;• Fabric remains source of truth for actuaries&lt;br&gt;• AWS handles ML pipeline — separation of concerns" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="820" y="250" width="740" height="320" as="geometry"/></mxCell>
+        <mxCell id="ds-c" value="Data stays in Fabric for actuaries. The ML pipeline extracts a copy into AWS for scalable processing. No disruption to the actuarial workflow." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=1.5;verticalAlign=middle;align=left;spacing=12;fontSize=13;fontColor=#6D5D00;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="40" y="590" width="1520" height="50" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="bronze" name="2 · Bronze">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="bz-h" value="STEP 2 · BRONZE — RAW INGESTION" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#CD7F32;strokeColor=none;fontColor=#FFFFFF;fontSize=18;fontStyle=1;verticalAlign=middle;align=center;" vertex="1" parent="1"><mxGeometry x="30" y="20" width="1540" height="55" as="geometry"/></mxCell>
+        <mxCell id="bz-s" value="Faithful copy of source data — no transforms applied, full audit trail preserved" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontColor=#777;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="30" y="82" width="1540" height="20" as="geometry"/></mxCell>
+        <mxCell id="bz-i1" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glue;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="400" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="bz-l1" value="AWS Glue&#xa;ETL Extract" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="370" y="200" width="120" height="30" as="geometry"/></mxCell>
+        <mxCell id="bz-a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#CD7F32;" edge="1" parent="1" source="bz-i1" target="bz-i2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="bz-i2" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="1050" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="bz-l2" value="Amazon S3&#xa;Raw Zone" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="1025" y="200" width="110" height="30" as="geometry"/></mxCell>
+        <mxCell id="bz-p1" value="&lt;b&gt;Ingestion Process&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Glue ETL job connects to Fabric via OneLake connector&lt;br&gt;• Reads CSV/Delta from source, writes Apache Parquet to S3&lt;br&gt;• Parquet: columnar, compressed, schema embedded in file&lt;br&gt;• Zero transforms — raw data preserved exactly as received&lt;br&gt;• AWS Glue Data Catalog auto-registers the table schema&lt;br&gt;&lt;br&gt;&lt;b&gt;S3 Bucket Structure&lt;/b&gt;&lt;br&gt;&lt;br&gt;• s3://claims-lake-af-south-1/bronze/disability_claims/&lt;br&gt;•     year=2025/month=01/day=15/part-00000.parquet&lt;br&gt;• Partitioned by ingestion date for cost-efficient queries&lt;br&gt;• S3 versioning enabled — every snapshot preserved&lt;br&gt;• Lifecycle policy: archive to Glacier after 365 days" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="40" y="250" width="740" height="320" as="geometry"/></mxCell>
+        <mxCell id="bz-p2" value="&lt;b&gt;Why No Transforms at Bronze&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Audit compliance: raw data must be traceable end-to-end&lt;br&gt;• POPIA: data lineage from source to prediction required&lt;br&gt;• Rollback: any downstream error can be reprocessed from raw&lt;br&gt;• Debugging: compare raw vs cleaned to identify issues&lt;br&gt;• Reproducibility: re-run any pipeline version from raw data&lt;br&gt;&lt;br&gt;&lt;b&gt;What Gets Registered&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Glue Data Catalog table: bronze_disability_claims&lt;br&gt;• Schema: 19 columns, all initially stored as source types&lt;br&gt;• Partition keys: year, month, day (ingestion date)&lt;br&gt;• Table properties: Parquet, Snappy compression&lt;br&gt;• Queryable via Athena, Spark, or Glue jobs downstream" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="820" y="250" width="740" height="320" as="geometry"/></mxCell>
+        <mxCell id="bz-c" value="Bronze is the immutable foundation. Everything downstream can be rebuilt from here — that is the Medallion guarantee." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=1.5;verticalAlign=middle;align=left;spacing=12;fontSize=13;fontColor=#6D5D00;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="40" y="590" width="1520" height="50" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="silver" name="3 · Silver">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="sv-h" value="STEP 3 · SILVER — DATA CLEANING" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#708090;strokeColor=none;fontColor=#FFFFFF;fontSize=18;fontStyle=1;verticalAlign=middle;align=center;" vertex="1" parent="1"><mxGeometry x="30" y="20" width="1540" height="55" as="geometry"/></mxCell>
+        <mxCell id="sv-s" value="Data engineer's work — fix quality issues before they reach the models" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontColor=#777;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="30" y="82" width="1540" height="20" as="geometry"/></mxCell>
+        <mxCell id="sv-i1" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="250" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="sv-l1" value="S3 Raw Zone" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="225" y="200" width="110" height="20" as="geometry"/></mxCell>
+        <mxCell id="sv-a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#708090;" edge="1" parent="1" source="sv-i1" target="sv-i2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="sv-i2" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glue;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="700" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="sv-l2" value="Glue ETL&#xa;SparkSQL" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="680" y="200" width="100" height="30" as="geometry"/></mxCell>
+        <mxCell id="sv-a2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#708090;" edge="1" parent="1" source="sv-i2" target="sv-i3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="sv-i3" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="1150" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="sv-l3" value="S3 Clean Zone" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="1120" y="200" width="120" height="20" as="geometry"/></mxCell>
+        <mxCell id="sv-p1" value="&lt;b&gt;Cleaning Pipeline — 5 SQL Steps&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;1. Schema Validation&lt;/b&gt;&lt;br&gt;Cast Salary (STRING to FLOAT), Age (STRING to INT), validate 19 columns&lt;br&gt;&lt;br&gt;&lt;b&gt;2. Null Handling&lt;/b&gt;&lt;br&gt;Group-median imputation for Service_Years partitioned by Occupation&lt;br&gt;&lt;br&gt;&lt;b&gt;3. Outlier Treatment&lt;/b&gt;&lt;br&gt;Cap Age at 18–65 range, flag Salary outliers for actuarial review&lt;br&gt;&lt;br&gt;&lt;b&gt;4. Salary Cleanup&lt;/b&gt;&lt;br&gt;TRIM whitespace, REGEXP_REPLACE to strip non-numeric chars&lt;br&gt;&lt;br&gt;&lt;b&gt;5. Deduplication&lt;/b&gt;&lt;br&gt;ROW_NUMBER() OVER (PARTITION BY Member_ID ORDER BY Last_Update DESC)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="40" y="240" width="740" height="380" as="geometry"/></mxCell>
+        <mxCell id="sv-p2" value="&lt;b&gt;Quality Gate Assertions&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Age BETWEEN 18 AND 65 — no impossible ages&lt;br&gt;• Salary &amp;gt; 0 — no zero or negative salaries&lt;br&gt;• COUNT(DISTINCT Member_ID) = COUNT(*) — zero duplicates&lt;br&gt;• Null rate under 1% per column — comprehensive coverage&lt;br&gt;• Row count within 5% of Bronze — no silent data loss&lt;br&gt;• All assertions must pass or pipeline halts with SNS alert&lt;br&gt;&lt;br&gt;&lt;b&gt;Output&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Schema-enforced Apache Parquet files&lt;br&gt;• Path: s3://claims-lake/silver/disability_claims_clean/&lt;br&gt;• Registered in Glue Data Catalog as separate table&lt;br&gt;• Queryable via Amazon Athena for QA spot-checks&lt;br&gt;• Partitioned by processing_date for versioning" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="820" y="240" width="740" height="380" as="geometry"/></mxCell>
+        <mxCell id="sv-c" value="Silver is the data engineer's contract with the data scientist — clean, typed, deduplicated, with quality guarantees that gate the pipeline." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=1.5;verticalAlign=middle;align=left;spacing=12;fontSize=13;fontColor=#6D5D00;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="40" y="640" width="1520" height="50" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="gold" name="4 · Gold">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="gd-h" value="STEP 4 · GOLD — FEATURE ENGINEERING" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#DAA520;strokeColor=none;fontColor=#FFFFFF;fontSize=18;fontStyle=1;verticalAlign=middle;align=center;" vertex="1" parent="1"><mxGeometry x="30" y="20" width="1540" height="55" as="geometry"/></mxCell>
+        <mxCell id="gd-s" value="Data scientist's work — transform clean data into model-ready features" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontColor=#777;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="30" y="82" width="1540" height="20" as="geometry"/></mxCell>
+        <mxCell id="gd-i1" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="250" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="gd-l1" value="S3 Silver Zone" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="222" y="200" width="116" height="20" as="geometry"/></mxCell>
+        <mxCell id="gd-a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#DAA520;" edge="1" parent="1" source="gd-i1" target="gd-i2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="gd-i2" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="700" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="gd-l2" value="SageMaker&#xa;Processing Job" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="672" y="200" width="116" height="30" as="geometry"/></mxCell>
+        <mxCell id="gd-a2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#DAA520;" edge="1" parent="1" source="gd-i2" target="gd-i3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="gd-i3" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="1150" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="gd-l3" value="SageMaker&#xa;Feature Store" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="1122" y="200" width="116" height="30" as="geometry"/></mxCell>
+        <mxCell id="gd-p1" value="&lt;b&gt;Feature Engineering Steps&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Frequency encoding: Scheme_Code mapped to count-based frequency&lt;br&gt;• One-hot encoding: Occupation, Marital_Status, Gender (for LR/DNN)&lt;br&gt;• StandardScaler: Normalize Salary, Age, Service_Years (zero-mean, unit-variance)&lt;br&gt;• Binary flags: is_married, is_male (simpler representation)&lt;br&gt;• Interaction features: salary_per_year_service (domain-informed)&lt;br&gt;• Target encoding excluded — high leakage risk with small positive class&lt;br&gt;&lt;br&gt;&lt;b&gt;Why SageMaker Processing&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Runs PySpark or sklearn in a managed container from ECR&lt;br&gt;• Scales to any data size (ml.m5.xlarge for 100k rows)&lt;br&gt;• Input/output tracked by SageMaker Lineage&lt;br&gt;• Same code runs locally (testing) and in cloud (production)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="40" y="250" width="740" height="330" as="geometry"/></mxCell>
+        <mxCell id="gd-p2" value="&lt;b&gt;SageMaker Feature Store&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Offline store: S3-backed, optimised for batch reads during training&lt;br&gt;• Online store: DynamoDB-backed, single-digit ms latency for real-time&lt;br&gt;• Feature group: ~30 engineered features per member&lt;br&gt;• Versioned and discoverable — other teams can reuse features&lt;br&gt;• Registered feature definitions with types and descriptions&lt;br&gt;&lt;br&gt;&lt;b&gt;Point-in-Time Correctness&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Prevents data leakage in time-series features&lt;br&gt;• Training reads historical feature snapshots, not latest&lt;br&gt;• Inference reads current feature values for scoring&lt;br&gt;• Critical for insurance: policy states change over time&lt;br&gt;• Feature Store handles this natively via event timestamps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="820" y="250" width="740" height="330" as="geometry"/></mxCell>
+        <mxCell id="gd-c" value="Feature Store decouples feature engineering from model training. Compute features once, serve them to batch and real-time inference without code duplication." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=1.5;verticalAlign=middle;align=left;spacing=12;fontSize=13;fontColor=#6D5D00;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="40" y="600" width="1520" height="50" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="ml-platform" name="5 · ML Platform">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="mp-h" value="STEP 5 · ML PLATFORM — TRAINING AND SERVING" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#2171B5;strokeColor=none;fontColor=#FFFFFF;fontSize=18;fontStyle=1;verticalAlign=middle;align=center;" vertex="1" parent="1"><mxGeometry x="30" y="20" width="1540" height="55" as="geometry"/></mxCell>
+        <mxCell id="mp-s" value="Three models, rigorous evaluation, approval-gated deployment" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontColor=#777;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="30" y="82" width="1540" height="20" as="geometry"/></mxCell>
+        <mxCell id="mp-i1" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="200" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="mp-l1" value="SageMaker Training&#xa;+ Experiments" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="162" y="200" width="136" height="30" as="geometry"/></mxCell>
+        <mxCell id="mp-a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#2171B5;" edge="1" parent="1" source="mp-i1" target="mp-i2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="mp-i2" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="550" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="mp-l2" value="Model Registry&#xa;Approval Gate" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="520" y="200" width="120" height="30" as="geometry"/></mxCell>
+        <mxCell id="mp-a2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#2171B5;" edge="1" parent="1" source="mp-i2" target="mp-i3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="mp-i3" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="900" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="mp-l3" value="Batch Transform&#xa;+ Real-time Endpoint" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="860" y="200" width="140" height="30" as="geometry"/></mxCell>
+        <mxCell id="mp-a3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#E7157B;" edge="1" parent="1" source="mp-i3" target="mp-i4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="mp-i4" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="1250" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="mp-l4" value="API Gateway&#xa;REST" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="1235" y="200" width="90" height="30" as="geometry"/></mxCell>
+        <mxCell id="mp-p1" value="&lt;b&gt;Three Models — Why These Three&lt;/b&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;Logistic Regression (L1):&lt;/b&gt; Baseline, fully interpretable, coefficients map to risk factors. Actuaries trust it.&lt;br&gt;&lt;br&gt;• &lt;b&gt;XGBoost (depth-1 stumps):&lt;/b&gt; 500 trees, strong regularisation, handles non-linear interactions. Best single-model performance.&lt;br&gt;&lt;br&gt;• &lt;b&gt;DNN Ensemble (10 MLPs):&lt;/b&gt; Different random seeds, predictions averaged. Captures complex patterns, ensemble reduces variance.&lt;br&gt;&lt;br&gt;• &lt;b&gt;Selection rule:&lt;/b&gt; If DNN barely beats LR, deploy LR (simpler). If gap is large, deploy XGBoost (best trade-off)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="40" y="250" width="740" height="320" as="geometry"/></mxCell>
+        <mxCell id="mp-p2" value="&lt;b&gt;Evaluation Strategy&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Primary: PR-AUC (Precision-Recall) — handles class imbalance&lt;br&gt;• Secondary: ROC-AUC, Brier score (calibration)&lt;br&gt;• Calibration curve: predicted 10% must mean 10% actually claim&lt;br&gt;• Stratified 5-fold cross-validation preserves class ratio&lt;br&gt;• SageMaker Experiments logs every hyperparameter and metric&lt;br&gt;&lt;br&gt;&lt;b&gt;Serving Architecture&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Batch Transform: Weekly 100k members on ml.m5.4xlarge, output to S3&lt;br&gt;• Real-time Endpoint: On-demand, auto-scales 1–4 instances&lt;br&gt;• API Gateway: REST, throttled at 100 req/s, WAF protected&lt;br&gt;• Model Registry lifecycle: PendingApproval → Approved → Deployed&lt;br&gt;• Blue/green deployment for safe model version cutover" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="820" y="250" width="740" height="320" as="geometry"/></mxCell>
+        <mxCell id="mp-c" value="PR-AUC is the right metric because accuracy is misleading with 5% positive rate. A model predicting 'no claim' every time gets 95% accuracy but zero business value." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=1.5;verticalAlign=middle;align=left;spacing=12;fontSize=13;fontColor=#6D5D00;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="40" y="590" width="1520" height="50" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="operations" name="6 · Operations">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="op-h" value="STEP 6 · OPERATIONS — ORCHESTRATION, CI/CD, MONITORING" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#666666;strokeColor=none;fontColor=#FFFFFF;fontSize=18;fontStyle=1;verticalAlign=middle;align=center;" vertex="1" parent="1"><mxGeometry x="30" y="20" width="1540" height="55" as="geometry"/></mxCell>
+        <mxCell id="op-s" value="Automated weekly pipeline with safety nets and human approval gates" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontColor=#777;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="30" y="82" width="1540" height="20" as="geometry"/></mxCell>
+        <mxCell id="op-i1" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.step_functions;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="200" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="op-l1" value="Step Functions&#xa;Orchestrator" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="175" y="200" width="110" height="30" as="geometry"/></mxCell>
+        <mxCell id="op-a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#666;" edge="1" parent="1" source="op-i1" target="op-i2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="op-i2" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#C7131F;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.codepipeline;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="700" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="op-l2" value="CodePipeline&#xa;CI/CD" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="680" y="200" width="100" height="30" as="geometry"/></mxCell>
+        <mxCell id="op-a2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#666;" edge="1" parent="1" source="op-i2" target="op-i3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="op-i3" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="1200" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="op-l3" value="CloudWatch&#xa;+ Model Monitor" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="1165" y="200" width="130" height="30" as="geometry"/></mxCell>
+        <mxCell id="op-p1" value="&lt;b&gt;Pipeline Orchestration&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Step Functions chains: Ingest → Clean → Feature → Train → Evaluate → Register → Score&lt;br&gt;• EventBridge triggers every Friday 06:00 SAST&lt;br&gt;• Each step is idempotent — safe to retry on failure&lt;br&gt;• Failed steps send SNS alert and halt the pipeline&lt;br&gt;• Parallel branches where steps are independent&lt;br&gt;&lt;br&gt;&lt;b&gt;CI/CD Pipeline&lt;/b&gt;&lt;br&gt;&lt;br&gt;• CodeCommit: Source repo with PR reviews, branch protection&lt;br&gt;• CodeBuild: Lint, pytest, integration tests&lt;br&gt;• Staging: Deploy to staging, run smoke tests on sample data&lt;br&gt;• Manual approval gate: ML lead reviews metrics before prod&lt;br&gt;• Production: Deploy with canary rollout" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="40" y="250" width="740" height="330" as="geometry"/></mxCell>
+        <mxCell id="op-p2" value="&lt;b&gt;Monitoring and Alerting&lt;/b&gt;&lt;br&gt;&lt;br&gt;• CloudWatch: Pipeline duration, error rates, resource utilisation&lt;br&gt;• SageMaker Model Monitor: Weekly baseline comparison&lt;br&gt;• Data drift: PSI (Population Stability Index) — alert if PSI &amp;gt; 0.2&lt;br&gt;• Concept drift: Compare predicted vs actual claim rates over time&lt;br&gt;• Amazon SNS: Alerts to ML team via email and Slack&lt;br&gt;&lt;br&gt;&lt;b&gt;Infrastructure&lt;/b&gt;&lt;br&gt;&lt;br&gt;• CloudFormation templates for all resources (IaC)&lt;br&gt;• ECR: Docker images for training and processing containers&lt;br&gt;• Secrets Manager: API keys, credentials, connection strings&lt;br&gt;• IAM: Least-privilege roles per service&lt;br&gt;• VPC: Private subnets, no public internet access for data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="820" y="250" width="740" height="330" as="geometry"/></mxCell>
+        <mxCell id="op-c" value="Human approval gate between staging and production ensures no model deploys without ML lead sign-off. Automated tests gate code; humans gate models." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=1.5;verticalAlign=middle;align=left;spacing=12;fontSize=13;fontColor=#6D5D00;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="40" y="600" width="1520" height="50" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="consumers" name="7 · Consumers">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="cn-h" value="STEP 7 · CONSUMERS — REPORTING AND STAKEHOLDERS" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#6C2D82;strokeColor=none;fontColor=#FFFFFF;fontSize=18;fontStyle=1;verticalAlign=middle;align=center;" vertex="1" parent="1"><mxGeometry x="30" y="20" width="1540" height="55" as="geometry"/></mxCell>
+        <mxCell id="cn-s" value="Scores flow back to Fabric for Power BI consumption — closing the loop" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontColor=#777;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="30" y="82" width="1540" height="20" as="geometry"/></mxCell>
+        <mxCell id="cn-i1" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="150" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="cn-l1" value="S3 Scored Output" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="115" y="200" width="130" height="20" as="geometry"/></mxCell>
+        <mxCell id="cn-a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#6C2D82;" edge="1" parent="1" source="cn-i1" target="cn-i2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="cn-i2" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.generic_database;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="500" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="cn-l2" value="Fabric Lakehouse" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="472" y="200" width="116" height="20" as="geometry"/></mxCell>
+        <mxCell id="cn-a2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#6C2D82;" edge="1" parent="1" source="cn-i2" target="cn-i3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="cn-i3" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.management_console;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="850" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="cn-l3" value="Power BI&#xa;DirectLake" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="830" y="200" width="100" height="30" as="geometry"/></mxCell>
+        <mxCell id="cn-a3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;strokeColor=#6C2D82;" edge="1" parent="1" source="cn-i3" target="cn-i4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="cn-i4" value="" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#D86613;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.users;labelBackgroundColor=none;" vertex="1" parent="1"><mxGeometry x="1200" y="125" width="60" height="60" as="geometry"/></mxCell>
+        <mxCell id="cn-l4" value="Stakeholders" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1"><mxGeometry x="1185" y="200" width="90" height="20" as="geometry"/></mxCell>
+        <mxCell id="cn-p1" value="&lt;b&gt;Score Delivery Flow&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Batch Transform writes to s3://claims-lake/scored/run_date=YYYY-MM-DD/&lt;br&gt;• Fabric Data Pipeline copies scored Parquet into Lakehouse Delta table&lt;br&gt;• Power BI DirectLake reads Delta directly — no data import needed&lt;br&gt;• Scores available within 1 hour of weekly pipeline completion&lt;br&gt;• Historical scores retained for trend analysis and audit&lt;br&gt;&lt;br&gt;&lt;b&gt;Stakeholder Dashboards&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Actuaries: Risk distribution, claim probability by segment&lt;br&gt;• Claims Managers: Priority queue, high-risk member alerts&lt;br&gt;• Risk Officers: Portfolio risk trends, model performance over time&lt;br&gt;• All dashboards auto-refresh when new scores land in Lakehouse" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="40" y="250" width="740" height="320" as="geometry"/></mxCell>
+        <mxCell id="cn-p2" value="&lt;b&gt;Feedback Loop for Retraining&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Actual claim outcomes recorded in Fabric (6–12 month lag)&lt;br&gt;• Quarterly retraining with updated labels when outcomes arrive&lt;br&gt;• Champion-challenger: New model scored alongside production model&lt;br&gt;• Promote if new model PR-AUC improves by &amp;gt; 0.5% on holdout&lt;br&gt;• Drift-triggered retraining: PSI &amp;gt; 0.2 or performance drop &amp;gt; 2%&lt;br&gt;&lt;br&gt;&lt;b&gt;Data Governance&lt;/b&gt;&lt;br&gt;&lt;br&gt;• POPIA compliance: data residency in South Africa region&lt;br&gt;• Full lineage: which model version produced which scores&lt;br&gt;• Row-level security in Power BI: each user sees their portfolio only&lt;br&gt;• KMS encryption at rest, TLS in transit&lt;br&gt;• CloudTrail audit logging for all API calls" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#E0E0E0;strokeWidth=1;verticalAlign=top;align=left;spacing=12;fontSize=12;fontColor=#444;" vertex="1" parent="1"><mxGeometry x="820" y="250" width="740" height="320" as="geometry"/></mxCell>
+        <mxCell id="cn-c" value="The pipeline is a loop, not a line. Actual claim outcomes feed back into retraining, and model performance is continuously monitored against real results." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=1.5;verticalAlign=middle;align=left;spacing=12;fontSize=13;fontColor=#6D5D00;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="40" y="590" width="1520" height="50" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
