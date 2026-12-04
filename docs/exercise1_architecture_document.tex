@@ -39,6 +39,7 @@
 \definecolor{msblue}{HTML}{0078D4}
 \definecolor{msfab}{HTML}{E8590C}
 \definecolor{mspbi}{HTML}{F2C811}
+\definecolor{dbred}{HTML}{FF3621}
 
 \hypersetup{
     colorlinks=true,
@@ -78,6 +79,11 @@
 }
 \mdfdefinestyle{goldstyle}{
     linecolor=gold, linewidth=1.5pt, backgroundcolor=gold!5,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    innertopmargin=8pt, innerbottommargin=8pt,
+}
+\mdfdefinestyle{dbstyle}{
+    linecolor=dbred, linewidth=1.5pt, backgroundcolor=dbred!5,
     innerleftmargin=10pt, innerrightmargin=10pt,
     innertopmargin=8pt, innerbottommargin=8pt,
 }
@@ -154,9 +160,9 @@ Claim Prediction Model\par}
 
 The prototype runs manually in a Fabric notebook. It reads from a Lakehouse and writes CSV outputs. No monitoring, CI/CD, governance, or retraining strategy exists. The business wants this scoring 100,000 disability insurance members in production within six months --- with an audit trail, approval gates, and drift detection that satisfy actuarial governance.
 
-\subsection{Two Viable Approaches}
+\subsection{Three Viable Approaches}
 
-The brief asks for a production architecture on AWS. The prototype reads from a Microsoft Fabric Lakehouse, so there are two reasonable ways to build this:
+The brief asks for a production architecture. The prototype reads from a Microsoft Fabric Lakehouse, so there are three reasonable ways to build this:
 
 \begin{mdframed}[style=fabricstyle]
 \raisebox{-2mm}{\includegraphics[width=5mm]{fabric}}~\textbf{Option A --- Hybrid (Fabric + AWS).}
@@ -170,9 +176,16 @@ Fabric stays as the data platform (ingestion, feature engineering, BI). AWS hand
 Everything moves to AWS. S3 replaces the Lakehouse. AWS Glue or EMR replaces Spark notebooks. QuickSight replaces Power BI. Fabric is decommissioned from the ML pipeline entirely.
 \end{mdframed}
 
+\vspace{2mm}
+
+\begin{mdframed}[style=dbstyle]
+\raisebox{-2mm}{\includegraphics[width=5mm]{databricks}}~\textbf{Option C --- End-to-end Databricks.}
+Everything runs on the Databricks Lakehouse Platform. Delta Lake replaces the Fabric Lakehouse. MLflow handles experiment tracking, model registry, and serving. Databricks Model Serving or Jobs replace SageMaker Batch Transform. Lakehouse Monitoring replaces SageMaker Model Monitor. Unity Catalog governs data and model access across the full lifecycle.
+\end{mdframed}
+
 \vspace{3mm}
 
-\noindent Both approaches can produce a governed, production-grade scoring pipeline. The difference is where you spend engineering effort and what you disrupt.
+\noindent All three approaches can produce a governed, production-grade scoring pipeline. The difference is where you spend engineering effort, what you disrupt, and which platform's ecosystem you commit to.
 
 \subsection{Why Option A (Hybrid) Is the Right Call Here}
 
@@ -191,6 +204,115 @@ This architecture uses Option A. The reasoning is specific to Momentum's current
 \end{enumerate}
 
 \noindent\textbf{When Option B becomes the right call:} If Momentum later decides to standardise on AWS across the organisation, or if the data team outgrows Fabric, the migration path is straightforward. The model artifacts (pickle/ONNX), feature engineering code (\texttt{.whl}), and monitoring configurations are all portable. The hybrid architecture doesn't create lock-in that would make a later migration harder --- it defers it until there's a business reason to do it.
+
+\noindent\textbf{When Option C becomes the right call:} If Momentum already holds a Databricks Enterprise licence or is evaluating one, the end-to-end Databricks option removes cross-cloud complexity entirely. Everything --- data, features, training, serving, monitoring, governance --- runs on a single platform under Unity Catalog. The case for Option C strengthens when: (a) the ML team is growing and needs a platform that scales from notebooks to production serving without leaving the workspace; (b) the data team is willing to migrate from Fabric to Databricks (or already uses both); (c) the organisation wants one governance layer (Unity Catalog) for both data and models rather than managing Fabric permissions and AWS IAM separately.
+
+\subsection{Option C --- End-to-End Databricks Architecture}
+
+If Databricks is selected, the full architecture collapses onto a single platform. The table below maps every component to its Databricks equivalent and explains what changes.
+
+\begin{longtable}{p{3.8cm} p{3.8cm} p{5.6cm}}
+\toprule
+\textbf{Component (Option A)} & \textbf{Databricks Equivalent} & \textbf{What Changes} \\
+\midrule
+\endhead
+Fabric Lakehouse (OneLake) & Databricks Lakehouse (Delta Lake, Unity Catalog) & Data stored as Delta tables in cloud object storage. Unity Catalog enforces row-level and column-level security. Medallion layers map directly (Bronze/Silver/Gold schemas). \\
+\addlinespace
+Fabric Spark Notebooks & Databricks Notebooks & Same PySpark API. The \texttt{data\_processing.py} code runs unchanged. Notebooks version-controlled via Databricks Repos or Asset Bundles. \\
+\addlinespace
+Data Factory S3 Connector & \textit{Not needed} & No cross-cloud transfer. Features stay in Delta tables. Scoring reads from and writes to the same lakehouse. \\
+\addlinespace
+Amazon S3 (features + scores) & Unity Catalog managed tables & Parquet stored in the lakehouse's cloud storage (Azure ADLS or AWS S3 behind Databricks). No separate bucket management. \\
+\addlinespace
+SageMaker Batch Transform & Databricks Jobs (batch inference) & A scheduled Databricks Job loads the model from the registry, runs \texttt{model.predict()} on the Gold table, writes scores back as a Delta table. Serverless compute or job clusters spin up and shut down automatically. \\
+\addlinespace
+SageMaker Model Registry & MLflow Model Registry (Unity Catalog) & Models registered with stage transitions: \texttt{None} $\to$ \texttt{Staging} $\to$ \texttt{Production} $\to$ \texttt{Archived}. Approval gating via Unity Catalog permissions --- only designated roles can promote to Production. Full lineage tracked. \\
+\addlinespace
+SageMaker Model Monitor & Databricks Lakehouse Monitoring & Monitors inference tables for drift (PSI, KL divergence), data quality (nulls, schema), and model quality (accuracy degradation when labels arrive). Alerts via Databricks SQL alerts or webhook to Teams/Slack. \\
+\addlinespace
+CloudWatch & Databricks SQL Alerts + Workflows & Custom SQL queries check prediction distributions, scoring job duration, row counts. Alerts trigger on threshold violations. Job failure notifications built into Workflows. \\
+\addlinespace
+\raisebox{-1.5mm}{\includegraphics[width=4mm]{iam}}~IAM + KMS & Unity Catalog + Cloud-native encryption & Unity Catalog handles identity, access control, and audit logging. Encryption at rest handled by the underlying cloud provider (Azure SSE or AWS SSE-S3). \\
+\addlinespace
+API Gateway + SageMaker Endpoint (Phase 3) & Databricks Model Serving (serverless) & REST endpoint auto-scales to zero when idle. No infrastructure management. Pay per request. Native integration with the model registry --- deploy directly from a registered model version. \\
+\addlinespace
+Power BI Dashboards & Databricks SQL Dashboards or Power BI via Partner Connect & Databricks SQL provides native dashboards. Alternatively, Power BI connects to Databricks SQL warehouse via Partner Connect with single sign-on. \\
+\bottomrule
+\end{longtable}
+
+\noindent\textbf{Databricks architecture diagram:}
+
+\begin{center}
+\begin{tikzpicture}[node distance=6mm, transform shape, scale=0.78,
+  dbox/.style={draw, rounded corners=3pt, minimum width=38mm, minimum height=14mm,
+    text width=34mm, align=center, font=\small, line width=1pt}]
+
+% Single platform boundary
+\node[draw=dbred, rounded corners=5pt, line width=2pt, fill=none,
+  minimum width=152mm, minimum height=85mm, label={[font=\small\bfseries, text=dbred]above:Databricks Lakehouse Platform (Unity Catalog)}] (plat) at (7.5,2) {};
+
+% Row 1: Data
+\node[dbox, draw=bronze, fill=bronze!8] (br) at (0,4)
+  {\textcolor{bronze}{\textbf{Bronze}}\\[-1pt]{\scriptsize Raw Delta}};
+\node[dbox, draw=silver, fill=silver!8, right=8mm of br] (si)
+  {\textcolor{silver}{\textbf{Silver}}\\[-1pt]{\scriptsize Cleaned}};
+\node[dbox, draw=gold, fill=gold!8, right=8mm of si] (go)
+  {\textcolor{gold}{\textbf{Gold}}\\[-1pt]{\scriptsize Features}};
+\node[dbox, draw=dbred, fill=dbred!8, right=8mm of go] (sc)
+  {\textcolor{dbred}{\textbf{Scores}}\\[-1pt]{\scriptsize Delta table}};
+
+\draw[flowarr, bronze, line width=1pt] (br) -- (si);
+\draw[flowarr, silver, line width=1pt] (si) -- (go);
+\draw[flowarr, gold, line width=1pt] (go) -- (sc);
+
+% Row 2: ML
+\node[dbox, draw=dbred, fill=dbred!8, below=14mm of br] (nb)
+  {\textcolor{dbred}{\textbf{Notebooks}}\\[-1pt]{\scriptsize Feature eng.}};
+\node[dbox, draw=dbred, fill=dbred!8, below=14mm of si] (ml)
+  {\textcolor{dbred}{\textbf{MLflow}}\\[-1pt]{\scriptsize Train + track}};
+\node[dbox, draw=dbred, fill=dbred!8, below=14mm of go] (reg)
+  {\textcolor{dbred}{\textbf{Registry}}\\[-1pt]{\scriptsize UC governed}};
+\node[dbox, draw=dbred, fill=dbred!8, below=14mm of sc] (mon)
+  {\textcolor{dbred}{\textbf{Monitoring}}\\[-1pt]{\scriptsize Drift + quality}};
+
+\draw[flowarr, dbred, line width=1pt] (nb) -- (ml);
+\draw[flowarr, dbred, line width=1pt] (ml) -- (reg);
+\draw[flowarr, dbred, line width=1pt] (reg) -- (mon);
+
+% Vertical connections
+\draw[flowarr, gray, line width=0.8pt, dashed] (go) -- (nb);
+\draw[flowarr, gray, line width=0.8pt, dashed] (reg.north) -- (sc.south);
+
+% Consumers outside
+\node[dbox, draw=mspbi, fill=mspbi!8, below=20mm of nb, xshift=20mm] (pbi)
+  {\raisebox{-1.5mm}{\includegraphics[width=4mm]{powerbi}}~\textbf{Power BI}\\[-1pt]{\scriptsize via SQL warehouse}};
+\node[dbox, draw=dbred, fill=dbred!8, below=20mm of reg, xshift=20mm] (srv)
+  {\textcolor{dbred}{\textbf{Model Serving}}\\[-1pt]{\scriptsize REST (Phase 3)}};
+
+\draw[flowarr, mspbi, line width=1pt] (sc.south) -- ++(0,-6mm) -| (pbi.north);
+\draw[flowarr, dbred, line width=1pt] (reg.south) -- ++(0,-6mm) -| (srv.north);
+
+\end{tikzpicture}
+\end{center}
+
+\noindent\textbf{Key advantages of Option C:}
+
+\begin{itemize}
+    \item \textbf{No cross-cloud data movement.} The entire pipeline --- ingestion, cleaning, feature engineering, training, scoring, monitoring --- stays inside one platform. The monthly Parquet export to S3 and the Data Factory connector disappear. This eliminates the cross-cloud failure point and simplifies disaster recovery.
+    \item \textbf{Single governance layer.} Unity Catalog governs data tables \textit{and} model artifacts under one set of permissions, audit logs, and lineage graphs. There is no split between Fabric workspace permissions and AWS IAM policies.
+    \item \textbf{Native MLflow.} Experiment tracking, model registry, and model serving are built into Databricks. The team does not need to learn SageMaker APIs. The \texttt{.whl} packaging pattern still works --- MLflow logs the feature pipeline version alongside each model run.
+    \item \textbf{Serverless Model Serving scales to zero.} Unlike a SageMaker real-time endpoint that runs 24/7, Databricks Model Serving can scale to zero when no requests arrive. For Phase 3 (on-demand scoring), this means paying only when actuaries request an ad-hoc score, not for idle compute.
+    \item \textbf{Lakehouse Monitoring is drift-aware.} Databricks Lakehouse Monitoring can track inference table distributions over time, compute PSI and other drift statistics, and trigger alerts --- without configuring a separate Model Monitor baseline job.
+\end{itemize}
+
+\noindent\textbf{Key trade-offs of Option C:}
+
+\begin{itemize}
+    \item \textbf{Licence cost.} Databricks Enterprise or Premium is required for Unity Catalog, Model Serving, and Lakehouse Monitoring. If Momentum does not already hold a Databricks licence, procurement adds cost and lead time. The \$15/month AWS infrastructure cost from Option A does not apply, but Databricks compute (DBUs) for training, scoring, and serving replaces it --- typically at a higher per-unit rate.
+    \item \textbf{Fabric migration.} If the data team stays on Fabric for other workloads, running Databricks in parallel creates two lakehouse platforms to maintain. The benefit of consolidation only materialises if Databricks replaces Fabric entirely for the ML use case, or if the organisation migrates the data platform wholesale.
+    \item \textbf{South African region availability.} Databricks on Azure is available in South Africa North (Johannesburg). Databricks on AWS is available in \texttt{af-south-1} (Cape Town). Either satisfies POPIA data residency requirements, but the team should confirm that Model Serving and Lakehouse Monitoring are generally available in the chosen region before committing.
+    \item \textbf{Power BI integration.} Power BI connects to Databricks via a SQL warehouse and Partner Connect. This works, but it adds a Databricks SQL warehouse to the cost and requires configuring the connection. If Fabric stays as the BI platform, the Gold layer scores need to sync back --- which reintroduces a cross-platform data transfer.
+\end{itemize}
 
 
 %% ── WORKFLOW 1: High-Level Architecture with Icons ──────────────────────
