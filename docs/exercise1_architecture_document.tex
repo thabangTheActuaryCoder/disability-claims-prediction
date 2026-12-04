@@ -334,35 +334,82 @@ The cross-cloud connection is a single Data Factory S3 connector that ships the 
 %% ── WORKFLOW 3: Medallion Layers ────────────────────────────────────────
 \subsection{Medallion Data Layers}
 
+The Fabric Lakehouse organises data through three progressively refined layers. Each layer has a clear contract: what goes in, what comes out, and what quality gates must pass before data moves downstream.
+
 \begin{center}
-\begin{tikzpicture}[node distance=8mm, transform shape, scale=0.9]
+\begin{tikzpicture}[node distance=6mm, transform shape, scale=0.62,
+  layerbox/.style={draw, rounded corners=3pt, minimum width=40mm, minimum height=16mm,
+    text width=36mm, align=center, font=\small, line width=1pt}]
 
-\node[state=bronze, fill=bronze!10, minimum width=42mm, minimum height=14mm]
-  (br) at (0,0) {\textcolor{bronze}{BRONZE}\\[-1pt]{\scriptsize Raw, faithful copy}};
+% Source systems on the left
+\node[layerbox, draw=gray, fill=gray!5] (src) at (-4.5,0)
+  {\textbf{Sources}\\[1pt]
+   {\scriptsize Policy admin}\\[-1pt]
+   {\scriptsize Claims}\\[-1pt]
+   {\scriptsize HR / occupation}};
 
-\node[state=silver, fill=silver!10, minimum width=42mm, minimum height=14mm,
-  right=20mm of br]
-  (si) {\textcolor{silver}{SILVER}\\[-1pt]{\scriptsize Cleaned, validated}};
+% Bronze
+\node[layerbox, draw=bronze, fill=bronze!8, right=10mm of src] (br)
+  {\textcolor{bronze}{\textbf{BRONZE}}\\[1pt]
+   {\scriptsize Raw, faithful copy}\\[-1pt]
+   {\scriptsize Delta, time-travel}};
 
-\node[state=gold, fill=gold!10, minimum width=42mm, minimum height=14mm,
-  right=20mm of si]
-  (go) {\textcolor{gold}{GOLD}\\[-1pt]{\scriptsize Feature-engineered}};
+% Silver
+\node[layerbox, draw=silver, fill=silver!8, right=10mm of br] (si)
+  {\textcolor{silver}{\textbf{SILVER}}\\[1pt]
+   {\scriptsize Cleaned, validated}\\[-1pt]
+   {\scriptsize Typed, deduped}};
 
-\draw[flowarr, bronze, line width=1.2pt] (br) --
-  node[above, font=\scriptsize, pos=0.5] {Spark NB} (si);
-\draw[flowarr, silver, line width=1.2pt] (si) --
-  node[above, font=\scriptsize, pos=0.5] {Feature eng.} (go);
+% Gold
+\node[layerbox, draw=gold, fill=gold!8, right=10mm of si] (go)
+  {\textcolor{gold}{\textbf{GOLD}}\\[1pt]
+   {\scriptsize Feature vectors}\\[-1pt]
+   {\scriptsize Scores}};
 
-% annotations below
-\node[below=3mm of br, font=\scriptsize, align=center, text=gray]
-  {Schema validation\\No transforms\\Delta time-travel};
-\node[below=3mm of si, font=\scriptsize, align=center, text=gray]
-  {Type casting, nulls\\Dedup, outlier caps\\Quality gates};
-\node[below=3mm of go, font=\scriptsize, align=center, text=gray]
-  {Freq. encoding\\One-hot, scaling\\Model-ready vectors};
+% Arrows between layers
+\draw[flowarr, gray, line width=1pt] (src) --
+  node[above, font=\scriptsize\bfseries] {Ingest} (br);
+\draw[flowarr, bronze, line width=1pt] (br) --
+  node[above, font=\scriptsize\bfseries] {Clean} (si);
+\draw[flowarr, silver, line width=1pt] (si) --
+  node[above, font=\scriptsize\bfseries] {Engineer} (go);
+
+% Quality gates below
+\node[below=8mm of br, font=\scriptsize, align=center, text=bronze,
+  draw=bronze!40, rounded corners=2pt, fill=bronze!3, inner sep=2pt]
+  (brgate) {\textbf{Gate:} Schema match\\Row-count $\Delta{<}20\%$\\No PII leakage};
+\node[below=8mm of si, font=\scriptsize, align=center, text=silver,
+  draw=silver!50, rounded corners=2pt, fill=silver!3, inner sep=2pt]
+  (sigate) {\textbf{Gate:} Null rate $<5\%$\\No dup keys\\PSI $<0.1$};
+\node[below=8mm of go, font=\scriptsize, align=center, text=gold,
+  draw=gold!50, rounded corners=2pt, fill=gold!3, inner sep=2pt]
+  (gogate) {\textbf{Gate:} Feature count\\No NaN/Inf\\Distribution OK};
+
+\draw[dashed, bronze!50, line width=0.5pt] (br.south) -- (brgate.north);
+\draw[dashed, silver!50, line width=0.5pt] (si.south) -- (sigate.north);
+\draw[dashed, gold!50, line width=0.5pt] (go.south) -- (gogate.north);
+
+% Consumers
+\node[layerbox, draw=msblue, fill=msblue!5, minimum width=34mm, text width=30mm,
+  above right=3mm and 10mm of go.east, anchor=west] (pbi)
+  {\raisebox{-1.5mm}{\includegraphics[width=4mm]{powerbi}}~\textbf{Power BI}\\[1pt]
+   {\scriptsize Dashboards}};
+\node[layerbox, draw=awsgreen, fill=awsgreen!5, minimum width=34mm, text width=30mm,
+  below right=3mm and 10mm of go.east, anchor=west] (s3)
+  {\raisebox{-1.5mm}{\includegraphics[width=4mm]{s3}}~\textbf{S3 / SageMaker}\\[1pt]
+   {\scriptsize Batch scoring}};
+
+\draw[flowarr, gold, line width=1pt] (go.east) -- ++(5mm,0) |- (pbi.west);
+\draw[flowarr, gold, line width=1pt] (go.east) -- ++(5mm,0) |- (s3.west);
+
+% Fabric header
+\node[above=4mm of br, font=\scriptsize\bfseries, text=msfab]
+  {\raisebox{-1.5mm}{\includegraphics[width=4mm]{fabric}}~OneLake Lakehouse};
 
 \end{tikzpicture}
 \end{center}
+
+\noindent\textbf{Why this matters.} Each gate runs inside the Fabric Spark notebook before data advances. If Bronze ingestion pulls 40\% fewer rows than last month, the pipeline stops and alerts rather than silently producing features from incomplete data. The Gold layer writes two outputs: a Parquet file exported to S3 for model scoring, and a Delta table consumed by Power BI for actuarial reporting. Both consumers read from the same governed, validated source.
 
 
 \subsection{AWS Service Selection}
