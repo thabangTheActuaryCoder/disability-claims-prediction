@@ -17,6 +17,8 @@
 \usetikzlibrary{positioning, shapes.geometric, arrows.meta, calc, fit,
                  backgrounds, decorations.pathreplacing}
 
+\graphicspath{{icons/}}
+
 % Colour definitions
 \definecolor{bronze}{HTML}{CD7F32}
 \definecolor{silver}{HTML}{708090}
@@ -26,9 +28,17 @@
 \definecolor{fabricpurple}{HTML}{6C2D82}
 \definecolor{awsorange}{HTML}{FF9900}
 \definecolor{awsdark}{HTML}{232F3E}
+\definecolor{awsgreen}{HTML}{3F8624}
+\definecolor{awsml}{HTML}{1A9C4B}
+\definecolor{awspink}{HTML}{E7157B}
+\definecolor{awspurple}{HTML}{8C4FFF}
+\definecolor{awsred}{HTML}{DD344C}
 \definecolor{sagegr}{HTML}{1B9E77}
 \definecolor{alertred}{HTML}{C0392B}
 \definecolor{passgreen}{HTML}{27AE60}
+\definecolor{msblue}{HTML}{0078D4}
+\definecolor{msfab}{HTML}{E8590C}
+\definecolor{mspbi}{HTML}{F2C811}
 
 \hypersetup{
     colorlinks=true,
@@ -46,54 +56,30 @@
 \titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
 
 \mdfdefinestyle{keypoint}{
-    linecolor=mlblue,
-    linewidth=1.5pt,
-    leftmargin=0pt,
-    rightmargin=0pt,
-    innerleftmargin=10pt,
-    innerrightmargin=10pt,
-    innertopmargin=8pt,
-    innerbottommargin=8pt,
+    linecolor=mlblue, linewidth=1.5pt,
+    leftmargin=0pt, rightmargin=0pt,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    innertopmargin=8pt, innerbottommargin=8pt,
 }
-
 \mdfdefinestyle{awsstyle}{
-    linecolor=awsorange,
-    linewidth=1.5pt,
-    backgroundcolor=awsorange!5,
-    innerleftmargin=10pt,
-    innerrightmargin=10pt,
-    innertopmargin=8pt,
-    innerbottommargin=8pt,
+    linecolor=awsorange, linewidth=1.5pt, backgroundcolor=awsorange!5,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    innertopmargin=8pt, innerbottommargin=8pt,
 }
-
 \mdfdefinestyle{fabricstyle}{
-    linecolor=fabricpurple,
-    linewidth=1.5pt,
-    backgroundcolor=fabricpurple!5,
-    innerleftmargin=10pt,
-    innerrightmargin=10pt,
-    innertopmargin=8pt,
-    innerbottommargin=8pt,
+    linecolor=fabricpurple, linewidth=1.5pt, backgroundcolor=fabricpurple!5,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    innertopmargin=8pt, innerbottommargin=8pt,
 }
-
 \mdfdefinestyle{riskstyle}{
-    linecolor=red!70!black,
-    linewidth=1.5pt,
-    backgroundcolor=red!3,
-    innerleftmargin=10pt,
-    innerrightmargin=10pt,
-    innertopmargin=8pt,
-    innerbottommargin=8pt,
+    linecolor=red!70!black, linewidth=1.5pt, backgroundcolor=red!3,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    innertopmargin=8pt, innerbottommargin=8pt,
 }
-
 \mdfdefinestyle{goldstyle}{
-    linecolor=gold,
-    linewidth=1.5pt,
-    backgroundcolor=gold!5,
-    innerleftmargin=10pt,
-    innerrightmargin=10pt,
-    innertopmargin=8pt,
-    innerbottommargin=8pt,
+    linecolor=gold, linewidth=1.5pt, backgroundcolor=gold!5,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    innertopmargin=8pt, innerbottommargin=8pt,
 }
 
 %% ── Reusable TikZ styles ────────────────────────────────────────────────
@@ -113,6 +99,14 @@
   envbox/.style={draw=#1, fill=#1!8, rounded corners=3pt, thick,
     minimum width=26mm, minimum height=22mm, font=\footnotesize,
     align=center},
+  % Icon-with-label: icon image above, label below
+  iconnode/.style={inner sep=0pt, outer sep=0pt},
+}
+
+%% ── Service icon command: \svcicon{icon-file}{label}{position}
+\newcommand{\svcicon}[3]{%
+  \node[iconnode] (#3-img) at (#3) {\includegraphics[width=9mm]{#1}};
+  \node[below=1mm of #3-img, font=\scriptsize\bfseries, align=center] (#3-lbl) {#2};
 }
 
 \begin{document}
@@ -169,54 +163,67 @@ The architecture keeps Fabric for what it does well --- data ingestion, feature 
 This is a pragmatic split, not a theoretical one. The cross-cloud data transfer is under 1\,GB of Parquet per month. The cost is negligible and the latency is irrelevant for a monthly batch process.
 
 
-%% ── WORKFLOW 1: High-Level Architecture ─────────────────────────────────
+%% ── WORKFLOW 1: High-Level Architecture with Icons ──────────────────────
 \subsection{High-Level Architecture Diagram}
 
 \textit{See also the draw.io diagram: \texttt{medallion\_architecture.drawio}, Tab 1.}
 
 \begin{center}
-\begin{tikzpicture}[node distance=4mm and 6mm]
+\begin{tikzpicture}[node distance=5mm and 8mm]
 
 % ── Fabric panel ──
-\node[panel, fill=fabricpurple!8, minimum width=68mm, minimum height=68mm]
+\node[panel, fill=fabricpurple!8, minimum width=55mm, minimum height=78mm]
   (fabpanel) at (0,0) {};
-\node[font=\footnotesize\bfseries, text=fabricpurple]
+\node[font=\scriptsize\bfseries, text=fabricpurple]
   at ([yshift=-3mm]fabpanel.north) {MICROSOFT FABRIC};
 
-\node[svcfab] (df) at (0, 1.4) {Data Factory\\Pipeline};
-\node[svcfab, below=4mm of df] (lh) {Lakehouse\\(OneLake)};
-\node[svcfab, below=4mm of lh] (nb) {Spark Notebook\\(feature eng.)};
-\node[svcfab, below=4mm of nb] (pbi) {Power BI\\Dashboards};
+% Fabric icons
+\coordinate (df-pos) at (-0.0, 1.8);
+\coordinate (lh-pos) at (-0.0, 0.5);
+\coordinate (nb-pos) at (-0.0, -0.8);
+\coordinate (pbi-pos) at (-0.0, -2.1);
+
+\svcicon{datafactory}{Data Factory}{df-pos}
+\svcicon{fabric}{Lakehouse\\(OneLake)}{lh-pos}
+\svcicon{spark}{Spark Notebook}{nb-pos}
+\svcicon{powerbi}{Power BI}{pbi-pos}
 
 % ── AWS panel ──
-\node[panel, fill=awsorange!8, minimum width=68mm, minimum height=68mm]
+\node[panel, fill=awsorange!8, minimum width=55mm, minimum height=78mm]
   (awspanel) at (8.5,0) {};
-\node[font=\footnotesize\bfseries, text=awsorange!90!black]
+\node[font=\scriptsize\bfseries, text=awsorange!90!black]
   at ([yshift=-3mm]awspanel.north) {AWS \texttt{af-south-1}};
 
-\node[svcaws] (s3f) at (8.5, 1.4) {S3\\features/};
-\node[svcaws, below=4mm of s3f] (bt)  {SageMaker\\Batch Transform};
-\node[svcaws, below=4mm of bt]  (mr)  {Model Registry\\(approval-gated)};
-\node[svcaws, below=4mm of mr]  (cw)  {CloudWatch +\\Model Monitor};
+% AWS icons
+\coordinate (s3-pos) at (8.5, 1.8);
+\coordinate (bt-pos) at (8.5, 0.5);
+\coordinate (mr-pos) at (8.5, -0.8);
+\coordinate (cw-pos) at (8.5, -2.1);
 
-% ── Numbered cross-cloud arrows ──
-\node[circ] at (4.25, 1.55) {3};
-\draw[flowarr, fabricpurple] (nb.east) -- node[above, font=\scriptsize,
-  pos=0.5] {Parquet} (s3f.west);
+\svcicon{s3}{S3 (features/)}{s3-pos}
+\svcicon{sagemaker}{SageMaker\\Batch Transform}{bt-pos}
+\svcicon{sagemaker}{Model Registry}{mr-pos}
+\svcicon{cloudwatch}{CloudWatch +\\Model Monitor}{cw-pos}
 
-\node[circ] at (4.25, 0.15) {5};
-\draw[flowarr, awsorange!80!black] (bt.west) -- node[below, font=\scriptsize,
-  pos=0.5] {Scores} (lh.east);
+% ── Internal arrows ──
+\draw[flowarr, fabricpurple!60] (df-pos-lbl.south) -- ++(0,-0.15) -| (lh-pos-img.north);
+\draw[flowarr, fabricpurple!60] (lh-pos-lbl.south) -- ++(0,-0.1) -| (nb-pos-img.north);
+\draw[flowarr, fabricpurple!60] (nb-pos-lbl.south) -- ++(0,-0.1) -| (pbi-pos-img.north);
 
-% ── Internal Fabric arrows ──
-\draw[flowarr, fabricpurple!70] (df) -- (lh);
-\draw[flowarr, fabricpurple!70] (lh) -- (nb);
-\draw[flowarr, fabricpurple!70] (nb.south) -- (pbi.north);
+\draw[flowarr, awsorange!60] (s3-pos-lbl.south) -- ++(0,-0.15) -| (bt-pos-img.north);
+\draw[flowarr, awsorange!60] (bt-pos-lbl.south) -- ++(0,-0.1) -| (mr-pos-img.north);
+\draw[flowarr, awsorange!60] (mr-pos-lbl.south) -- ++(0,-0.1) -| (cw-pos-img.north);
 
-% ── Internal AWS arrows ──
-\draw[flowarr, awsorange!70] (s3f) -- (bt);
-\draw[flowarr, awsorange!70] (bt) -- (mr);
-\draw[flowarr, awsorange!70] (mr) -- (cw);
+% ── Cross-cloud arrows (positioned to avoid overlap) ──
+\draw[flowarr, mlblue, line width=1.2pt]
+  ([xshift=5mm]nb-pos-img.east) -- node[above, font=\scriptsize, pos=0.5] {Parquet}
+  ([xshift=-5mm]s3-pos-img.west);
+\node[circ] at (4.25, 2.0) {\scriptsize 3};
+
+\draw[flowarr, mlblue, line width=1.2pt]
+  ([xshift=-5mm]bt-pos-img.west) -- node[below, font=\scriptsize, pos=0.5] {Scores}
+  ([xshift=5mm]lh-pos-img.east);
+\node[circ] at (4.25, 0.25) {\scriptsize 5};
 
 \end{tikzpicture}
 \end{center}
@@ -224,29 +231,24 @@ This is a pragmatic split, not a theoretical one. The cross-cloud data transfer 
 The cross-cloud connection is a single Data Factory S3 connector that ships the monthly feature Parquet to AWS and pulls scored output back. Everything else stays within its own platform.
 
 
-%% ── WORKFLOW 2: Monthly Scoring Pipeline ────────────────────────────────
+%% ── WORKFLOW 2: Monthly Scoring Pipeline with Icons ─────────────────────
 \subsection{Monthly Scoring Pipeline}
 
 \begin{center}
 \begin{tikzpicture}[node distance=2mm and 1mm, transform shape, scale=0.88]
 
-% Row 1
-\node[svcfab, minimum width=22mm] (a1) at (0,0)
-  {Admin\\System};
+% Row 1 (left to right)
+\node[svcfab, minimum width=22mm] (a1) at (0,0) {Admin\\System};
 \node[circ, above right=-1mm and -2mm of a1] {1};
 
-\node[svcfab, minimum width=22mm, right=5mm of a1] (a2)
-  {Data\\Factory};
+\node[svcfab, minimum width=22mm, right=5mm of a1, fill=msblue] (a2) {Data\\Factory};
 \node[circ, above right=-1mm and -2mm of a2] {2};
 
-\node[svcfab, minimum width=22mm, right=5mm of a2, fill=bronze] (a3)
-  {Bronze\\(raw)};
+\node[svcfab, minimum width=22mm, right=5mm of a2, fill=bronze] (a3) {Bronze\\(raw)};
 
-\node[svcfab, minimum width=22mm, right=5mm of a3, fill=silver] (a4)
-  {Silver\\(clean)};
+\node[svcfab, minimum width=22mm, right=5mm of a3, fill=silver] (a4) {Silver\\(clean)};
 
-\node[svcaws, minimum width=22mm, right=5mm of a4] (a5)
-  {S3\\features/};
+\node[svcaws, minimum width=22mm, right=5mm of a4] (a5) {S3\\features/};
 \node[circ, above right=-1mm and -2mm of a5] {3};
 
 \draw[flowarr, fabricpurple!70] (a1) -- (a2);
@@ -254,24 +256,29 @@ The cross-cloud connection is a single Data Factory S3 connector that ships the 
 \draw[flowarr, fabricpurple!70] (a3) -- (a4);
 \draw[flowarr, mlblue] (a4) -- (a5);
 
-% Row 2
-\node[svcaws, minimum width=22mm, below=10mm of a5] (b5)
-  {Batch\\Transform};
+% Service icons above key nodes (small, 5mm)
+\node[above=1mm of a2] {\includegraphics[width=5mm]{datafactory}};
+\node[above=1mm of a5] {\includegraphics[width=5mm]{s3}};
+
+% Row 2 (right to left)
+\node[svcaws, minimum width=22mm, below=10mm of a5] (b5) {Batch\\Transform};
 \node[circ, above right=-1mm and -2mm of b5] {4};
 
-\node[svcaws, minimum width=22mm, left=5mm of b5] (b4)
-  {S3\\scores/};
+\node[svcaws, minimum width=22mm, left=5mm of b5] (b4) {S3\\scores/};
 
 \node[svcfab, minimum width=22mm, left=5mm of b4, fill=gold!90!black, text=white] (b3)
   {Gold\\(scores)};
 \node[circ, above right=-1mm and -2mm of b3] {5};
 
-\node[svcfab, minimum width=22mm, left=5mm of b3] (b2)
+\node[svcfab, minimum width=22mm, left=5mm of b3, fill=mspbi!90!black, text=white] (b2)
   {Power BI\\Dashboard};
 \node[circ, above right=-1mm and -2mm of b2] {6};
 
-\node[svcfab, minimum width=22mm, left=5mm of b2] (b1)
-  {Actuaries /\\Claims Mgrs};
+\node[svcfab, minimum width=22mm, left=5mm of b2] (b1) {Actuaries /\\Claims Mgrs};
+
+% Service icons above key nodes
+\node[above=1mm of b5] {\includegraphics[width=5mm]{sagemaker}};
+\node[above=1mm of b2] {\includegraphics[width=5mm]{powerbi}};
 
 \draw[flowarr, awsorange!70] (a5) -- (b5);
 \draw[flowarr, awsorange!70] (b5) -- (b4);
@@ -304,17 +311,17 @@ The cross-cloud connection is a single Data Factory S3 connector that ships the 
   (br) at (0,0) {\textcolor{bronze}{BRONZE}\\[-1pt]{\scriptsize Raw, faithful copy}};
 
 \node[state=silver, fill=silver!10, minimum width=42mm, minimum height=14mm,
-  right=18mm of br]
+  right=20mm of br]
   (si) {\textcolor{silver}{SILVER}\\[-1pt]{\scriptsize Cleaned, validated}};
 
 \node[state=gold, fill=gold!10, minimum width=42mm, minimum height=14mm,
-  right=18mm of si]
+  right=20mm of si]
   (go) {\textcolor{gold}{GOLD}\\[-1pt]{\scriptsize Feature-engineered}};
 
-\draw[flowarr, bronze, line width=1.2pt] (br) -- node[above, font=\scriptsize]
-  {Spark Notebook} (si);
-\draw[flowarr, silver, line width=1.2pt] (si) -- node[above, font=\scriptsize]
-  {Feature eng.} (go);
+\draw[flowarr, bronze, line width=1.2pt] (br) --
+  node[above, font=\scriptsize, pos=0.5] {Spark NB} (si);
+\draw[flowarr, silver, line width=1.2pt] (si) --
+  node[above, font=\scriptsize, pos=0.5] {Feature eng.} (go);
 
 % annotations below
 \node[below=3mm of br, font=\scriptsize, align=center, text=gray]
@@ -337,21 +344,21 @@ Each AWS service was chosen for a specific reason. The table below maps every co
 \textbf{Service} & \textbf{Role} & \textbf{Why This Service} \\
 \midrule
 \endhead
-\textbf{S3} & Feature and score storage & Native Parquet support, versioning for audit, lifecycle policies for cost control, regional residency in \texttt{af-south-1}. \\
+\raisebox{-2mm}{\includegraphics[width=5mm]{s3}} \textbf{S3} & Feature and score storage & Native Parquet support, versioning for audit, lifecycle policies for cost control, regional residency in \texttt{af-south-1}. \\
 \addlinespace
-\textbf{SageMaker Batch Transform} & Monthly bulk scoring & Pay-per-use compute (no idle cost), handles 100k rows in minutes on \texttt{ml.m5.xlarge}, integrates with Model Registry. \\
+\raisebox{-2mm}{\includegraphics[width=5mm]{sagemaker}} \textbf{SageMaker Batch Transform} & Monthly bulk scoring & Pay-per-use compute (no idle cost), handles 100k rows in minutes on \texttt{ml.m5.xlarge}, integrates with Model Registry. \\
 \addlinespace
-\textbf{SageMaker Model Registry} & Governed model lifecycle & Approval gating (\texttt{PendingApproval} $\to$ \texttt{Approved} $\to$ \texttt{Rejected}), artifact versioning, audit trail of who approved what and when. \\
+\raisebox{-2mm}{\includegraphics[width=5mm]{sagemaker}} \textbf{SageMaker Model Registry} & Governed model lifecycle & Approval gating (\texttt{PendingApproval} $\to$ \texttt{Approved} $\to$ \texttt{Rejected}), artifact versioning, audit trail of who approved what and when. \\
 \addlinespace
-\textbf{SageMaker Model Monitor} & Data and model quality checks & Scheduled drift detection, integrates with CloudWatch alarms, baseline comparison against training data. \\
+\raisebox{-2mm}{\includegraphics[width=5mm]{modelmonitor}} \textbf{SageMaker Model Monitor} & Data and model quality checks & Scheduled drift detection, integrates with CloudWatch alarms, baseline comparison against training data. \\
 \addlinespace
-\textbf{CloudWatch} & Operational monitoring & Custom metrics for prediction distributions, alarms for scoring failures and distribution shift, low cost at this scale. \\
+\raisebox{-2mm}{\includegraphics[width=5mm]{cloudwatch}} \textbf{CloudWatch} & Operational monitoring & Custom metrics for prediction distributions, alarms for scoring failures and distribution shift, low cost at this scale. \\
 \addlinespace
-\textbf{API Gateway + SageMaker Endpoint} & On-demand scoring (Phase 3) & REST API for ad-hoc requests (new joiners between monthly runs), throttled, WAF-protected. \\
+\raisebox{-2mm}{\includegraphics[width=5mm]{apigateway}} \textbf{API Gateway + SageMaker Endpoint} & On-demand scoring (Phase 3) & REST API for ad-hoc requests (new joiners between monthly runs), throttled, WAF-protected. \\
 \addlinespace
-\textbf{IAM} & Access control & Least-privilege roles per service, cross-account access patterns for environment separation. \\
+\raisebox{-2mm}{\includegraphics[width=5mm]{iam}} \textbf{IAM} & Access control & Least-privilege roles per service, cross-account access patterns for environment separation. \\
 \addlinespace
-\textbf{KMS} & Encryption & Encryption at rest for S3 and SageMaker artifacts --- required for insurance data compliance. \\
+\raisebox{-2mm}{\includegraphics[width=5mm]{kms}} \textbf{KMS} & Encryption & Encryption at rest for S3 and SageMaker artifacts --- required for insurance data compliance. \\
 \bottomrule
 \end{longtable}
 
@@ -494,7 +501,7 @@ Insurance regulators and internal audit teams want to see a controlled, document
 The prototype is a manually-run Fabric notebook that reads from the Lakehouse and writes CSVs. Getting it to production means solving three problems: reproducibility, auditability, and operational reliability.
 
 \begin{enumerate}[label=\textbf{Step \arabic*:}]
-    \item \textbf{Extract the code from the notebook.} The notebook mixes exploration, data cleaning, training, and evaluation in a single file. Split it into versioned Python modules: \texttt{data\_processing.py} (cleaning and feature engineering), \texttt{train.py} (model training), \texttt{evaluate.py} (metrics and diagnostics). Package these as a \texttt{.whl} that can be installed in both Fabric notebooks and AWS training containers.
+    \item \textbf{Extract the code from the notebook.} The notebook mixes exploration, data cleaning, training, and evaluation in a single file. Split it into versioned Python modules: \texttt{data\_processing.py}, \texttt{train.py}, \texttt{evaluate.py}. Package these as a \texttt{.whl} that can be installed in both Fabric notebooks and AWS training containers.
 
     \item \textbf{Set up environment separation.} Three Fabric workspaces (dev / staging / prod) with matching AWS accounts or at least separate S3 prefixes and SageMaker project namespaces. Code and model artifacts promote through environments only via the CI/CD pipeline --- nobody edits the production notebook directly.
 
@@ -506,14 +513,14 @@ The prototype is a manually-run Fabric notebook that reads from the Lakehouse an
 Every production change --- whether a code update, a model retrain, or a configuration change --- flows through a pull request, automated testing, and an approval gate. The pipeline blocks deployment if tests fail or if the model doesn't meet the performance threshold.
 
 
-%% ── WORKFLOW 5: Environment Promotion ───────────────────────────────────
+%% ── WORKFLOW 5: Environment Promotion (fixed spacing) ───────────────────
 \subsection{Environment Promotion Workflow}
 
 \begin{center}
-\begin{tikzpicture}[node distance=12mm]
+\begin{tikzpicture}[node distance=20mm]
 
 % Environments
-\node[envbox=passgreen, minimum height=28mm] (dev) at (0,0) {
+\node[envbox=passgreen, minimum height=28mm, minimum width=30mm] (dev) at (0,0) {
   \textcolor{passgreen}{\textbf{DEV}}\\[3pt]
   {\scriptsize Fabric workspace}\\[-1pt]
   {\scriptsize AWS dev account}\\[2pt]
@@ -521,7 +528,7 @@ Every production change --- whether a code update, a model retrain, or a configu
   {\scriptsize Small compute}
 };
 
-\node[envbox=awsorange, minimum height=28mm, right=16mm of dev] (stg) {
+\node[envbox=awsorange, minimum height=28mm, minimum width=30mm, right=22mm of dev] (stg) {
   \textcolor{awsorange!85!black}{\textbf{STAGING}}\\[3pt]
   {\scriptsize Fabric workspace}\\[-1pt]
   {\scriptsize AWS staging account}\\[2pt]
@@ -529,7 +536,7 @@ Every production change --- whether a code update, a model retrain, or a configu
   {\scriptsize Integration tests}
 };
 
-\node[envbox=alertred, minimum height=28mm, right=16mm of stg] (prd) {
+\node[envbox=alertred, minimum height=28mm, minimum width=30mm, right=22mm of stg] (prd) {
   \textcolor{alertred}{\textbf{PRODUCTION}}\\[3pt]
   {\scriptsize Fabric workspace}\\[-1pt]
   {\scriptsize AWS prod account}\\[2pt]
@@ -537,14 +544,18 @@ Every production change --- whether a code update, a model retrain, or a configu
   {\scriptsize CI/CD only}
 };
 
-% Arrows with gates
-\draw[flowarr, passgreen, line width=1.2pt] (dev) --
-  node[above, font=\scriptsize\bfseries] {PR + tests}
-  node[below, font=\scriptsize, text=gray] {automated gate} (stg);
+% Arrows with gates (labels above and below, with enough clearance)
+\draw[flowarr, passgreen, line width=1.2pt] (dev) -- (stg);
+\node[above=0mm of $(dev.east)!0.5!(stg.west)$, font=\scriptsize\bfseries]
+  {PR + tests};
+\node[below=0mm of $(dev.east)!0.5!(stg.west)$, font=\scriptsize, text=gray]
+  {automated gate};
 
-\draw[flowarr, awsorange, line width=1.2pt] (stg) --
-  node[above, font=\scriptsize\bfseries] {Human approval}
-  node[below, font=\scriptsize, text=gray] {eval gate + sign-off} (prd);
+\draw[flowarr, awsorange, line width=1.2pt] (stg) -- (prd);
+\node[above=0mm of $(stg.east)!0.5!(prd.west)$, font=\scriptsize\bfseries]
+  {Human approval};
+\node[below=0mm of $(stg.east)!0.5!(prd.west)$, font=\scriptsize, text=gray]
+  {eval gate + sign-off};
 
 \end{tikzpicture}
 \end{center}
@@ -586,8 +597,12 @@ The hybrid path is the right long-term answer, but building the real-time endpoi
   (whl) {Build\\\texttt{.whl}};
 \node[svc, fill=fabricpurple, minimum width=18mm, right=4mm of whl]
   (fab) {Fabric\\Staging};
-\node[svc, fill=awsorange!90!black, minimum width=18mm, right=4mm of fab]
+\node[svc, fill=awsml, minimum width=18mm, right=4mm of fab]
   (train) {SageMaker\\Train};
+
+% Small icons above key nodes
+\node[above=0mm of fab] {\includegraphics[width=4.5mm]{fabric}};
+\node[above=0mm of train] {\includegraphics[width=4.5mm]{sagemaker}};
 
 \draw[flowarr, gray] (gh) -- (lint);
 \draw[flowarr, gray] (lint) -- (schema);
@@ -603,7 +618,7 @@ The hybrid path is the right long-term answer, but building the real-time endpoi
   {Block +\\Notify};
 \draw[flowarr, alertred] (evalg) -- node[above, font=\scriptsize] {Fail} (fail);
 
-\node[svc, fill=awsorange!90!black, minimum width=18mm, below=8mm of evalg]
+\node[svc, fill=awsml, minimum width=18mm, below=8mm of evalg]
   (reg) {Model\\Registry};
 \draw[flowarr, passgreen] (evalg) -- node[right, font=\scriptsize] {Pass} (reg);
 
@@ -651,18 +666,18 @@ Use Fabric's built-in MLflow integration. Every training run logs:
 Fabric's MLflow server is already available in the workspace. If training moves to SageMaker, the SageMaker job can still log to the same MLflow tracking URI.
 
 
-%% ── WORKFLOW 7: Model Lifecycle State Machine ───────────────────────────
+%% ── WORKFLOW 7: Model Lifecycle State Machine (fixed spacing) ───────────
 \subsubsection{Model Registry and Lifecycle}
 
 \begin{center}
-\begin{tikzpicture}[node distance=14mm, transform shape, scale=0.88]
+\begin{tikzpicture}[node distance=18mm, transform shape, scale=0.85]
 
 \node[state=awsorange, fill=awsorange!10] (train) {Training\\Complete};
 \node[state=mlblue, fill=mlblue!10, right=of train] (pending)
   {Pending\\Approval};
 \node[state=passgreen, fill=passgreen!10, right=of pending] (approved)
   {Approved};
-\node[state=alertred, fill=alertred!10, below=12mm of pending] (rejected)
+\node[state=alertred, fill=alertred!10, below=14mm of pending] (rejected)
   {Rejected};
 \node[state=gray, fill=gray!10, right=of approved] (archived)
   {Archived};
@@ -670,13 +685,19 @@ Fabric's MLflow server is already available in the workspace. If training moves 
 \draw[flowarr, awsorange] (train) --
   node[above, font=\scriptsize] {Register} (pending);
 \draw[flowarr, passgreen] (pending) --
-  node[above, font=\scriptsize] {DS lead +} node[below, font=\scriptsize] {actuary sign-off} (approved);
+  node[above, font=\scriptsize] {DS lead +}
+  node[below, font=\scriptsize] {actuary sign-off}
+  (approved);
 \draw[flowarr, alertred] (pending) --
-  node[right, font=\scriptsize] {Reject} (rejected);
+  node[left, font=\scriptsize] {Reject} (rejected);
 \draw[flowarr, gray] (approved) --
   node[above, font=\scriptsize] {Superseded} (archived);
-\draw[flowarr, alertred, dashed] (approved.south) .. controls +(0,-0.9) and +(0.9,0) ..
-  node[below right, font=\scriptsize] {Rollback} (rejected.east);
+\draw[flowarr, alertred, dashed] (approved.south)
+  .. controls +(0,-1.0) and +(1.2,0) ..
+  node[below right=-1mm, font=\scriptsize] {Rollback} (rejected.east);
+
+% Icons
+\node[above=2mm of train] {\includegraphics[width=5mm]{sagemaker}};
 
 \end{tikzpicture}
 \end{center}
@@ -718,7 +739,7 @@ If any check fails, the notebook writes an error to a monitoring table, sends a 
 Split across platforms:
 
 \begin{mdframed}[style=fabricstyle]
-\textbf{Fabric side:}
+\raisebox{-2mm}{\includegraphics[width=5mm]{fabric}}~\textbf{Fabric side:}
 \begin{itemize}[nosep]
     \item Data quality metrics (null rates, PSI, row counts) in a monitoring Delta table, surfaced in a Power BI data-quality dashboard.
     \item Pipeline execution status (Data Factory pipeline success/failure).
@@ -728,7 +749,7 @@ Split across platforms:
 \vspace{2mm}
 
 \begin{mdframed}[style=awsstyle]
-\textbf{AWS side:}
+\raisebox{-2mm}{\includegraphics[width=5mm]{cloudwatch}}~\textbf{AWS side:}
 \begin{itemize}[nosep]
     \item Prediction distribution: mean, standard deviation, percentiles of predicted probabilities per monthly batch. CloudWatch custom metrics.
     \item Alarms: scoring job failure, prediction distribution shift beyond threshold, S3 file not received on schedule, model version mismatch.
@@ -780,6 +801,9 @@ Split across platforms:
 \draw[flowarr, mlblue] (score) -- (monitor);
 \draw[flowarr, awsorange] (monitor) -- (drift);
 
+% Icons
+\node[above=2mm of monitor] {\includegraphics[width=5mm]{modelmonitor}};
+
 \end{tikzpicture}
 \end{center}
 
@@ -798,7 +822,7 @@ Split across platforms:
 
 \node[svc, fill=alertred, minimum width=24mm] (r1) at (0,0)
   {Reject model\\in Registry};
-\node[svc, fill=awsorange!90!black, minimum width=24mm, right=5mm of r1] (r2)
+\node[svc, fill=awsml, minimum width=24mm, right=5mm of r1] (r2)
   {Batch Transform\\falls back to\\prev. Approved};
 \node[svc, fill=fabricpurple, minimum width=24mm, right=5mm of r2] (r3)
   {Revert Fabric\\\texttt{.whl} to\\matching SHA};
@@ -808,7 +832,7 @@ Split across platforms:
   {Post-mortem\\review};
 
 \draw[flowarr, alertred] (r1) -- (r2);
-\draw[flowarr, awsorange!70] (r2) -- (r3);
+\draw[flowarr, awsml!70] (r2) -- (r3);
 \draw[flowarr, fabricpurple!70] (r3) -- (r4);
 \draw[flowarr, mlblue!70] (r4) -- (r5);
 
@@ -894,22 +918,22 @@ The pipeline ran without errors, so the problem isn't a crash --- it's a silent 
   {Model OK?} (s5);
 
 % Found-it branches (right side)
-\node[svc, fill=alertred, minimum width=30mm, right=16mm of s2] (f2)
+\node[svc, fill=alertred, minimum width=30mm, right=18mm of s2] (f2)
   {Root cause:\\Data issue};
 \draw[flowarr, alertred, dashed] (s2.east) -- node[above, font=\scriptsize]
   {Anomaly found} (f2);
 
-\node[svc, fill=gold!80!black, minimum width=30mm, right=16mm of s3] (f3)
+\node[svc, fill=gold!80!black, minimum width=30mm, right=18mm of s3] (f3)
   {Root cause:\\Drift};
 \draw[flowarr, gold!80!black, dashed] (s3.east) -- node[above, font=\scriptsize]
   {PSI spike} (f3);
 
-\node[svc, fill=mlblue, minimum width=30mm, right=16mm of s4] (f4)
+\node[svc, fill=mlblue, minimum width=30mm, right=18mm of s4] (f4)
   {Root cause:\\Artifact / skew};
 \draw[flowarr, mlblue, dashed] (s4.east) -- node[above, font=\scriptsize]
   {Mismatch} (f4);
 
-\node[svc, fill=fabricpurple, minimum width=30mm, right=16mm of s5] (f5)
+\node[svc, fill=fabricpurple, minimum width=30mm, right=18mm of s5] (f5)
   {Root cause:\\Upstream change};
 \draw[flowarr, fabricpurple, dashed] (s5.east) -- node[above, font=\scriptsize]
   {Confirmed} (f5);
