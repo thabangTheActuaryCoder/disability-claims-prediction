@@ -1,4 +1,4 @@
-<mxfile host="Electron" agent="Claude" pages="8">
+<mxfile host="Electron" agent="Claude" pages="9">
   <diagram id="overview" name="High-Level Architecture">
     <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
@@ -906,6 +906,153 @@
         <!-- Cost note -->
         <mxCell id="co-cost" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D4EDDA;strokeColor=#28A745;strokeWidth=1.5;fontSize=10;fontColor=#155724;align=left;spacingLeft=8;" value="Monthly Infrastructure Cost:&#xa;• SageMaker Batch Transform: ~$5&#xa;• S3 storage: &lt;$1&#xa;• Data Factory connector: &lt;$1&#xa;• CloudWatch: ~$3&#xa;• Model Monitor: ~$5&#xa;• KMS: &lt;$1&#xa;Total: ~$15/month" vertex="1">
           <mxGeometry height="140" width="230" x="50" y="350" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="databricks" name="Option C: End-to-End Databricks">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="db-h" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FF3621;strokeColor=none;fontColor=#FFFFFF;fontSize=16;fontStyle=1;verticalAlign=middle;align=center;" value="OPTION C — END-TO-END DATABRICKS LAKEHOUSE" vertex="1">
+          <mxGeometry height="40" width="1500" x="50" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="db-sub" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#888888;" value="Databricks Lakehouse Platform  ·  Unity Catalog Governance  ·  MLflow Native  ·  South Africa North / af-south-1" vertex="1">
+          <mxGeometry height="20" width="1500" x="50" y="60" as="geometry" />
+        </mxCell>
+
+        <!-- Platform boundary -->
+        <mxCell id="db-plat" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#FF3621;strokeWidth=2.5;arcSize=3;verticalAlign=top;fontStyle=1;fontSize=13;fontColor=#FF3621;spacingTop=5;spacingLeft=12;" value="Databricks Lakehouse Platform — Unity Catalog" vertex="1">
+          <mxGeometry height="470" width="1480" x="60" y="90" as="geometry" />
+        </mxCell>
+
+        <!-- Row 1: Medallion Data Layers -->
+        <mxCell id="db-dh" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" value="Data Layer (Delta Lake)" vertex="1">
+          <mxGeometry height="25" width="250" x="90" y="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="db-src" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#CCCCCC;fontSize=10;fontStyle=1;" value="Source Systems&#xa;Policy · Claims · HR" vertex="1">
+          <mxGeometry height="55" width="150" x="90" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="db-br" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#CD7F32;fillOpacity=12;strokeColor=#CD7F32;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#CD7F32;" value="BRONZE&#xa;Raw Delta tables" vertex="1">
+          <mxGeometry height="55" width="150" x="310" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="db-si" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#C0C0C0;fillOpacity=12;strokeColor=#808080;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#808080;" value="SILVER&#xa;Cleaned, validated" vertex="1">
+          <mxGeometry height="55" width="150" x="530" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="db-go" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFD700;fillOpacity=12;strokeColor=#DAA520;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#B8860B;" value="GOLD&#xa;Feature vectors" vertex="1">
+          <mxGeometry height="55" width="150" x="750" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="db-scores" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="SCORES&#xa;Predictions Delta table" vertex="1">
+          <mxGeometry height="55" width="170" x="970" y="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="db-esrc" edge="1" parent="1" source="db-src" target="db-br" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#CD7F32;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="db-ebr" edge="1" parent="1" source="db-br" target="db-si" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#808080;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="db-esi" edge="1" parent="1" source="db-si" target="db-go" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DAA520;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="db-ego" edge="1" parent="1" source="db-go" target="db-scores" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Row 2: ML Layer -->
+        <mxCell id="db-mh" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" value="ML Layer (MLflow + Jobs)" vertex="1">
+          <mxGeometry height="25" width="250" x="90" y="230" as="geometry" />
+        </mxCell>
+
+        <mxCell id="db-nb" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="Notebooks&#xa;Feature engineering&#xa;(data_processing.py)" vertex="1">
+          <mxGeometry height="65" width="170" x="90" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="db-mlf" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="MLflow&#xa;Experiment tracking&#xa;Hyperparams + metrics" vertex="1">
+          <mxGeometry height="65" width="170" x="310" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="db-reg" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="Model Registry&#xa;(Unity Catalog)&#xa;Staging → Production" vertex="1">
+          <mxGeometry height="65" width="170" x="530" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="db-job" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="Databricks Job&#xa;Monthly batch scoring&#xa;Serverless compute" vertex="1">
+          <mxGeometry height="65" width="170" x="750" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="db-mon" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="Lakehouse Monitoring&#xa;Drift detection (PSI)&#xa;Data quality tracking" vertex="1">
+          <mxGeometry height="65" width="170" x="970" y="260" as="geometry" />
+        </mxCell>
+
+        <mxCell id="db-enb" edge="1" parent="1" source="db-nb" target="db-mlf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="db-emlf" edge="1" parent="1" source="db-mlf" target="db-reg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="db-ereg" edge="1" parent="1" source="db-reg" target="db-job" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="db-ejob" edge="1" parent="1" source="db-job" target="db-mon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Vertical connections -->
+        <mxCell id="db-vgo" edge="1" parent="1" source="db-go" target="db-nb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1;strokeColor=#999999;endArrow=block;endFill=1;dashed=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="db-vjob" edge="1" parent="1" source="db-job" target="db-scores" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1;strokeColor=#999999;endArrow=block;endFill=1;dashed=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="920" y="293" />
+              <mxPoint x="920" y="220" />
+              <mxPoint x="1055" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Row 3: Governance + Serving -->
+        <mxCell id="db-gh" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" value="Governance &amp; Serving" vertex="1">
+          <mxGeometry height="25" width="250" x="90" y="350" as="geometry" />
+        </mxCell>
+
+        <mxCell id="db-uc" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="Unity Catalog&#xa;• Table + model ACLs&#xa;• Audit logging&#xa;• Data lineage&#xa;• Column-level security" vertex="1">
+          <mxGeometry height="85" width="200" x="90" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="db-wf" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#0078D4;fillOpacity=10;strokeColor=#0078D4;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#0078D4;" value="Azure DevOps&#xa;CI/CD pipeline&#xa;Lint → Test → Deploy" vertex="1">
+          <mxGeometry height="65" width="170" x="350" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="db-srv" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=1.5;fontSize=10;fontStyle=3;fontColor=#888888;" value="Model Serving (Phase 3)&#xa;REST endpoint&#xa;Scales to zero" vertex="1">
+          <mxGeometry height="65" width="170" x="580" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="db-sql" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="SQL Warehouse&#xa;Dashboards + alerts&#xa;Power BI via Partner Connect" vertex="1">
+          <mxGeometry height="65" width="190" x="810" y="390" as="geometry" />
+        </mxCell>
+
+        <!-- Consumers outside the platform -->
+        <mxCell id="db-ch" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" value="Consumers" vertex="1">
+          <mxGeometry height="25" width="200" x="690" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="db-act" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#CCCCCC;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#666666;" value="Actuaries&#xa;Claims Managers&#xa;Risk Officers" vertex="1">
+          <mxGeometry height="60" width="160" x="510" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="db-pbi" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F2C811;fillOpacity=15;strokeColor=#DAA520;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#3E3832;" value="Power BI&#xa;Actuarial dashboards" vertex="1">
+          <mxGeometry height="60" width="160" x="730" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="db-eact" edge="1" parent="1" source="db-sql" target="db-act" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#CCCCCC;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="db-epbi" edge="1" parent="1" source="db-sql" target="db-pbi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DAA520;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Key advantage callout -->
+        <mxCell id="db-note" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D4EDDA;strokeColor=#28A745;strokeWidth=1.5;fontSize=10;fontColor=#155724;align=left;spacingLeft=8;" value="Key difference from Option A:&#xa;• No cross-cloud data transfer&#xa;• Single governance layer (Unity Catalog)&#xa;• Native MLflow (no SageMaker APIs)&#xa;• Model Serving scales to zero&#xa;• One platform to operate and secure" vertex="1">
+          <mxGeometry height="105" width="260" x="1250" y="140" as="geometry" />
+        </mxCell>
+
+        <!-- Trade-off callout -->
+        <mxCell id="db-trade" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF3CD;strokeColor=#DAA520;strokeWidth=1.5;fontSize=10;fontColor=#856404;align=left;spacingLeft=8;" value="Trade-offs vs Option A:&#xa;• Databricks licence required&#xa;• Higher per-unit compute cost (DBU)&#xa;• Fabric migration if data team stays&#xa;• Check SA region feature availability" vertex="1">
+          <mxGeometry height="90" width="260" x="1250" y="270" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
