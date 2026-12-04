@@ -557,12 +557,12 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="ci-h" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#24292E;strokeColor=none;fontColor=#FFFFFF;fontSize=16;fontStyle=1;verticalAlign=middle;align=center;" value="CI/CD PIPELINE — GITHUB ACTIONS" vertex="1">
+        <mxCell id="ci-h" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#0078D4;strokeColor=none;fontColor=#FFFFFF;fontSize=16;fontStyle=1;verticalAlign=middle;align=center;" value="CI/CD PIPELINE — AZURE DEVOPS" vertex="1">
           <mxGeometry height="40" width="1500" x="50" y="20" as="geometry" />
         </mxCell>
 
         <!-- Pipeline steps -->
-        <mxCell id="ci-s1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#24292E;fillOpacity=10;strokeColor=#24292E;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#24292E;" value="Push to&#xa;feature branch" vertex="1">
+        <mxCell id="ci-s1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#0078D4;fillOpacity=10;strokeColor=#0078D4;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#0078D4;" value="Azure DevOps&#xa;Pipeline Trigger" vertex="1">
           <mxGeometry height="60" width="140" x="50" y="100" as="geometry" />
         </mxCell>
         <mxCell id="ci-s2" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#24292E;fillOpacity=10;strokeColor=#24292E;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#24292E;" value="Lint + Type Check&#xa;(flake8, mypy)" vertex="1">

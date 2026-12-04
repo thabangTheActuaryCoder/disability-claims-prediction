@@ -598,7 +598,7 @@ The infrastructure cost is trivial. The real cost is engineering time --- buildi
   \textcolor{sagegr}{\textbf{Phase 3}}\\[1pt]
   {\scriptsize Months 5--6}\\[3pt]
   {\scriptsize\textbf{CI/CD + GOVERNANCE}}\\[-1pt]
-  {\scriptsize GitHub Actions pipeline}\\[-1pt]
+  {\scriptsize Azure DevOps pipeline}\\[-1pt]
   {\scriptsize Eval gate + approval}\\[-1pt]
   {\scriptsize Model card, lineage}\\[-1pt]
   {\scriptsize Optional: RT endpoint}
@@ -711,7 +711,7 @@ The hybrid path is the right long-term answer, but building the real-time endpoi
 \begin{tikzpicture}[node distance=3mm and 4mm, transform shape, scale=0.82]
 
 % Row 1: CI
-\node[svc, fill=awsdark, minimum width=18mm] (gh) at (0,0) {GitHub\\Push};
+\node[svc, fill=awsdark, minimum width=18mm] (gh) at (0,0) {Azure\\DevOps};
 \node[svc, fill=awsdark, minimum width=18mm, right=4mm of gh]
   (lint) {Lint +\\Unit Tests};
 \node[svc, fill=awsdark, minimum width=18mm, right=4mm of lint]
