@@ -13,6 +13,9 @@
 \usepackage{mdframed}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.geometric, arrows.meta, calc, fit,
+                 backgrounds, decorations.pathreplacing}
 
 % Colour definitions
 \definecolor{bronze}{HTML}{CD7F32}
@@ -23,6 +26,9 @@
 \definecolor{fabricpurple}{HTML}{6C2D82}
 \definecolor{awsorange}{HTML}{FF9900}
 \definecolor{awsdark}{HTML}{232F3E}
+\definecolor{sagegr}{HTML}{1B9E77}
+\definecolor{alertred}{HTML}{C0392B}
+\definecolor{passgreen}{HTML}{27AE60}
 
 \hypersetup{
     colorlinks=true,
@@ -90,6 +96,25 @@
     innerbottommargin=8pt,
 }
 
+%% ── Reusable TikZ styles ────────────────────────────────────────────────
+\tikzset{
+  svc/.style={draw=none, rounded corners=3pt, minimum width=34mm,
+    minimum height=10mm, font=\footnotesize, align=center, text=white},
+  svcfab/.style={svc, fill=fabricpurple},
+  svcaws/.style={svc, fill=awsorange!90!black},
+  panel/.style={draw=none, rounded corners=5pt, inner sep=5mm},
+  flowarr/.style={-{Stealth[length=3mm]}, thick},
+  circ/.style={circle, fill=alertred, text=white, font=\footnotesize\bfseries,
+    inner sep=0pt, minimum size=5.5mm},
+  state/.style={draw=#1, rounded corners=3pt, thick, minimum width=28mm,
+    minimum height=9mm, font=\footnotesize\bfseries, align=center},
+  gate/.style={diamond, draw=awsorange, thick, aspect=2.2,
+    font=\footnotesize, align=center, inner sep=1pt},
+  envbox/.style={draw=#1, fill=#1!8, rounded corners=3pt, thick,
+    minimum width=26mm, minimum height=22mm, font=\footnotesize,
+    align=center},
+}
+
 \begin{document}
 
 \begin{titlepage}
@@ -144,56 +169,163 @@ The architecture keeps Fabric for what it does well --- data ingestion, feature 
 This is a pragmatic split, not a theoretical one. The cross-cloud data transfer is under 1\,GB of Parquet per month. The cost is negligible and the latency is irrelevant for a monthly batch process.
 
 
+%% ── WORKFLOW 1: High-Level Architecture ─────────────────────────────────
 \subsection{High-Level Architecture Diagram}
 
-\textit{See the draw.io diagram: \texttt{medallion\_architecture.drawio}, Tab 1 (Medallion Architecture).}
+\textit{See also the draw.io diagram: \texttt{medallion\_architecture.drawio}, Tab 1.}
 
-\begin{mdframed}[style=fabricstyle]
-\textbf{Data Layer --- Microsoft Fabric}
-\begin{itemize}[nosep]
-    \item Admin System $\to$ Data Factory Pipeline
-    \item Lakehouse (OneLake): Bronze (raw) $\to$ Silver (clean) $\to$ Gold (scores)
-    \item Spark Notebook (feature engineering)
-    \item Power BI (dashboards via SQL Analytics Endpoint)
-\end{itemize}
-\end{mdframed}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm and 6mm]
 
-\vspace{4mm}
+% ── Fabric panel ──
+\node[panel, fill=fabricpurple!8, minimum width=68mm, minimum height=68mm]
+  (fabpanel) at (0,0) {};
+\node[font=\footnotesize\bfseries, text=fabricpurple]
+  at ([yshift=-3mm]fabpanel.north) {MICROSOFT FABRIC};
 
-\begin{mdframed}[style=awsstyle]
-\textbf{ML Serving Layer --- AWS af-south-1}
-\begin{itemize}[nosep]
-    \item S3 (features/ and scores/ buckets)
-    \item SageMaker Batch Transform (monthly scoring)
-    \item SageMaker Model Registry (versioned, approval-gated)
-    \item SageMaker Model Monitor (PSI drift, baseline comparison)
-    \item CloudWatch (alarms, custom metrics, operational alerts)
-    \item \textit{Phase 3:} API Gateway + SageMaker Endpoint (on-demand scoring)
-\end{itemize}
-\end{mdframed}
+\node[svcfab] (df) at (0, 1.4) {Data Factory\\Pipeline};
+\node[svcfab, below=4mm of df] (lh) {Lakehouse\\(OneLake)};
+\node[svcfab, below=4mm of lh] (nb) {Spark Notebook\\(feature eng.)};
+\node[svcfab, below=4mm of nb] (pbi) {Power BI\\Dashboards};
 
-\vspace{2mm}
+% ── AWS panel ──
+\node[panel, fill=awsorange!8, minimum width=68mm, minimum height=68mm]
+  (awspanel) at (8.5,0) {};
+\node[font=\footnotesize\bfseries, text=awsorange!90!black]
+  at ([yshift=-3mm]awspanel.north) {AWS \texttt{af-south-1}};
 
-\noindent The cross-cloud connection is a single Data Factory S3 connector that ships the monthly feature Parquet to AWS and pulls scored output back. Everything else stays within its own platform.
+\node[svcaws] (s3f) at (8.5, 1.4) {S3\\features/};
+\node[svcaws, below=4mm of s3f] (bt)  {SageMaker\\Batch Transform};
+\node[svcaws, below=4mm of bt]  (mr)  {Model Registry\\(approval-gated)};
+\node[svcaws, below=4mm of mr]  (cw)  {CloudWatch +\\Model Monitor};
+
+% ── Numbered cross-cloud arrows ──
+\node[circ] at (4.25, 1.55) {3};
+\draw[flowarr, fabricpurple] (nb.east) -- node[above, font=\scriptsize,
+  pos=0.5] {Parquet} (s3f.west);
+
+\node[circ] at (4.25, 0.15) {5};
+\draw[flowarr, awsorange!80!black] (bt.west) -- node[below, font=\scriptsize,
+  pos=0.5] {Scores} (lh.east);
+
+% ── Internal Fabric arrows ──
+\draw[flowarr, fabricpurple!70] (df) -- (lh);
+\draw[flowarr, fabricpurple!70] (lh) -- (nb);
+\draw[flowarr, fabricpurple!70] (nb.south) -- (pbi.north);
+
+% ── Internal AWS arrows ──
+\draw[flowarr, awsorange!70] (s3f) -- (bt);
+\draw[flowarr, awsorange!70] (bt) -- (mr);
+\draw[flowarr, awsorange!70] (mr) -- (cw);
+
+\end{tikzpicture}
+\end{center}
+
+The cross-cloud connection is a single Data Factory S3 connector that ships the monthly feature Parquet to AWS and pulls scored output back. Everything else stays within its own platform.
 
 
-\subsection{Data Flow}
+%% ── WORKFLOW 2: Monthly Scoring Pipeline ────────────────────────────────
+\subsection{Monthly Scoring Pipeline}
 
-Six steps, all automated after Phase 1:
+\begin{center}
+\begin{tikzpicture}[node distance=2mm and 1mm, transform shape, scale=0.88]
+
+% Row 1
+\node[svcfab, minimum width=22mm] (a1) at (0,0)
+  {Admin\\System};
+\node[circ, above right=-1mm and -2mm of a1] {1};
+
+\node[svcfab, minimum width=22mm, right=5mm of a1] (a2)
+  {Data\\Factory};
+\node[circ, above right=-1mm and -2mm of a2] {2};
+
+\node[svcfab, minimum width=22mm, right=5mm of a2, fill=bronze] (a3)
+  {Bronze\\(raw)};
+
+\node[svcfab, minimum width=22mm, right=5mm of a3, fill=silver] (a4)
+  {Silver\\(clean)};
+
+\node[svcaws, minimum width=22mm, right=5mm of a4] (a5)
+  {S3\\features/};
+\node[circ, above right=-1mm and -2mm of a5] {3};
+
+\draw[flowarr, fabricpurple!70] (a1) -- (a2);
+\draw[flowarr, fabricpurple!70] (a2) -- (a3);
+\draw[flowarr, fabricpurple!70] (a3) -- (a4);
+\draw[flowarr, mlblue] (a4) -- (a5);
+
+% Row 2
+\node[svcaws, minimum width=22mm, below=10mm of a5] (b5)
+  {Batch\\Transform};
+\node[circ, above right=-1mm and -2mm of b5] {4};
+
+\node[svcaws, minimum width=22mm, left=5mm of b5] (b4)
+  {S3\\scores/};
+
+\node[svcfab, minimum width=22mm, left=5mm of b4, fill=gold!90!black, text=white] (b3)
+  {Gold\\(scores)};
+\node[circ, above right=-1mm and -2mm of b3] {5};
+
+\node[svcfab, minimum width=22mm, left=5mm of b3] (b2)
+  {Power BI\\Dashboard};
+\node[circ, above right=-1mm and -2mm of b2] {6};
+
+\node[svcfab, minimum width=22mm, left=5mm of b2] (b1)
+  {Actuaries /\\Claims Mgrs};
+
+\draw[flowarr, awsorange!70] (a5) -- (b5);
+\draw[flowarr, awsorange!70] (b5) -- (b4);
+\draw[flowarr, mlblue] (b4) -- (b3);
+\draw[flowarr, fabricpurple!70] (b3) -- (b2);
+\draw[flowarr, fabricpurple!70] (b2) -- (b1);
+
+\end{tikzpicture}
+\end{center}
+
+\noindent Six steps, all automated after Phase 1:
 
 \begin{enumerate}
     \item The admin system drops a monthly extract. Data Factory validates the schema and lands it in the Lakehouse Bronze layer as raw Parquet.
-
     \item A scheduled Spark notebook cleans and encodes the data using the same logic used during training, packaged as a versioned \texttt{.whl} to prevent training-serving skew. Output goes to the Silver layer.
-
     \item Data Factory copies the feature Parquet to an S3 bucket in \texttt{af-south-1} via its native S3 connector.
-
     \item SageMaker Batch Transform loads the latest approved model from the Model Registry, scores the full 100k population, and writes predictions back to S3.
-
     \item Data Factory copies scores into the Lakehouse Gold layer as a Delta table.
-
     \item Power BI reads Gold via a SQL Analytics Endpoint. Actuaries and claims managers see risk bands, trends, and member-level probabilities.
 \end{enumerate}
+
+
+%% ── WORKFLOW 3: Medallion Layers ────────────────────────────────────────
+\subsection{Medallion Data Layers}
+
+\begin{center}
+\begin{tikzpicture}[node distance=8mm, transform shape, scale=0.9]
+
+\node[state=bronze, fill=bronze!10, minimum width=42mm, minimum height=14mm]
+  (br) at (0,0) {\textcolor{bronze}{BRONZE}\\[-1pt]{\scriptsize Raw, faithful copy}};
+
+\node[state=silver, fill=silver!10, minimum width=42mm, minimum height=14mm,
+  right=18mm of br]
+  (si) {\textcolor{silver}{SILVER}\\[-1pt]{\scriptsize Cleaned, validated}};
+
+\node[state=gold, fill=gold!10, minimum width=42mm, minimum height=14mm,
+  right=18mm of si]
+  (go) {\textcolor{gold}{GOLD}\\[-1pt]{\scriptsize Feature-engineered}};
+
+\draw[flowarr, bronze, line width=1.2pt] (br) -- node[above, font=\scriptsize]
+  {Spark Notebook} (si);
+\draw[flowarr, silver, line width=1.2pt] (si) -- node[above, font=\scriptsize]
+  {Feature eng.} (go);
+
+% annotations below
+\node[below=3mm of br, font=\scriptsize, align=center, text=gray]
+  {Schema validation\\No transforms\\Delta time-travel};
+\node[below=3mm of si, font=\scriptsize, align=center, text=gray]
+  {Type casting, nulls\\Dedup, outlier caps\\Quality gates};
+\node[below=3mm of go, font=\scriptsize, align=center, text=gray]
+  {Freq. encoding\\One-hot, scaling\\Model-ready vectors};
+
+\end{tikzpicture}
+\end{center}
 
 
 \subsection{AWS Service Selection}
@@ -282,6 +414,7 @@ Logistic Regression as production model & Full interpretability, simpler deploym
 \end{mdframed}
 
 \begin{center}
+\small
 \begin{tabular}{lrl}
 \toprule
 \textbf{Component} & \textbf{Monthly Cost} & \textbf{Notes} \\
@@ -303,31 +436,49 @@ KMS & $<$\$1 & Key management for encryption at rest \\
 The infrastructure cost is trivial. The real cost is engineering time --- building the pipeline, testing it, getting governance sign-off. The architecture keeps moving parts low to reduce that cost. Fewer services means fewer integration points, fewer permissions to manage, and fewer things to debug at 2\,AM.
 
 
+%% ── WORKFLOW 4: Deployment Phases ───────────────────────────────────────
 \subsection{Deployment Recommendations}
 
-\begin{mdframed}[style=keypoint]
-\textbf{Phase 1 --- Months 1--3: Pipeline}
+\begin{center}
+\begin{tikzpicture}[node distance=6mm]
 
-Stand up the batch pipeline end-to-end. Automate the Fabric notebook, the S3 transfer, the Batch Transform job, and the scores-back-to-Fabric loop. Get one clean monthly run working. This is the foundation --- nothing else matters until this works reliably.
-\end{mdframed}
+\node[envbox=mlblue, minimum width=46mm, minimum height=30mm] (p1) at (0,0) {
+  \textcolor{mlblue}{\textbf{Phase 1}}\\[1pt]
+  {\scriptsize Months 1--3}\\[3pt]
+  {\scriptsize\textbf{PIPELINE}}\\[-1pt]
+  {\scriptsize Fabric notebook}\\[-1pt]
+  {\scriptsize S3 transfer}\\[-1pt]
+  {\scriptsize Batch Transform}\\[-1pt]
+  {\scriptsize Scores back to Gold}
+};
 
-\vspace{3mm}
+\node[envbox=awsorange, minimum width=46mm, minimum height=30mm,
+  right=8mm of p1] (p2) {
+  \textcolor{awsorange!85!black}{\textbf{Phase 2}}\\[1pt]
+  {\scriptsize Months 3--5}\\[3pt]
+  {\scriptsize\textbf{MONITORING}}\\[-1pt]
+  {\scriptsize CloudWatch alarms}\\[-1pt]
+  {\scriptsize PSI drift checks}\\[-1pt]
+  {\scriptsize Model Registry gates}\\[-1pt]
+  {\scriptsize First governed promotion}
+};
 
-\begin{mdframed}[style=keypoint]
-\textbf{Phase 2 --- Months 3--5: Monitoring and Governance}
+\node[envbox=sagegr, minimum width=46mm, minimum height=30mm,
+  right=8mm of p2] (p3) {
+  \textcolor{sagegr}{\textbf{Phase 3}}\\[1pt]
+  {\scriptsize Months 5--6}\\[3pt]
+  {\scriptsize\textbf{CI/CD + GOVERNANCE}}\\[-1pt]
+  {\scriptsize GitHub Actions pipeline}\\[-1pt]
+  {\scriptsize Eval gate + approval}\\[-1pt]
+  {\scriptsize Model card, lineage}\\[-1pt]
+  {\scriptsize Optional: RT endpoint}
+};
 
-Add CloudWatch alarms (scoring failure, prediction distribution shift, missing S3 files). Wire up the Model Registry with approval gating. Set up PSI drift checks and Model Monitor baselines. Run the first governed model promotion through the full approval workflow.
-\end{mdframed}
+\draw[flowarr, mlblue, line width=1.4pt] (p1) -- (p2);
+\draw[flowarr, awsorange, line width=1.4pt] (p2) -- (p3);
 
-\vspace{3mm}
-
-\begin{mdframed}[style=keypoint]
-\textbf{Phase 3 --- Months 5--6: CI/CD and Optional Real-Time}
-
-Add the CI/CD pipeline (GitHub Actions $\to$ lint $\to$ test $\to$ build \texttt{.whl} $\to$ staging $\to$ eval gate $\to$ registry $\to$ manual approval). Produce the governance documentation package (model card, data lineage, risk assessment). If the business needs on-demand scoring by this point, stand up a SageMaker real-time endpoint behind API Gateway alongside the batch path.
-\end{mdframed}
-
-\vspace{3mm}
+\end{tikzpicture}
+\end{center}
 
 \noindent\textbf{Why this phasing matters for insurance:}
 Insurance regulators and internal audit teams want to see a controlled, documented rollout --- not a big-bang deployment. Each phase produces a working, testable system. Phase 1 delivers business value (automated scores). Phase 2 adds the safety nets governance expects. Phase 3 brings engineering maturity. If the timeline compresses, Phase 3 items can defer without blocking production scoring.
@@ -355,6 +506,50 @@ The prototype is a manually-run Fabric notebook that reads from the Lakehouse an
 Every production change --- whether a code update, a model retrain, or a configuration change --- flows through a pull request, automated testing, and an approval gate. The pipeline blocks deployment if tests fail or if the model doesn't meet the performance threshold.
 
 
+%% ── WORKFLOW 5: Environment Promotion ───────────────────────────────────
+\subsection{Environment Promotion Workflow}
+
+\begin{center}
+\begin{tikzpicture}[node distance=12mm]
+
+% Environments
+\node[envbox=passgreen, minimum height=28mm] (dev) at (0,0) {
+  \textcolor{passgreen}{\textbf{DEV}}\\[3pt]
+  {\scriptsize Fabric workspace}\\[-1pt]
+  {\scriptsize AWS dev account}\\[2pt]
+  {\scriptsize Free experimentation}\\[-1pt]
+  {\scriptsize Small compute}
+};
+
+\node[envbox=awsorange, minimum height=28mm, right=16mm of dev] (stg) {
+  \textcolor{awsorange!85!black}{\textbf{STAGING}}\\[3pt]
+  {\scriptsize Fabric workspace}\\[-1pt]
+  {\scriptsize AWS staging account}\\[2pt]
+  {\scriptsize Mirrors prod IAM}\\[-1pt]
+  {\scriptsize Integration tests}
+};
+
+\node[envbox=alertred, minimum height=28mm, right=16mm of stg] (prd) {
+  \textcolor{alertred}{\textbf{PRODUCTION}}\\[3pt]
+  {\scriptsize Fabric workspace}\\[-1pt]
+  {\scriptsize AWS prod account}\\[2pt]
+  {\scriptsize Locked down}\\[-1pt]
+  {\scriptsize CI/CD only}
+};
+
+% Arrows with gates
+\draw[flowarr, passgreen, line width=1.2pt] (dev) --
+  node[above, font=\scriptsize\bfseries] {PR + tests}
+  node[below, font=\scriptsize, text=gray] {automated gate} (stg);
+
+\draw[flowarr, awsorange, line width=1.2pt] (stg) --
+  node[above, font=\scriptsize\bfseries] {Human approval}
+  node[below, font=\scriptsize, text=gray] {eval gate + sign-off} (prd);
+
+\end{tikzpicture}
+\end{center}
+
+
 \subsection{Scoring Architecture: Batch vs Real-Time vs Hybrid}
 
 \textbf{Recommendation: start with batch, add a real-time endpoint later if needed.}
@@ -375,43 +570,57 @@ Hybrid & Yes --- as the solution matures & Once the batch pipeline is stable, ad
 The hybrid path is the right long-term answer, but building the real-time endpoint in Phase 1 adds complexity without delivering value.
 
 
-\subsection{CI/CD Process}
+%% ── WORKFLOW 6: CI/CD Pipeline ──────────────────────────────────────────
+\subsection{CI/CD Pipeline}
 
-\begin{lstlisting}[basicstyle=\ttfamily\small, backgroundcolor=\color{sqlbg}, frame=single, rulecolor=\color{gray!40}]
-GitHub (source of truth)
-    |
-    +-- Pull Request opened
-    |       |
-    |       v
-    |   GitHub Actions
-    |   +-- Lint (flake8/ruff)
-    |   +-- Unit tests (pytest)
-    |   +-- Schema contract tests
-    |   +-- Build .whl artifact
-    |       |
-    |       v
-    |   PR review + merge to main
-    |       |
-    |       v
-    |   CD pipeline (GitHub Actions or AWS CodePipeline)
-    |   +-- Upload .whl to Fabric staging workspace
-    |   +-- Integration test: feature pipeline on 1k-row sample
-    |   +-- Trigger SageMaker Training Job on staging data
-    |   +-- Evaluation gate: PR-AUC >= champion - tolerance?
-    |   |       |
-    |   |  Pass -+-- Fail -> block, notify team
-    |   |       |
-    |   |       v
-    |   +-- Register model in SageMaker Model Registry
-    |   +-- Notify model owner for manual approval
-    |           |
-    |           v
-    |       Approval -> promote .whl to prod workspace,
-    |       model status -> Approved,
-    |       Batch Transform picks up new version
-    |
-    +-- (Rollback: reject model in registry, revert .whl)
-\end{lstlisting}
+\begin{center}
+\begin{tikzpicture}[node distance=3mm and 4mm, transform shape, scale=0.82]
+
+% Row 1: CI
+\node[svc, fill=awsdark, minimum width=18mm] (gh) at (0,0) {GitHub\\Push};
+\node[svc, fill=awsdark, minimum width=18mm, right=4mm of gh]
+  (lint) {Lint +\\Unit Tests};
+\node[svc, fill=awsdark, minimum width=18mm, right=4mm of lint]
+  (schema) {Schema\\Contract};
+\node[svc, fill=awsdark, minimum width=18mm, right=4mm of schema]
+  (whl) {Build\\\texttt{.whl}};
+\node[svc, fill=fabricpurple, minimum width=18mm, right=4mm of whl]
+  (fab) {Fabric\\Staging};
+\node[svc, fill=awsorange!90!black, minimum width=18mm, right=4mm of fab]
+  (train) {SageMaker\\Train};
+
+\draw[flowarr, gray] (gh) -- (lint);
+\draw[flowarr, gray] (lint) -- (schema);
+\draw[flowarr, gray] (schema) -- (whl);
+\draw[flowarr, gray] (whl) -- (fab);
+\draw[flowarr, gray] (fab) -- (train);
+
+% Row 2: CD
+\node[gate, below=12mm of train] (evalg) {PR-AUC\\$\geq$ threshold?};
+\draw[flowarr, gray] (train) -- (evalg);
+
+\node[svc, fill=alertred, minimum width=18mm, left=10mm of evalg] (fail)
+  {Block +\\Notify};
+\draw[flowarr, alertred] (evalg) -- node[above, font=\scriptsize] {Fail} (fail);
+
+\node[svc, fill=awsorange!90!black, minimum width=18mm, below=8mm of evalg]
+  (reg) {Model\\Registry};
+\draw[flowarr, passgreen] (evalg) -- node[right, font=\scriptsize] {Pass} (reg);
+
+\node[svc, fill=awsdark, minimum width=18mm, left=6mm of reg]
+  (appr) {Human\\Approval};
+\draw[flowarr, gray] (reg) -- (appr);
+
+\node[svc, fill=passgreen!80!black, minimum width=18mm, left=6mm of appr]
+  (prod) {Production\\Deploy};
+\draw[flowarr, passgreen] (appr) -- (prod);
+
+\node[svc, fill=gray, minimum width=18mm, left=6mm of prod]
+  (batch) {Batch Transform\\picks up model};
+\draw[flowarr, gray] (prod) -- (batch);
+
+\end{tikzpicture}
+\end{center}
 
 \noindent\textbf{What the CI/CD includes:}
 
@@ -441,9 +650,38 @@ Use Fabric's built-in MLflow integration. Every training run logs:
 
 Fabric's MLflow server is already available in the workspace. If training moves to SageMaker, the SageMaker job can still log to the same MLflow tracking URI.
 
-\subsubsection{Model Registry}
 
-SageMaker Model Registry. Each entry stores:
+%% ── WORKFLOW 7: Model Lifecycle State Machine ───────────────────────────
+\subsubsection{Model Registry and Lifecycle}
+
+\begin{center}
+\begin{tikzpicture}[node distance=14mm, transform shape, scale=0.88]
+
+\node[state=awsorange, fill=awsorange!10] (train) {Training\\Complete};
+\node[state=mlblue, fill=mlblue!10, right=of train] (pending)
+  {Pending\\Approval};
+\node[state=passgreen, fill=passgreen!10, right=of pending] (approved)
+  {Approved};
+\node[state=alertred, fill=alertred!10, below=12mm of pending] (rejected)
+  {Rejected};
+\node[state=gray, fill=gray!10, right=of approved] (archived)
+  {Archived};
+
+\draw[flowarr, awsorange] (train) --
+  node[above, font=\scriptsize] {Register} (pending);
+\draw[flowarr, passgreen] (pending) --
+  node[above, font=\scriptsize] {DS lead +} node[below, font=\scriptsize] {actuary sign-off} (approved);
+\draw[flowarr, alertred] (pending) --
+  node[right, font=\scriptsize] {Reject} (rejected);
+\draw[flowarr, gray] (approved) --
+  node[above, font=\scriptsize] {Superseded} (archived);
+\draw[flowarr, alertred, dashed] (approved.south) .. controls +(0,-0.9) and +(0.9,0) ..
+  node[below right, font=\scriptsize] {Rollback} (rejected.east);
+
+\end{tikzpicture}
+\end{center}
+
+\noindent Each registered model carries:
 \begin{itemize}[nosep]
     \item Model artifact (serialised model file in S3)
     \item Metadata: training data hash, hyperparameters, evaluation metrics, feature pipeline version
@@ -498,31 +736,91 @@ Split across platforms:
 \end{itemize}
 \end{mdframed}
 
-\subsubsection{Model Drift}
 
-Two types to track:
+%% ── WORKFLOW 8: Drift Detection and Retraining Cycle ────────────────────
+\subsubsection{Drift Detection and Retraining Cycle}
 
-\textbf{Data drift (detectable immediately):} Compute PSI per feature each month, comparing the current scoring input against the training data distribution. Thresholds: PSI $<$ 0.1 (no action), 0.1--0.25 (investigate), $\geq$ 0.25 (consider retraining). This runs in the Fabric notebook and alerts via Teams.
+\begin{center}
+\begin{tikzpicture}[node distance=10mm]
+
+% Circular flow
+\node[state=mlblue, fill=mlblue!10] (score) at (0,0) {Monthly\\Scoring};
+\node[state=awsorange, fill=awsorange!10, right=14mm of score] (monitor)
+  {Monitor\\PSI + Dist.};
+\node[gate, right=14mm of monitor] (drift) {Drift?};
+
+% No-drift loop back
+\node[state=passgreen, fill=passgreen!10, above=10mm of drift] (ok)
+  {No Action};
+\draw[flowarr, passgreen] (drift) -- node[right, font=\scriptsize] {PSI $<$ 0.1} (ok);
+\draw[flowarr, passgreen, dashed] (ok.west) .. controls +(-1.2,0) and +(0.6,1) .. (score.north);
+
+% Investigate
+\node[state=gold, fill=gold!10, below=10mm of drift] (inv) {Investigate};
+\draw[flowarr, gold] (drift) -- node[right, font=\scriptsize] {0.1--0.25} (inv);
+
+% Retrain path
+\node[state=alertred, fill=alertred!10, right=14mm of drift] (retrain)
+  {Emergency\\Retrain};
+\draw[flowarr, alertred] (drift) -- node[above, font=\scriptsize] {$\geq$ 0.25} (retrain);
+
+\node[gate, below=10mm of retrain] (evalg) {Eval\\gate?};
+\draw[flowarr, gray] (retrain) -- (evalg);
+
+\node[state=passgreen, fill=passgreen!10, left=14mm of evalg] (approve)
+  {Approve +\\Deploy};
+\draw[flowarr, passgreen] (evalg) -- node[above, font=\scriptsize] {Pass} (approve);
+\draw[flowarr, passgreen, dashed] (approve.west) .. controls +(-1,0) and +(0,-1.2) .. (score.south);
+
+\node[state=alertred, fill=alertred!10, below=10mm of evalg] (block)
+  {Block\\Investigate};
+\draw[flowarr, alertred] (evalg) -- node[right, font=\scriptsize] {Fail} (block);
+
+% Connections
+\draw[flowarr, mlblue] (score) -- (monitor);
+\draw[flowarr, awsorange] (monitor) -- (drift);
+
+\end{tikzpicture}
+\end{center}
+
+\noindent\textbf{Data drift (detectable immediately):} Compute PSI per feature each month, comparing the current scoring input against the training data distribution. Thresholds: PSI $<$ 0.1 (no action), 0.1--0.25 (investigate), $\geq$ 0.25 (consider retraining). This runs in the Fabric notebook and alerts via Teams.
 
 \textbf{Concept drift (detectable after outcome window):} Once actual claim outcomes arrive (12 months after scoring), compare predicted probabilities against observed claim rates across risk bands. Degradation in Brier score or PR-AUC on live data confirms the feature-target relationship has shifted. This feedback loop is slow, so the data drift signals serve as early warning.
 
-\subsubsection{Retraining}
+\textbf{Retraining cadence:} Quarterly scheduled retraining using the latest 24 months of labelled data. Emergency retraining triggers: PSI $\geq$ 0.25 on multiple features, or concept drift detected when outcomes arrive. The retrained model must pass the evaluation gate (PR-AUC $\geq$ champion $-$ tolerance) before it can replace the current production model.
 
-Quarterly scheduled retraining using the latest 24 months of labelled data. The retrained model must pass the evaluation gate (PR-AUC $\geq$ champion $-$ tolerance) before it can replace the current production model.
 
-Why not retrain monthly? With a 12-month outcome window, each month adds limited new labelled data. Monthly retraining introduces instability without proportionate benefit.
+%% ── WORKFLOW 9: Rollback Procedure ──────────────────────────────────────
+\subsubsection{Rollback Procedure}
 
-Emergency retraining triggers: PSI $\geq$ 0.25 on multiple features, or concept drift detected when outcomes arrive.
+\begin{center}
+\begin{tikzpicture}[node distance=4mm and 5mm, transform shape, scale=0.84]
 
-\subsubsection{Rollback Procedures}
+\node[svc, fill=alertred, minimum width=24mm] (r1) at (0,0)
+  {Reject model\\in Registry};
+\node[svc, fill=awsorange!90!black, minimum width=24mm, right=5mm of r1] (r2)
+  {Batch Transform\\falls back to\\prev. Approved};
+\node[svc, fill=fabricpurple, minimum width=24mm, right=5mm of r2] (r3)
+  {Revert Fabric\\\texttt{.whl} to\\matching SHA};
+\node[svc, fill=mlblue, minimum width=24mm, right=5mm of r3] (r4)
+  {Re-score\\current month};
+\node[svc, fill=gray, minimum width=24mm, right=5mm of r4] (r5)
+  {Post-mortem\\review};
 
-\begin{enumerate}
-    \item Set the current model status to \texttt{Rejected} in the SageMaker Model Registry.
-    \item Batch Transform automatically falls back to the previous \texttt{Approved} version.
-    \item If the feature pipeline also changed, revert the Fabric \texttt{.whl} to the version matching the previous model's Git SHA.
-    \item Re-score the current month with the rolled-back model and pipeline.
-    \item Post-mortem: review what the evaluation gate missed.
-\end{enumerate}
+\draw[flowarr, alertred] (r1) -- (r2);
+\draw[flowarr, awsorange!70] (r2) -- (r3);
+\draw[flowarr, fabricpurple!70] (r3) -- (r4);
+\draw[flowarr, mlblue!70] (r4) -- (r5);
+
+% Step numbers
+\node[circ, above=1mm of r1] {\scriptsize 1};
+\node[circ, above=1mm of r2] {\scriptsize 2};
+\node[circ, above=1mm of r3] {\scriptsize 3};
+\node[circ, above=1mm of r4] {\scriptsize 4};
+\node[circ, above=1mm of r5] {\scriptsize 5};
+
+\end{tikzpicture}
+\end{center}
 
 Rollback is fast because previous artifacts remain in S3, the Model Registry, and Fabric Lakehouse files. No retraining is needed for an immediate rollback.
 
@@ -561,9 +859,64 @@ Rollback is fast because previous artifacts remain in S3, the Model Registry, an
 \end{mdframed}
 
 
+%% ── WORKFLOW 10: Incident Investigation Flowchart ───────────────────────
 \subsection{Investigation Approach}
 
-The pipeline ran without errors, so the problem isn't a crash --- it's a silent degradation. This is harder to diagnose because the system looks healthy from an infrastructure perspective. The investigation works from the outside in: start with what the business sees, then trace backward through predictions, features, and source data.
+The pipeline ran without errors, so the problem isn't a crash --- it's a silent degradation. The investigation works from the outside in: start with what the business sees, then trace backward through predictions, features, and source data.
+
+\begin{center}
+\begin{tikzpicture}[node distance=6mm and 10mm, transform shape, scale=0.85]
+
+% Main investigation steps (vertical)
+\node[state=alertred, fill=alertred!10, minimum width=48mm] (s1) at (0,0)
+  {Step 1: Quantify symptom\\[-1pt]{\scriptsize Pull prediction distributions, compare risk bands}};
+
+\node[state=awsorange, fill=awsorange!10, minimum width=48mm, below=8mm of s1] (s2)
+  {Step 2: Check raw data\\[-1pt]{\scriptsize Schema, nulls, formats, new categoricals}};
+
+\node[state=gold, fill=gold!10, minimum width=48mm, below=8mm of s2] (s3)
+  {Step 3: Check features\\[-1pt]{\scriptsize Per-feature PSI, KS tests vs training}};
+
+\node[state=mlblue, fill=mlblue!10, minimum width=48mm, below=8mm of s3] (s4)
+  {Step 4: Check model\\[-1pt]{\scriptsize Re-score hold-out, verify registry version}};
+
+\node[state=fabricpurple, fill=fabricpurple!10, minimum width=48mm, below=8mm of s4] (s5)
+  {Step 5: Check upstream\\[-1pt]{\scriptsize Contact admin system team directly}};
+
+% Arrows
+\draw[flowarr, alertred!70] (s1) -- node[right, font=\scriptsize, xshift=2mm]
+  {Distribution shifted?} (s2);
+\draw[flowarr, awsorange!70] (s2) -- node[right, font=\scriptsize, xshift=2mm]
+  {Data looks clean?} (s3);
+\draw[flowarr, gold!80!black] (s3) -- node[right, font=\scriptsize, xshift=2mm]
+  {Features stable?} (s4);
+\draw[flowarr, mlblue!70] (s4) -- node[right, font=\scriptsize, xshift=2mm]
+  {Model OK?} (s5);
+
+% Found-it branches (right side)
+\node[svc, fill=alertred, minimum width=30mm, right=16mm of s2] (f2)
+  {Root cause:\\Data issue};
+\draw[flowarr, alertred, dashed] (s2.east) -- node[above, font=\scriptsize]
+  {Anomaly found} (f2);
+
+\node[svc, fill=gold!80!black, minimum width=30mm, right=16mm of s3] (f3)
+  {Root cause:\\Drift};
+\draw[flowarr, gold!80!black, dashed] (s3.east) -- node[above, font=\scriptsize]
+  {PSI spike} (f3);
+
+\node[svc, fill=mlblue, minimum width=30mm, right=16mm of s4] (f4)
+  {Root cause:\\Artifact / skew};
+\draw[flowarr, mlblue, dashed] (s4.east) -- node[above, font=\scriptsize]
+  {Mismatch} (f4);
+
+\node[svc, fill=fabricpurple, minimum width=30mm, right=16mm of s5] (f5)
+  {Root cause:\\Upstream change};
+\draw[flowarr, fabricpurple, dashed] (s5.east) -- node[above, font=\scriptsize]
+  {Confirmed} (f5);
+
+\end{tikzpicture}
+\end{center}
+
 
 \subsubsection{Step 1 --- Quantify the Symptom}
 
@@ -645,7 +998,50 @@ The most likely root causes, ranked by frequency in production ML systems:
 \textbf{How to confirm the root cause:} Each hypothesis has a specific test. Run them in order. The first one that shows a discrepancy is usually the cause --- multiple simultaneous root causes are rare.
 
 
+%% ── WORKFLOW 11: Resolution Strategy ────────────────────────────────────
 \subsection{Resolution Strategy}
+
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 6mm]
+
+% Three columns
+\node[envbox=alertred, minimum width=46mm, minimum height=36mm] (imm) at (0,0) {
+  \textcolor{alertred}{\textbf{Immediate}}\\[1pt]
+  {\scriptsize Within 24 hours}\\[4pt]
+  {\scriptsize Fix data/pipeline $\to$ re-score}\\[-1pt]
+  {\scriptsize \textbf{or} rollback model +}\\[-1pt]
+  {\scriptsize revert \texttt{.whl} $\to$ re-score}\\[-1pt]
+  {\scriptsize \textbf{or} communicate drift}\\[-1pt]
+  {\scriptsize $\to$ trigger emergency retrain}
+};
+
+\node[envbox=awsorange, minimum width=46mm, minimum height=36mm,
+  right=8mm of imm] (short) {
+  \textcolor{awsorange!85!black}{\textbf{Short-Term}}\\[1pt]
+  {\scriptsize Within 1--2 weeks}\\[4pt]
+  {\scriptsize Retrain on latest 24mo}\\[-1pt]
+  {\scriptsize labelled data}\\[-1pt]
+  {\scriptsize Full eval gate: PR-AUC,}\\[-1pt]
+  {\scriptsize fairness, calibration}\\[-1pt]
+  {\scriptsize Normal approval workflow}
+};
+
+\node[envbox=passgreen, minimum width=46mm, minimum height=36mm,
+  right=8mm of short] (long) {
+  \textcolor{passgreen}{\textbf{Long-Term}}\\[1pt]
+  {\scriptsize Prevention}\\[4pt]
+  {\scriptsize Auto data-quality gates}\\[-1pt]
+  {\scriptsize Version-lock enforcement}\\[-1pt]
+  {\scriptsize Prediction-distribution}\\[-1pt]
+  {\scriptsize CloudWatch alarms}\\[-1pt]
+  {\scriptsize Shadow scoring + runbook}
+};
+
+\draw[flowarr, alertred, line width=1.4pt] (imm) -- (short);
+\draw[flowarr, awsorange, line width=1.4pt] (short) -- (long);
+
+\end{tikzpicture}
+\end{center}
 
 \subsubsection{Immediate Response (Within 24 Hours)}
 
