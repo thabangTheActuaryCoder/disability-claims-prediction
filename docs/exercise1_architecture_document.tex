@@ -154,13 +154,43 @@ Claim Prediction Model\par}
 
 The prototype runs manually in a Fabric notebook. It reads from a Lakehouse and writes CSV outputs. No monitoring, CI/CD, governance, or retraining strategy exists. The business wants this scoring 100,000 disability insurance members in production within six months --- with an audit trail, approval gates, and drift detection that satisfy actuarial governance.
 
-\subsection{Why a Hybrid Architecture}
+\subsection{Two Viable Approaches}
 
-The data team already works in Microsoft Fabric. The Lakehouse holds the source data, actuaries query it daily, and Power BI dashboards run against it. Migrating everything to AWS would force the team onto unfamiliar tooling, duplicate data infrastructure, and add months of work for no business payoff.
+The brief asks for a production architecture on AWS. The prototype reads from a Microsoft Fabric Lakehouse, so there are two reasonable ways to build this:
 
-The architecture keeps Fabric for what it does well --- data ingestion, feature engineering, and BI dashboards --- and adds AWS for what Fabric currently lacks: production-grade model serving with SageMaker, a governed model registry with approval workflows, and infrastructure monitoring with CloudWatch.
+\begin{mdframed}[style=fabricstyle]
+\raisebox{-2mm}{\includegraphics[width=5mm]{fabric}}~\textbf{Option A --- Hybrid (Fabric + AWS).}
+Fabric stays as the data platform (ingestion, feature engineering, BI). AWS handles model serving, registry, monitoring. Data moves cross-cloud as a monthly Parquet file.
+\end{mdframed}
 
-This is a pragmatic split, not a theoretical one. The cross-cloud data transfer is under 1\,GB of Parquet per month. The cost is negligible and the latency is irrelevant for a monthly batch process.
+\vspace{2mm}
+
+\begin{mdframed}[style=awsstyle]
+\raisebox{-2mm}{\includegraphics[width=5mm]{s3}}~\textbf{Option B --- End-to-end AWS.}
+Everything moves to AWS. S3 replaces the Lakehouse. AWS Glue or EMR replaces Spark notebooks. QuickSight replaces Power BI. Fabric is decommissioned from the ML pipeline entirely.
+\end{mdframed}
+
+\vspace{3mm}
+
+\noindent Both approaches can produce a governed, production-grade scoring pipeline. The difference is where you spend engineering effort and what you disrupt.
+
+\subsection{Why Option A (Hybrid) Is the Right Call Here}
+
+This architecture uses Option A. The reasoning is specific to Momentum's current situation, not a general preference:
+
+\begin{enumerate}
+    \item \textbf{The data team already works in Fabric.} Actuaries, data engineers, and analysts query the Lakehouse daily. Power BI dashboards run against it. Moving to S3 and QuickSight replaces working infrastructure with equivalents that need new training, new licences, and new support agreements --- for no improvement in model quality.
+
+    \item \textbf{Fabric's ML serving is immature; AWS fills the gap.} Fabric does not currently offer a governed model registry with approval workflows, a production-grade batch scoring engine comparable to SageMaker Batch Transform, or model monitoring with drift detection baselines. AWS provides all three. The hybrid approach adds what's missing without discarding what works.
+
+    \item \textbf{The cross-cloud surface area is small.} The only data that moves between platforms is a single monthly Parquet file ($<$1\,GB) going to S3, and a scored output coming back. Data Factory's native S3 connector handles both. The integration point is narrow, well-tested, and cheap ($<$\$1/month).
+
+    \item \textbf{Full migration delays delivery.} An end-to-end AWS build means rebuilding ingestion pipelines, replicating the Lakehouse medallion pattern in S3/Glue, migrating Power BI reports to QuickSight, and retraining the data team on AWS tooling. That work doesn't improve the model or accelerate the scoring pipeline --- it just moves existing functionality to a new platform. The six-month timeline doesn't have room for it.
+
+    \item \textbf{Insurance data residency stays controlled.} All AWS resources sit in \texttt{af-south-1} (Cape Town). The Fabric Lakehouse remains in its existing South African tenancy. No data leaves the country in either direction, which simplifies POPIA compliance and internal audit reviews.
+\end{enumerate}
+
+\noindent\textbf{When Option B becomes the right call:} If Momentum later decides to standardise on AWS across the organisation, or if the data team outgrows Fabric, the migration path is straightforward. The model artifacts (pickle/ONNX), feature engineering code (\texttt{.whl}), and monitoring configurations are all portable. The hybrid architecture doesn't create lock-in that would make a later migration harder --- it defers it until there's a business reason to do it.
 
 
 %% ── WORKFLOW 1: High-Level Architecture with Icons ──────────────────────
@@ -412,6 +442,52 @@ SageMaker over self-managed containers on ECS & Managed training, serving, regis
 Logistic Regression as production model & Full interpretability, simpler deployment, easier governance approval & Marginally lower predictive power than ensemble approaches & With a 3\% positive rate, the signal is largely linear. LR matched XGBoost and DNN on PR-AUC. Actuaries trust coefficients they can inspect. \\
 \bottomrule
 \end{longtable}
+
+
+\subsection{Relevant Considerations}
+
+The hybrid architecture raises several cross-cutting concerns that sit outside pure system design but matter to anyone signing off on a production deployment.
+
+\subsubsection{POPIA and Data Residency}
+
+South African insurance data falls under the Protection of Personal Information Act (POPIA). The architecture keeps personally identifiable information inside the Fabric Lakehouse, which runs on Azure South Africa North (Johannesburg). Only anonymised, aggregated features leave Fabric. The Parquet file exported to S3 contains policy-level feature vectors and a hashed policy key --- no names, ID numbers, or contact details. AWS resources sit in \texttt{af-south-1} (Cape Town), keeping even the anonymised data within South African borders. If the business later decides to move raw data into S3, a POPIA data-transfer impact assessment becomes mandatory before that change ships.
+
+\subsubsection{Cross-Cloud Security}
+
+Data crosses from Azure to AWS once per month. That transfer path needs three layers of protection:
+
+\begin{itemize}
+    \item \textbf{Encryption in transit.} Data Factory's S3 connector uses TLS 1.2 by default. No additional configuration needed, but the team should verify the connector version enforces this.
+    \item \textbf{Encryption at rest.} S3 buckets use SSE-KMS with a customer-managed key. KMS key policies restrict decrypt access to the SageMaker execution role and the Model Monitor role --- nothing else.
+    \item \textbf{Network isolation.} SageMaker runs inside a VPC with no internet gateway. S3 access goes through a VPC endpoint. CloudWatch and Model Monitor use interface endpoints. The only public-facing component is the optional API Gateway (Phase 3), which sits behind IAM authentication and request throttling.
+\end{itemize}
+
+\subsubsection{Team Skills and Training}
+
+The data engineering team works in Fabric daily. Asking them to rebuild pipelines in Glue or EMR introduces a training gap that delays delivery without improving model quality. On the AWS side, the ML engineer (or a small MLOps function) needs SageMaker experience --- specifically Batch Transform, the Model Registry API, and Model Monitor configuration. That skill set is narrower and more learnable than rebuilding an entire data platform. A practical ramp-up plan: pair the ML engineer with AWS documentation and a sandbox account for two sprints before the first production deployment.
+
+\subsubsection{Disaster Recovery and Business Continuity}
+
+Because the architecture spans two clouds, the disaster-recovery plan needs to cover both independently:
+
+\begin{itemize}
+    \item \textbf{Fabric side.} OneLake provides built-in geo-redundant storage. Fabric notebooks are version-controlled in Git. Recovery means re-running the notebook from the last committed version against the lakehouse.
+    \item \textbf{AWS side.} S3 versioning preserves every Parquet upload. Model artifacts are versioned in the Model Registry. If the SageMaker endpoint or Batch Transform job fails, the runbook triggers a rollback to the previous model version and re-runs scoring from the last known-good Parquet file.
+    \item \textbf{Cross-cloud failure.} If the S3 export from Data Factory fails, scoring cannot proceed. The Fabric notebook writes a success flag; the AWS pipeline checks for that flag before launching Batch Transform. A missing flag triggers a CloudWatch alarm and blocks scoring rather than running on stale data.
+\end{itemize}
+
+\subsubsection{Migration Path to Full AWS}
+
+The hybrid architecture does not lock the organisation into a permanent two-cloud setup. If the business decides to consolidate onto AWS:
+
+\begin{enumerate}
+    \item Replace the Fabric Spark notebooks with AWS Glue PySpark jobs. The feature engineering logic (packaged as a \texttt{.whl}) runs unchanged --- only the orchestration layer changes.
+    \item Move the Lakehouse tables to S3 as Delta Lake or Iceberg tables. AWS Athena or Redshift Spectrum queries them directly.
+    \item Replace Power BI with Amazon QuickSight. The Gold-layer scores in S3 feed QuickSight via Athena.
+    \item Decommission the Data Factory S3 connector and the cross-cloud transfer path entirely.
+\end{enumerate}
+
+Each step is independent and can ship in a separate sprint. The hybrid architecture is not a dead end; it is the first stop on a migration that proceeds at the organisation's pace rather than under deadline pressure.
 
 
 \subsection{Cost Implications}
@@ -1092,6 +1168,31 @@ The most likely root causes, ranked by frequency in production ML systems:
     \item \textbf{Runbook.} Document this investigation framework so the next on-call engineer can follow the same steps. Store it in the team wiki and link it from the CloudWatch alarm and the Teams alert channel.
     \item \textbf{Stakeholder communication protocol.} When business users challenge model outputs, the first response should be ``we're investigating'' with a timeline, not a defence of the model. Trust erodes fast when model owners appear dismissive of business feedback.
 \end{itemize}
+
+
+\section{Recommendations}
+
+The following recommendations synthesise what the architecture, deployment, and incident sections surface. They are ordered by priority --- the first items reduce the most risk for the least effort.
+
+\begin{enumerate}
+
+    \item \textbf{Ship the hybrid architecture as described.} The Fabric-plus-AWS split keeps the data team productive, keeps costs under \$20/month, and places model serving on the most mature ML platform available. Revisit the full-AWS option only when there is a concrete business driver --- not as a theoretical improvement.
+
+    \item \textbf{Automate the data-quality gate before anything else.} The highest-probability production failure is bad data reaching the model. The Fabric notebook should validate schema, null rates, and feature distributions (PSI) before writing the Parquet export. If validation fails, the notebook fails. This single gate prevents the majority of the incident scenarios described in Section~\ref{sec:incident}.
+
+    \item \textbf{Stand up Model Monitor from day one.} Drift detection is not a Phase 2 luxury. SageMaker Model Monitor can run a monthly baseline comparison for under \$5/month. Catching distribution shift early is cheaper than investigating a business complaint weeks later.
+
+    \item \textbf{Lock feature-engineering and model versions together.} The scoring pipeline should refuse to run when the feature \texttt{.whl} version does not match the model's training metadata. This version-lock prevents the most damaging class of silent failures --- a model receiving features it was not trained on.
+
+    \item \textbf{Run a tabletop incident drill before go-live.} Walk the team through the investigation framework in Section~\ref{sec:incident} with a simulated scenario. Identify who gets paged, who has AWS console access, and where the runbook lives. A 90-minute exercise before launch saves hours during a real incident.
+
+    \item \textbf{Build the real-time endpoint only when the business asks for it.} The architecture supports adding an API Gateway + SageMaker endpoint in Phase 3. Until a concrete use case emerges (e.g.\ underwriting decisions at quote time), the batch pipeline is sufficient and dramatically cheaper.
+
+    \item \textbf{Document the POPIA position.} Write a one-page data-flow memo showing what data leaves Fabric, what arrives in S3, and why the anonymised feature vectors do not constitute personal information under POPIA. This memo pre-empts compliance questions during governance review and audit.
+
+    \item \textbf{Plan for model staleness.} Disability claims patterns shift slowly, but they do shift. Schedule a quarterly retrain-and-evaluate cycle even when drift metrics stay green. A model that scores well today can quietly degrade over 18 months if nobody retrains it.
+
+\end{enumerate}
 
 
 \end{document}
