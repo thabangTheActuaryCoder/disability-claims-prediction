@@ -1,0 +1,677 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[margin=2.5cm, headheight=14pt]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{longtable}
+\usepackage{mdframed}
+\usepackage{array}
+\usepackage{tabularx}
+
+% Colour definitions
+\definecolor{bronze}{HTML}{CD7F32}
+\definecolor{silver}{HTML}{708090}
+\definecolor{gold}{HTML}{DAA520}
+\definecolor{mlblue}{HTML}{2171B5}
+\definecolor{sqlbg}{HTML}{F5F5F5}
+\definecolor{fabricpurple}{HTML}{6C2D82}
+\definecolor{awsorange}{HTML}{FF9900}
+\definecolor{awsdark}{HTML}{232F3E}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=mlblue,
+    urlcolor=mlblue,
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Exercise 1 --- Architecture, Deployment, Incident Response}
+\lhead{Momentum Corporate}
+\rfoot{Page \thepage}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+
+\mdfdefinestyle{keypoint}{
+    linecolor=mlblue,
+    linewidth=1.5pt,
+    leftmargin=0pt,
+    rightmargin=0pt,
+    innerleftmargin=10pt,
+    innerrightmargin=10pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+}
+
+\mdfdefinestyle{awsstyle}{
+    linecolor=awsorange,
+    linewidth=1.5pt,
+    backgroundcolor=awsorange!5,
+    innerleftmargin=10pt,
+    innerrightmargin=10pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+}
+
+\mdfdefinestyle{fabricstyle}{
+    linecolor=fabricpurple,
+    linewidth=1.5pt,
+    backgroundcolor=fabricpurple!5,
+    innerleftmargin=10pt,
+    innerrightmargin=10pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+}
+
+\mdfdefinestyle{riskstyle}{
+    linecolor=red!70!black,
+    linewidth=1.5pt,
+    backgroundcolor=red!3,
+    innerleftmargin=10pt,
+    innerrightmargin=10pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+}
+
+\mdfdefinestyle{goldstyle}{
+    linecolor=gold,
+    linewidth=1.5pt,
+    backgroundcolor=gold!5,
+    innerleftmargin=10pt,
+    innerrightmargin=10pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{4cm}
+{\Huge\bfseries Productionising the Disability\\[0.3cm]
+Claim Prediction Model\par}
+\vspace{1cm}
+{\Large Exercise 1 --- Solution Architecture,\\Deployment, and Incident Response\par}
+\vspace{0.5cm}
+{\large Hybrid Architecture: Microsoft Fabric + AWS SageMaker\par}
+\vspace{2cm}
+{\large Thabang Baloyi\par}
+\vspace{0.3cm}
+{\large Momentum Corporate --- ML Engineer Role\par}
+\vspace{0.3cm}
+{\large December 2026\par}
+\vspace{3cm}
+{\small
+\begin{tabular}{ll}
+\textbf{Data Platform:} & Microsoft Fabric (Lakehouse, OneLake, Data Factory) \\
+\textbf{ML Platform:} & AWS SageMaker (af-south-1, Cape Town) \\
+\textbf{BI Layer:} & Power BI (DirectLake against Lakehouse Gold) \\
+\textbf{Pattern:} & Medallion (Bronze $\to$ Silver $\to$ Gold) \\
+\textbf{Scoring:} & Monthly batch (100k members) + on-demand API (Phase 3) \\
+\textbf{Dataset:} & 100,000 member records, 19 features \\
+\end{tabular}
+}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+
+%% =========================================================================
+\section{Exercise 1A --- Solution Architecture}
+\label{sec:architecture}
+%% =========================================================================
+
+\textit{10-minute executive discussion --- structured for both technical and non-technical audiences.}
+
+\subsection{The Problem}
+
+The prototype runs manually in a Fabric notebook. It reads from a Lakehouse and writes CSV outputs. No monitoring, CI/CD, governance, or retraining strategy exists. The business wants this scoring 100,000 disability insurance members in production within six months --- with an audit trail, approval gates, and drift detection that satisfy actuarial governance.
+
+\subsection{Why a Hybrid Architecture}
+
+The data team already works in Microsoft Fabric. The Lakehouse holds the source data, actuaries query it daily, and Power BI dashboards run against it. Migrating everything to AWS would force the team onto unfamiliar tooling, duplicate data infrastructure, and add months of work for no business payoff.
+
+The architecture keeps Fabric for what it does well --- data ingestion, feature engineering, and BI dashboards --- and adds AWS for what Fabric currently lacks: production-grade model serving with SageMaker, a governed model registry with approval workflows, and infrastructure monitoring with CloudWatch.
+
+This is a pragmatic split, not a theoretical one. The cross-cloud data transfer is under 1\,GB of Parquet per month. The cost is negligible and the latency is irrelevant for a monthly batch process.
+
+
+\subsection{High-Level Architecture Diagram}
+
+\textit{See the draw.io diagram: \texttt{medallion\_architecture.drawio}, Tab 1 (Medallion Architecture).}
+
+\begin{mdframed}[style=fabricstyle]
+\textbf{Data Layer --- Microsoft Fabric}
+\begin{itemize}[nosep]
+    \item Admin System $\to$ Data Factory Pipeline
+    \item Lakehouse (OneLake): Bronze (raw) $\to$ Silver (clean) $\to$ Gold (scores)
+    \item Spark Notebook (feature engineering)
+    \item Power BI (dashboards via SQL Analytics Endpoint)
+\end{itemize}
+\end{mdframed}
+
+\vspace{4mm}
+
+\begin{mdframed}[style=awsstyle]
+\textbf{ML Serving Layer --- AWS af-south-1}
+\begin{itemize}[nosep]
+    \item S3 (features/ and scores/ buckets)
+    \item SageMaker Batch Transform (monthly scoring)
+    \item SageMaker Model Registry (versioned, approval-gated)
+    \item SageMaker Model Monitor (PSI drift, baseline comparison)
+    \item CloudWatch (alarms, custom metrics, operational alerts)
+    \item \textit{Phase 3:} API Gateway + SageMaker Endpoint (on-demand scoring)
+\end{itemize}
+\end{mdframed}
+
+\vspace{2mm}
+
+\noindent The cross-cloud connection is a single Data Factory S3 connector that ships the monthly feature Parquet to AWS and pulls scored output back. Everything else stays within its own platform.
+
+
+\subsection{Data Flow}
+
+Six steps, all automated after Phase 1:
+
+\begin{enumerate}
+    \item The admin system drops a monthly extract. Data Factory validates the schema and lands it in the Lakehouse Bronze layer as raw Parquet.
+
+    \item A scheduled Spark notebook cleans and encodes the data using the same logic used during training, packaged as a versioned \texttt{.whl} to prevent training-serving skew. Output goes to the Silver layer.
+
+    \item Data Factory copies the feature Parquet to an S3 bucket in \texttt{af-south-1} via its native S3 connector.
+
+    \item SageMaker Batch Transform loads the latest approved model from the Model Registry, scores the full 100k population, and writes predictions back to S3.
+
+    \item Data Factory copies scores into the Lakehouse Gold layer as a Delta table.
+
+    \item Power BI reads Gold via a SQL Analytics Endpoint. Actuaries and claims managers see risk bands, trends, and member-level probabilities.
+\end{enumerate}
+
+
+\subsection{AWS Service Selection}
+
+Each AWS service was chosen for a specific reason. The table below maps every component to its role and justification.
+
+\begin{longtable}{p{3.8cm} p{3cm} p{6.2cm}}
+\toprule
+\textbf{Service} & \textbf{Role} & \textbf{Why This Service} \\
+\midrule
+\endhead
+\textbf{S3} & Feature and score storage & Native Parquet support, versioning for audit, lifecycle policies for cost control, regional residency in \texttt{af-south-1}. \\
+\addlinespace
+\textbf{SageMaker Batch Transform} & Monthly bulk scoring & Pay-per-use compute (no idle cost), handles 100k rows in minutes on \texttt{ml.m5.xlarge}, integrates with Model Registry. \\
+\addlinespace
+\textbf{SageMaker Model Registry} & Governed model lifecycle & Approval gating (\texttt{PendingApproval} $\to$ \texttt{Approved} $\to$ \texttt{Rejected}), artifact versioning, audit trail of who approved what and when. \\
+\addlinespace
+\textbf{SageMaker Model Monitor} & Data and model quality checks & Scheduled drift detection, integrates with CloudWatch alarms, baseline comparison against training data. \\
+\addlinespace
+\textbf{CloudWatch} & Operational monitoring & Custom metrics for prediction distributions, alarms for scoring failures and distribution shift, low cost at this scale. \\
+\addlinespace
+\textbf{API Gateway + SageMaker Endpoint} & On-demand scoring (Phase 3) & REST API for ad-hoc requests (new joiners between monthly runs), throttled, WAF-protected. \\
+\addlinespace
+\textbf{IAM} & Access control & Least-privilege roles per service, cross-account access patterns for environment separation. \\
+\addlinespace
+\textbf{KMS} & Encryption & Encryption at rest for S3 and SageMaker artifacts --- required for insurance data compliance. \\
+\bottomrule
+\end{longtable}
+
+
+%% =========================================================================
+\section{Exercise 1A(b) --- Risks, Trade-offs, Cost, and Deployment}
+\label{sec:risks}
+%% =========================================================================
+
+\subsection{Risks}
+
+\begin{mdframed}[style=riskstyle]
+\textbf{Production risks and mitigations}
+\end{mdframed}
+
+\begin{longtable}{p{3.3cm} p{3.5cm} p{6.2cm}}
+\toprule
+\textbf{Risk} & \textbf{Impact} & \textbf{Mitigation} \\
+\midrule
+\endhead
+Cross-cloud data transfer failure & Scoring doesn't run; stale predictions served to business & Retry logic in Data Factory with dead-letter alerting via Teams. CloudWatch alarm if S3 feature file doesn't arrive by expected time. \\
+\addlinespace
+Training-serving skew & Model scores on features computed differently from training, producing silently wrong predictions & Package \texttt{data\_processing.py} as a versioned \texttt{.whl}. Tag it with the same Git SHA as the model artifact. Pipeline refuses to score if versions don't match. \\
+\addlinespace
+Fabric Lakehouse availability & OneLake outage blocks the entire data layer & Monthly scoring cadence provides a natural buffer --- a few hours of downtime is tolerable. For tighter SLAs, replicate Silver Parquet to S3 on write. \\
+\addlinespace
+Model artifact corruption or swap & Wrong model scores the population, undetected & Batch Transform logs the model version. CloudWatch alarm compares the logged version against the latest Approved entry in the registry. \\
+\addlinespace
+Regulatory and compliance exposure & Insurance models face actuarial and regulatory scrutiny; an ungoverned model creates audit risk & Model Registry enforces approval gating. Model cards stored alongside artifacts. Fairness checks (false-negative rates by Gender and Province) automated in the evaluation pipeline. \\
+\addlinespace
+Data residency violation & Member health and financial data leaves South Africa & All AWS resources deployed in \texttt{af-south-1} (Cape Town). S3 bucket policy denies cross-region replication. VPC endpoints keep traffic off the public internet. \\
+\bottomrule
+\end{longtable}
+
+
+\subsection{Trade-offs}
+
+\begin{longtable}{p{2.8cm} p{3cm} p{2.8cm} p{4cm}}
+\toprule
+\textbf{Decision} & \textbf{What You Gain} & \textbf{What You Give Up} & \textbf{Why This Is the Right Call} \\
+\midrule
+\endhead
+Fabric for data + AWS for ML & Data team stays on familiar tooling; AWS brings mature model serving & Cross-cloud data movement adds a failure point & Full migration to AWS costs months and disrupts a working team for no model quality improvement. \\
+\addlinespace
+Batch Transform over real-time endpoint & $\sim$90\% cost reduction; simpler ops & No sub-second scoring for ad-hoc requests & The business consumes scores monthly. A 24/7 endpoint for monthly consumption wastes money. Add it in Phase 3 if needed. \\
+\addlinespace
+Power BI over QuickSight & No new licences or training; actuaries already use Power BI & Tighter coupling to Microsoft ecosystem & Switching BI tools has zero ML benefit and high change-management cost. \\
+\addlinespace
+SageMaker over self-managed containers on ECS & Managed training, serving, registry, monitoring in one platform & Vendor lock-in to SageMaker APIs & The managed overhead reduction is worth it for a small team. Model artifacts are standard (pickle/ONNX) and can migrate if needed. \\
+\addlinespace
+Logistic Regression as production model & Full interpretability, simpler deployment, easier governance approval & Marginally lower predictive power than ensemble approaches & With a 3\% positive rate, the signal is largely linear. LR matched XGBoost and DNN on PR-AUC. Actuaries trust coefficients they can inspect. \\
+\bottomrule
+\end{longtable}
+
+
+\subsection{Cost Implications}
+
+\begin{mdframed}[style=goldstyle]
+\textbf{Monthly infrastructure cost for 100,000 members}
+\end{mdframed}
+
+\begin{center}
+\begin{tabular}{lrl}
+\toprule
+\textbf{Component} & \textbf{Monthly Cost} & \textbf{Notes} \\
+\midrule
+SageMaker Batch Transform & $\sim$\$5 & ml.m5.xlarge, runs for minutes once per month \\
+S3 storage & $<$\$1 & A few hundred MB of Parquet, versioned \\
+Data Factory S3 connector & $<$\$1 & One activity run per month, $<$1\,GB transfer \\
+CloudWatch metrics + alarms & $\sim$\$3 & Custom metrics, 5 alarms \\
+SageMaker Model Monitor & $\sim$\$5 & Monthly baseline comparison \\
+KMS & $<$\$1 & Key management for encryption at rest \\
+\midrule
+\textbf{Total infrastructure} & \textbf{$\sim$\$15/mo} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{2mm}
+
+The infrastructure cost is trivial. The real cost is engineering time --- building the pipeline, testing it, getting governance sign-off. The architecture keeps moving parts low to reduce that cost. Fewer services means fewer integration points, fewer permissions to manage, and fewer things to debug at 2\,AM.
+
+
+\subsection{Deployment Recommendations}
+
+\begin{mdframed}[style=keypoint]
+\textbf{Phase 1 --- Months 1--3: Pipeline}
+
+Stand up the batch pipeline end-to-end. Automate the Fabric notebook, the S3 transfer, the Batch Transform job, and the scores-back-to-Fabric loop. Get one clean monthly run working. This is the foundation --- nothing else matters until this works reliably.
+\end{mdframed}
+
+\vspace{3mm}
+
+\begin{mdframed}[style=keypoint]
+\textbf{Phase 2 --- Months 3--5: Monitoring and Governance}
+
+Add CloudWatch alarms (scoring failure, prediction distribution shift, missing S3 files). Wire up the Model Registry with approval gating. Set up PSI drift checks and Model Monitor baselines. Run the first governed model promotion through the full approval workflow.
+\end{mdframed}
+
+\vspace{3mm}
+
+\begin{mdframed}[style=keypoint]
+\textbf{Phase 3 --- Months 5--6: CI/CD and Optional Real-Time}
+
+Add the CI/CD pipeline (GitHub Actions $\to$ lint $\to$ test $\to$ build \texttt{.whl} $\to$ staging $\to$ eval gate $\to$ registry $\to$ manual approval). Produce the governance documentation package (model card, data lineage, risk assessment). If the business needs on-demand scoring by this point, stand up a SageMaker real-time endpoint behind API Gateway alongside the batch path.
+\end{mdframed}
+
+\vspace{3mm}
+
+\noindent\textbf{Why this phasing matters for insurance:}
+Insurance regulators and internal audit teams want to see a controlled, documented rollout --- not a big-bang deployment. Each phase produces a working, testable system. Phase 1 delivers business value (automated scores). Phase 2 adds the safety nets governance expects. Phase 3 brings engineering maturity. If the timeline compresses, Phase 3 items can defer without blocking production scoring.
+
+
+%% =========================================================================
+\section{Exercise 1B --- Deployment and Governance}
+\label{sec:deployment}
+%% =========================================================================
+
+\subsection{Moving from Development to Governed Production}
+
+The prototype is a manually-run Fabric notebook that reads from the Lakehouse and writes CSVs. Getting it to production means solving three problems: reproducibility, auditability, and operational reliability.
+
+\begin{enumerate}[label=\textbf{Step \arabic*:}]
+    \item \textbf{Extract the code from the notebook.} The notebook mixes exploration, data cleaning, training, and evaluation in a single file. Split it into versioned Python modules: \texttt{data\_processing.py} (cleaning and feature engineering), \texttt{train.py} (model training), \texttt{evaluate.py} (metrics and diagnostics). Package these as a \texttt{.whl} that can be installed in both Fabric notebooks and AWS training containers.
+
+    \item \textbf{Set up environment separation.} Three Fabric workspaces (dev / staging / prod) with matching AWS accounts or at least separate S3 prefixes and SageMaker project namespaces. Code and model artifacts promote through environments only via the CI/CD pipeline --- nobody edits the production notebook directly.
+
+    \item \textbf{Implement approval gates.} The SageMaker Model Registry holds every trained model with status \texttt{PendingApproval}. Promotion to \texttt{Approved} requires sign-off from the model owner (data science lead) and an actuarial reviewer. The Batch Transform job only picks up artifacts with \texttt{Approved} status. This creates an audit trail: who trained what, when it was approved, and by whom.
+
+    \item \textbf{Governance documentation.} Before the first production run, produce a model card (intended use, training data profile, known limitations, fairness assessment, performance metrics) and a data-lineage document (source system $\to$ Lakehouse Bronze $\to$ Silver $\to$ S3 $\to$ model $\to$ Gold $\to$ Power BI). These go to Internal Audit and the governance board alongside the first model approval request.
+\end{enumerate}
+
+Every production change --- whether a code update, a model retrain, or a configuration change --- flows through a pull request, automated testing, and an approval gate. The pipeline blocks deployment if tests fail or if the model doesn't meet the performance threshold.
+
+
+\subsection{Scoring Architecture: Batch vs Real-Time vs Hybrid}
+
+\textbf{Recommendation: start with batch, add a real-time endpoint later if needed.}
+
+\begin{longtable}{p{3cm} p{2.5cm} p{7.5cm}}
+\toprule
+\textbf{Approach} & \textbf{Fits This Use Case?} & \textbf{Reasoning} \\
+\midrule
+\endhead
+Batch scoring & Yes --- primary mode & The business consumes scores monthly for portfolio analytics, risk monitoring, and claims management. Scoring 100k members takes a few minutes on a single SageMaker instance. No latency requirement. \\
+\addlinespace
+Real-time API & Not initially & There's no current business process that needs sub-second scoring. Standing up a 24/7 endpoint for monthly consumption wastes money and adds operational surface. \\
+\addlinespace
+Hybrid & Yes --- as the solution matures & Once the batch pipeline is stable, add a lightweight SageMaker real-time endpoint behind API Gateway for ad-hoc requests: scoring new joiners between monthly runs, or integrating with a claims-triage application that needs scores at intake time. \\
+\bottomrule
+\end{longtable}
+
+The hybrid path is the right long-term answer, but building the real-time endpoint in Phase 1 adds complexity without delivering value.
+
+
+\subsection{CI/CD Process}
+
+\begin{lstlisting}[basicstyle=\ttfamily\small, backgroundcolor=\color{sqlbg}, frame=single, rulecolor=\color{gray!40}]
+GitHub (source of truth)
+    |
+    +-- Pull Request opened
+    |       |
+    |       v
+    |   GitHub Actions
+    |   +-- Lint (flake8/ruff)
+    |   +-- Unit tests (pytest)
+    |   +-- Schema contract tests
+    |   +-- Build .whl artifact
+    |       |
+    |       v
+    |   PR review + merge to main
+    |       |
+    |       v
+    |   CD pipeline (GitHub Actions or AWS CodePipeline)
+    |   +-- Upload .whl to Fabric staging workspace
+    |   +-- Integration test: feature pipeline on 1k-row sample
+    |   +-- Trigger SageMaker Training Job on staging data
+    |   +-- Evaluation gate: PR-AUC >= champion - tolerance?
+    |   |       |
+    |   |  Pass -+-- Fail -> block, notify team
+    |   |       |
+    |   |       v
+    |   +-- Register model in SageMaker Model Registry
+    |   +-- Notify model owner for manual approval
+    |           |
+    |           v
+    |       Approval -> promote .whl to prod workspace,
+    |       model status -> Approved,
+    |       Batch Transform picks up new version
+    |
+    +-- (Rollback: reject model in registry, revert .whl)
+\end{lstlisting}
+
+\noindent\textbf{What the CI/CD includes:}
+
+\begin{itemize}
+    \item \textbf{Linting and formatting} --- catches style issues before review.
+    \item \textbf{Unit tests} --- verify that \texttt{data\_processing.py} handles edge cases (Salary format variants, Age outliers, missing values, unseen Scheme\_Code values).
+    \item \textbf{Schema contract tests} --- the feature matrix must have the expected number of columns, the expected dtypes, and zero nulls after processing. This catches silent changes in the upstream data or in the cleaning code.
+    \item \textbf{Integration test} --- run the full pipeline (load $\to$ clean $\to$ train $\to$ score) on a small sample in the staging environment.
+    \item \textbf{Evaluation gate} --- the retrained model must meet a minimum PR-AUC threshold (pegged to the current champion's PR-AUC minus a small tolerance, e.g., 0.005). This prevents regressions from reaching production.
+    \item \textbf{Manual approval} --- a human reviews the model card, checks the fairness metrics, and approves promotion. This step is non-negotiable in an insurance environment.
+\end{itemize}
+
+
+\subsection{MLOps and Governance}
+
+\subsubsection{Experiment Tracking}
+
+Use Fabric's built-in MLflow integration. Every training run logs:
+\begin{itemize}[nosep]
+    \item Hyperparameters (learning rate, max depth, ensemble size, oversampling ratio)
+    \item Evaluation metrics per fold (ROC-AUC, PR-AUC, Brier score, calibration error)
+    \item Feature importance rankings
+    \item Training data version (hash of the input Parquet)
+    \item Feature pipeline version (Git SHA of the \texttt{.whl})
+    \item Random seed
+\end{itemize}
+
+Fabric's MLflow server is already available in the workspace. If training moves to SageMaker, the SageMaker job can still log to the same MLflow tracking URI.
+
+\subsubsection{Model Registry}
+
+SageMaker Model Registry. Each entry stores:
+\begin{itemize}[nosep]
+    \item Model artifact (serialised model file in S3)
+    \item Metadata: training data hash, hyperparameters, evaluation metrics, feature pipeline version
+    \item Status: \texttt{PendingApproval} / \texttt{Approved} / \texttt{Rejected} / \texttt{Archived}
+    \item Approval history: who approved, when, with what justification
+\end{itemize}
+
+The registry is the single source of truth for which model is in production.
+
+\subsubsection{Testing}
+
+Three layers:
+\begin{itemize}
+    \item \textbf{Unit tests}: individual functions in \texttt{data\_processing.py}, \texttt{train.py}, \texttt{evaluate.py}. Run on every PR.
+    \item \textbf{Schema/contract tests}: validate the feature matrix shape, dtypes, null counts. Run on every pipeline execution.
+    \item \textbf{Integration tests}: end-to-end pipeline on sample data in the staging environment. Run on deployment.
+\end{itemize}
+
+\subsubsection{Data Validation}
+
+Built into the Fabric Spark notebook that runs feature engineering:
+\begin{itemize}[nosep]
+    \item Row count within expected range (flag if population changes by more than 10\%)
+    \item Null rates per column within historical bounds
+    \item No new unseen values in categorical columns (or flag them for review)
+    \item PSI per feature against the training distribution
+    \item Salary, Age, and other continuous features within expected ranges
+\end{itemize}
+
+If any check fails, the notebook writes an error to a monitoring table, sends a Teams alert, and optionally blocks the S3 export (depending on severity).
+
+\subsubsection{Monitoring}
+
+Split across platforms:
+
+\begin{mdframed}[style=fabricstyle]
+\textbf{Fabric side:}
+\begin{itemize}[nosep]
+    \item Data quality metrics (null rates, PSI, row counts) in a monitoring Delta table, surfaced in a Power BI data-quality dashboard.
+    \item Pipeline execution status (Data Factory pipeline success/failure).
+\end{itemize}
+\end{mdframed}
+
+\vspace{2mm}
+
+\begin{mdframed}[style=awsstyle]
+\textbf{AWS side:}
+\begin{itemize}[nosep]
+    \item Prediction distribution: mean, standard deviation, percentiles of predicted probabilities per monthly batch. CloudWatch custom metrics.
+    \item Alarms: scoring job failure, prediction distribution shift beyond threshold, S3 file not received on schedule, model version mismatch.
+    \item SageMaker Model Monitor: scheduled data-quality and model-quality checks.
+\end{itemize}
+\end{mdframed}
+
+\subsubsection{Model Drift}
+
+Two types to track:
+
+\textbf{Data drift (detectable immediately):} Compute PSI per feature each month, comparing the current scoring input against the training data distribution. Thresholds: PSI $<$ 0.1 (no action), 0.1--0.25 (investigate), $\geq$ 0.25 (consider retraining). This runs in the Fabric notebook and alerts via Teams.
+
+\textbf{Concept drift (detectable after outcome window):} Once actual claim outcomes arrive (12 months after scoring), compare predicted probabilities against observed claim rates across risk bands. Degradation in Brier score or PR-AUC on live data confirms the feature-target relationship has shifted. This feedback loop is slow, so the data drift signals serve as early warning.
+
+\subsubsection{Retraining}
+
+Quarterly scheduled retraining using the latest 24 months of labelled data. The retrained model must pass the evaluation gate (PR-AUC $\geq$ champion $-$ tolerance) before it can replace the current production model.
+
+Why not retrain monthly? With a 12-month outcome window, each month adds limited new labelled data. Monthly retraining introduces instability without proportionate benefit.
+
+Emergency retraining triggers: PSI $\geq$ 0.25 on multiple features, or concept drift detected when outcomes arrive.
+
+\subsubsection{Rollback Procedures}
+
+\begin{enumerate}
+    \item Set the current model status to \texttt{Rejected} in the SageMaker Model Registry.
+    \item Batch Transform automatically falls back to the previous \texttt{Approved} version.
+    \item If the feature pipeline also changed, revert the Fabric \texttt{.whl} to the version matching the previous model's Git SHA.
+    \item Re-score the current month with the rolled-back model and pipeline.
+    \item Post-mortem: review what the evaluation gate missed.
+\end{enumerate}
+
+Rollback is fast because previous artifacts remain in S3, the Model Registry, and Fabric Lakehouse files. No retraining is needed for an immediate rollback.
+
+
+\subsection{Evidence for Governance Approval and Audit}
+
+\textbf{For governance approval (before first production deployment):}
+
+\begin{itemize}
+    \item \textbf{Model card}: intended use case, target population, training data characteristics, algorithm description, known limitations, performance metrics (ROC-AUC, PR-AUC, calibration), fairness assessment (false-negative rates by Gender, Province).
+    \item \textbf{Data lineage document}: end-to-end flow from source system through Lakehouse Bronze/Silver to model input, model output, Gold layer, and Power BI. Names the owner of each step.
+    \item \textbf{Validation report}: hold-out test results, cross-validation results, comparison to baseline (a ``predict the base rate'' model), stability of predictions across random seeds.
+    \item \textbf{Feature engineering specification}: what each feature is, how it's computed, how missing values are handled, what encoding is used. Maps back to the source columns.
+    \item \textbf{Risk assessment}: what happens if the model fails silently (wrong predictions served with no alert)? What's the worst-case business impact? What controls are in place (monitoring, alarms, rollback)?
+\end{itemize}
+
+\textbf{For audit reviews (ongoing):}
+
+\begin{itemize}
+    \item \textbf{Model Registry audit trail}: every model version with its training data hash, hyperparameters, metrics, approval status, approver, and timestamp.
+    \item \textbf{Prediction logs}: every monthly scoring output stored in the Gold layer with model version and score date. Auditors can reproduce any historical prediction.
+    \item \textbf{Drift monitoring history}: monthly PSI values and prediction distribution statistics. Shows whether the model's operating environment has changed.
+    \item \textbf{Change log}: Git history for all code changes, linked to the model versions they produced. Auditors can trace any prediction back to the exact code and data that produced it.
+    \item \textbf{Retraining records}: when each retrain happened, what data it used, how performance compared to the champion, who approved the promotion.
+    \item \textbf{Incident reports}: any post-mortems from prediction quality degradation, with root cause and resolution.
+\end{itemize}
+
+
+%% =========================================================================
+\section{Exercise 1C --- Production Incident Scenario}
+\label{sec:incident}
+%% =========================================================================
+
+\begin{mdframed}[style=riskstyle]
+\textbf{Scenario:} Six months after deployment, prediction quality deteriorates. Claim incidence changes significantly. Business users challenge model outputs. No technical failures are detected.
+\end{mdframed}
+
+
+\subsection{Investigation Approach}
+
+The pipeline ran without errors, so the problem isn't a crash --- it's a silent degradation. This is harder to diagnose because the system looks healthy from an infrastructure perspective. The investigation works from the outside in: start with what the business sees, then trace backward through predictions, features, and source data.
+
+\subsubsection{Step 1 --- Quantify the Symptom}
+
+Pull the prediction distributions from the Lakehouse Gold layer for the current month and the previous five months. Compare:
+\begin{itemize}[nosep]
+    \item Mean predicted probability per month
+    \item Fraction of members in each risk band (low / medium / high / very high)
+    \item PSI between current and previous months
+\end{itemize}
+
+Also pull the actual claim incidence data for the months where outcomes are now available (the first scored months, since it's been six months). Compare predicted claim rates to observed claim rates by risk band.
+
+This tells you two things: (a) whether the model's output distribution has shifted, and (b) whether the model's predictions were accurate when they were made but the underlying claim rate has since changed.
+
+\subsubsection{Step 2 --- Check the Data}
+
+Data problems cause the majority of silent model degradation. Check in this order:
+
+\begin{longtable}{p{3.3cm} p{4.5cm} p{5cm}}
+\toprule
+\textbf{Check} & \textbf{What You're Looking For} & \textbf{Where} \\
+\midrule
+\endhead
+Schema changes & Did the upstream CSV add, rename, or reorder columns? & Fabric Data Factory logs, Bronze layer \\
+\addlinespace
+Missing-value spike & Did nulls in Service\_Years, Salary, or Hospital\_Admissions jump? & Monitoring Delta table \\
+\addlinespace
+Salary formatting & Did the format change (e.g., ``548 599'' $\to$ ``548599'' or ``R548,599'')? & Spot-check Bronze vs Silver rows \\
+\addlinespace
+New categorical values & Did a Scheme\_Code or Industry value appear that wasn't in training? & Compare current Silver distinct values to training reference table \\
+\addlinespace
+Outlier recurrence & Did Age=999 or Salary=0 reappear? & Distribution stats in monitoring table \\
+\addlinespace
+Population composition & Did a large employer join or leave the scheme? & Row count trend, Employer\_Size and Scheme\_Code frequency shifts \\
+\bottomrule
+\end{longtable}
+
+\subsubsection{Step 3 --- Check the Features}
+
+If the raw data looks clean, compare feature distributions against the training data, feature by feature. Compute per-feature PSI or run Kolmogorov-Smirnov tests. Identify which features shifted most. If Occupation\_Class distribution changed (e.g., fewer high-risk members because a construction employer left the scheme), the model may be correctly scoring a different population --- the problem is demographic shift, not model failure.
+
+\subsubsection{Step 4 --- Check the Model}
+
+If features haven't shifted:
+\begin{itemize}
+    \item Re-score a hold-out sample from the training data with the production model. If the scores differ from what they were at training time, the artifact may be corrupted or swapped.
+    \item Verify the model version in the SageMaker Model Registry matches what Batch Transform actually used.
+    \item Check whether the feature pipeline \texttt{.whl} version in Fabric matches the version the model was trained against. Even a minor code change in \texttt{data\_processing.py} can silently alter feature values.
+\end{itemize}
+
+\subsubsection{Step 5 --- Check Upstream}
+
+Contact the admin system team. Ask directly:
+\begin{itemize}
+    \item Did you change the export format or logic?
+    \item Did you backfill or recalculate any fields?
+    \item Did Hospital\_Admissions\_Last3Y get redefined to cover a different time window?
+\end{itemize}
+
+This step often reveals the root cause when everything else looks clean.
+
+
+\subsection{Root Cause Analysis}
+
+The most likely root causes, ranked by frequency in production ML systems:
+
+\begin{enumerate}
+    \item \textbf{Upstream data change (most common).} The admin system team changed how a field is populated --- perhaps Hospital\_Admissions\_Last3Y now counts outpatient visits, or Salary switched from annual to monthly --- without notifying the analytics team. The feature pipeline processes the values as before, but they now mean something different. The model receives inputs that fall outside its training distribution, and predictions degrade.
+
+    \item \textbf{Population drift.} A large employer left or joined the scheme, shifting the demographic profile. The model was trained on a different population mix and hasn't been retrained. This isn't a model bug --- it's a distributional shift in the real world. The correct response is retraining, not debugging.
+
+    \item \textbf{Concept drift.} The relationship between risk factors and claim incidence has genuinely changed. Perhaps economic conditions shifted (more claims during recessions), or a policy change altered claim behaviour. The model's coefficients are correct for the training period but no longer reflect the current reality. This is detectable once outcomes arrive --- predicted probabilities diverge from observed claim rates within each risk band.
+
+    \item \textbf{Feature pipeline version mismatch.} A code change to \texttt{data\_processing.py} was deployed to Fabric without retraining the model. The model receives features computed with slightly different logic (a changed imputation value, a dropped one-hot column, a different encoding mapping). The version-lock check in the pipeline should catch this, but if it wasn't implemented or was bypassed, it's a plausible root cause.
+
+    \item \textbf{Model artifact issue.} The wrong model version was promoted, or an artifact was corrupted during S3 transfer. The Model Registry audit trail and a re-score of held-out training data can confirm or rule this out.
+\end{enumerate}
+
+\textbf{How to confirm the root cause:} Each hypothesis has a specific test. Run them in order. The first one that shows a discrepancy is usually the cause --- multiple simultaneous root causes are rare.
+
+
+\subsection{Resolution Strategy}
+
+\subsubsection{Immediate Response (Within 24 Hours)}
+
+\begin{itemize}
+    \item If the root cause is a data or pipeline issue: fix the ingestion or cleaning logic, re-run the Fabric notebook, re-score on SageMaker, and push corrected predictions to the Gold layer. Notify business users that the previous month's scores were affected and provide the corrected version.
+    \item If the root cause is a model artifact or version mismatch: roll back to the previous approved model in the Model Registry, revert the Fabric \texttt{.whl} to the matching version, re-score, and investigate how the mismatch occurred.
+    \item If the root cause is population or concept drift: the current scores may be the best the model can do given the shifted reality. Communicate this to the business --- the model isn't broken, the world changed. Then trigger an emergency retrain.
+\end{itemize}
+
+\subsubsection{Short-Term Fix (Within 1--2 Weeks)}
+
+\begin{itemize}
+    \item If retraining is needed: retrain on the most recent 24 months of labelled data (or whatever's available given the 12-month outcome window). Run through the full evaluation gate: PR-AUC comparison against the champion, fairness checks, calibration assessment. If the new model passes, promote it through the normal approval workflow.
+    \item If new categorical values caused the issue: add fallback encoding for unseen values (e.g., map to the median frequency) and retrain.
+\end{itemize}
+
+\subsubsection{Long-Term Prevention}
+
+\begin{itemize}
+    \item \textbf{Automated data-quality gates} in the Fabric notebook that block the S3 export when schema, null rates, or distribution PSI exceed thresholds. The notebook should fail loudly rather than produce silently wrong features.
+    \item \textbf{Version-lock enforcement} in the scoring pipeline. The Batch Transform job refuses to run if the feature \texttt{.whl} version doesn't match the model's training metadata.
+    \item \textbf{Prediction-distribution monitoring} as a CloudWatch alarm. Alert when the current month's mean predicted probability differs from the trailing 3-month average by more than 2 standard deviations.
+    \item \textbf{Shadow scoring.} Run a challenger model alongside the champion. Store both sets of scores in the Gold layer. When the champion's distribution shifts, compare it to the challenger's: if both shift the same way, the cause is data-driven; if only one shifts, the cause is model-specific.
+    \item \textbf{Runbook.} Document this investigation framework so the next on-call engineer can follow the same steps. Store it in the team wiki and link it from the CloudWatch alarm and the Teams alert channel.
+    \item \textbf{Stakeholder communication protocol.} When business users challenge model outputs, the first response should be ``we're investigating'' with a timeline, not a defence of the model. Trust erodes fast when model owners appear dismissive of business feedback.
+\end{itemize}
+
+
+\end{document}
