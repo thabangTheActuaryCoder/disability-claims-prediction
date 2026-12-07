@@ -16,6 +16,10 @@
         <mxCell id="ov-c1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8590C;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="1" vertex="1">
           <mxGeometry height="24" width="24" x="68" y="100" as="geometry" />
         </mxCell>
+        <!-- Database icon -->
+        <mxCell id="ov-ico-raw" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%229%22%20ry%3D%223.5%22%20fill%3D%22%23E8590C%22%20opacity%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M3%205.5v4c0%201.93%204.03%203.5%209%203.5s9-1.57%209-3.5v-4%22%20fill%3D%22none%22%20stroke%3D%22%23E8590C%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3%209.5v4c0%201.93%204.03%203.5%209%203.5s9-1.57%209-3.5v-4%22%20fill%3D%22none%22%20stroke%3D%22%23E8590C%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3%2013.5v4c0%201.93%204.03%203.5%209%203.5s9-1.57%209-3.5v-4%22%20fill%3D%22none%22%20stroke%3D%22%23E8590C%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="12" y="153" as="geometry" />
+        </mxCell>
         <mxCell id="ov-raw" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#E8590C;fillOpacity=10;strokeColor=#E8590C;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#E8590C;" value="Raw Data&#xa;100k records&#xa;19 columns" vertex="1">
           <mxGeometry height="70" width="140" x="40" y="130" as="geometry" />
         </mxCell>
@@ -23,6 +27,10 @@
         <!-- Step 2: Data Cleaning -->
         <mxCell id="ov-c2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#808080;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="2" vertex="1">
           <mxGeometry height="24" width="24" x="278" y="100" as="geometry" />
+        </mxCell>
+        <!-- Broom/cleaning icon -->
+        <mxCell id="ov-ico-clean" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M18%203l-3%203-6%206-3%206%206-3%206-6%203-3-3-3z%22%20fill%3D%22none%22%20stroke%3D%22%23808080%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M6%2018l-3%203%22%20stroke%3D%22%23808080%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M15%206l3%203%22%20stroke%3D%22%23808080%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="178" y="153" as="geometry" />
         </mxCell>
         <mxCell id="ov-clean" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#808080;fillOpacity=10;strokeColor=#808080;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#808080;" value="Data Cleaning&#xa;Salary parsing, Age cap&#xa;Missing imputation&#xa;Drop constants/IDs" vertex="1">
           <mxGeometry height="70" width="170" x="205" y="130" as="geometry" />
@@ -32,6 +40,10 @@
         <mxCell id="ov-c3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAA520;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="3" vertex="1">
           <mxGeometry height="24" width="24" x="498" y="100" as="geometry" />
         </mxCell>
+        <!-- Gear/cog icon -->
+        <mxCell id="ov-ico-feat" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2015a3%203%200%20100-6%203%203%200%20000%206z%22%20fill%3D%22none%22%20stroke%3D%22%23DAA520%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M19.4%2015a1.65%201.65%200%2000.33%201.82l.02.06a2%202%200%2001-3.46%202l-.02-.06a1.65%201.65%200%2000-1.82-.33%201.65%201.65%200%2000-1%201.51V20a2%202%200%2001-4%200v-.09A1.65%201.65%200%20008%2018.42a1.65%201.65%200%2000-1.82.33l-.06.02a2%202%200%2001-2-3.46l.06-.02a1.65%201.65%200%2000.33-1.82%201.65%201.65%200%2000-1.51-1H3a2%202%200%20010-4h.09A1.65%201.65%200%20004.58%208a1.65%201.65%200%2000-.33-1.82l-.02-.06a2%202%200%20013.46-2l.02.06a1.65%201.65%200%20001.82.33H10a1.65%201.65%200%20001-1.51V3a2%202%200%20014%200v.09a1.65%201.65%200%20001%201.51%201.65%201.65%200%20001.82-.33l.06-.02a2%202%200%20012%203.46l-.06.02a1.65%201.65%200%2000-.33%201.82V10c.26.6.77%201.05%201.4%201.12H21a2%202%200%20010%204h-.09c-.63.07-1.14.52-1.4%201.12z%22%20fill%3D%22none%22%20stroke%3D%22%23DAA520%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="398" y="153" as="geometry" />
+        </mxCell>
         <mxCell id="ov-feat" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#DAA520;fillOpacity=10;strokeColor=#DAA520;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#B8860B;" value="Feature Engineering&#xa;19 → 40 features&#xa;One-hot, Freq encode&#xa;StandardScaler" vertex="1">
           <mxGeometry height="70" width="170" x="425" y="130" as="geometry" />
         </mxCell>
@@ -39,6 +51,10 @@
         <!-- Step 4: Model Training -->
         <mxCell id="ov-c4" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#01A88D;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="4" vertex="1">
           <mxGeometry height="24" width="24" x="718" y="100" as="geometry" />
+        </mxCell>
+        <!-- Brain/ML icon -->
+        <mxCell id="ov-ico-train" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202C9%202%207%204%207%206.5c0%201-.5%202-1.5%202.5C4%2010%203%2011.5%203%2013.5c0%202%201%203.5%202.5%204C6%2019%207%2020.5%209%2021c1.5.5%203%20.5%204%200%22%20fill%3D%22none%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%202c3%200%205%202%205%204.5%200%201%20.5%202%201.5%202.5C20%2010%2021%2011.5%2021%2013.5c0%202-1%203.5-2.5%204C18%2019%2017%2020.5%2015%2021c-1.5.5-3%20.5-4%200%22%20fill%3D%22none%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%202v19M8%208h8M7%2013h10M9%2018h6%22%20fill%3D%22none%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.5%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="622" y="153" as="geometry" />
         </mxCell>
         <mxCell id="ov-train" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#01A88D;fillOpacity=10;strokeColor=#01A88D;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#01A88D;" value="Model Training&#xa;Logistic Regression&#xa;XGBoost&#xa;DNN Ensemble" vertex="1">
           <mxGeometry height="70" width="160" x="650" y="130" as="geometry" />
@@ -48,6 +64,10 @@
         <mxCell id="ov-c5" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#01A88D;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="5" vertex="1">
           <mxGeometry height="24" width="24" x="938" y="100" as="geometry" />
         </mxCell>
+        <!-- Chart/evaluation icon -->
+        <mxCell id="ov-ico-eval" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%203v18h18%22%20fill%3D%22none%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%2016l4-6%204%204%205-8%22%20fill%3D%22none%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="843" y="153" as="geometry" />
+        </mxCell>
         <mxCell id="ov-eval" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#01A88D;fillOpacity=10;strokeColor=#01A88D;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#01A88D;" value="Evaluation&#xa;ROC-AUC, PR-AUC&#xa;Calibration&#xa;Feature importance" vertex="1">
           <mxGeometry height="70" width="160" x="870" y="130" as="geometry" />
         </mxCell>
@@ -55,6 +75,10 @@
         <!-- Step 6: Winner -->
         <mxCell id="ov-c6" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#28A745;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="6" vertex="1">
           <mxGeometry height="24" width="24" x="1158" y="100" as="geometry" />
+        </mxCell>
+        <!-- Trophy/winner icon -->
+        <mxCell id="ov-ico-winner" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M6%203h12v5a6%206%200%2001-12%200V3z%22%20fill%3D%22none%22%20stroke%3D%22%2328A745%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M6%205H3v2a3%203%200%20003%203%22%20fill%3D%22none%22%20stroke%3D%22%2328A745%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M18%205h3v2a3%203%200%2001-3%203%22%20fill%3D%22none%22%20stroke%3D%22%2328A745%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M12%2014v3M8%2020h8M10%2017h4%22%20fill%3D%22none%22%20stroke%3D%22%2328A745%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="1053" y="153" as="geometry" />
         </mxCell>
         <mxCell id="ov-winner" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#28A745;fillOpacity=15;strokeColor=#28A745;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#28A745;" value="Winner: Logistic Regression&#xa;ROC-AUC: 0.6983&#xa;PR-AUC: 0.0906&#xa;Interpretable &amp; stable" vertex="1">
           <mxGeometry height="70" width="200" x="1080" y="130" as="geometry" />
@@ -81,11 +105,19 @@
         <mxCell id="ov-biz" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#232F3E;strokeWidth=2;arcSize=4;dashed=1;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#232F3E;spacingTop=5;spacingLeft=12;" value="Business Application" vertex="1">
           <mxGeometry height="120" width="1240" x="40" y="240" as="geometry" />
         </mxCell>
+        <!-- Layers/tiering icon -->
+        <mxCell id="ov-ico-tier" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202L2%207l10%205%2010-5-10-5z%22%20fill%3D%22none%22%20stroke%3D%22%23232F3E%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%2012l10%205%2010-5%22%20fill%3D%22none%22%20stroke%3D%22%23232F3E%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%2017l10%205%2010-5%22%20fill%3D%22none%22%20stroke%3D%22%23232F3E%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="53" y="298" as="geometry" />
+        </mxCell>
         <mxCell id="ov-biz-tier" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#232F3E;fillOpacity=10;strokeColor=#232F3E;strokeWidth=1;fontSize=10;fontColor=#232F3E;" value="Risk Tiering&#xa;High / Medium / Low&#xa;based on predicted probability" vertex="1">
           <mxGeometry height="70" width="200" x="80" y="275" as="geometry" />
         </mxCell>
         <mxCell id="ov-biz-thresh" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#232F3E;fillOpacity=10;strokeColor=#232F3E;strokeWidth=1;fontSize=10;fontColor=#232F3E;" value="Threshold Calibration&#xa;Default 0.5 catches nothing&#xa;Recommended 0.03–0.10" vertex="1">
           <mxGeometry height="70" width="220" x="320" y="275" as="geometry" />
+        </mxCell>
+        <!-- Scale/fairness icon -->
+        <mxCell id="ov-ico-fair" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%203v18M4%207l8-2%208%202%22%20fill%3D%22none%22%20stroke%3D%22%23E7157B%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%207l-2%206h4l-2-6zM20%207l-2%206h4l-2-6z%22%20fill%3D%22none%22%20stroke%3D%22%23E7157B%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M9%2021h6%22%20stroke%3D%22%23E7157B%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="553" y="298" as="geometry" />
         </mxCell>
         <mxCell id="ov-biz-fair" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#E7157B;fillOpacity=10;strokeColor=#E7157B;strokeWidth=1;fontSize=10;fontColor=#E7157B;" value="Fairness Review&#xa;Demographic parity&#xa;Disparate impact checks&#xa;POPIA compliance" vertex="1">
           <mxGeometry height="70" width="220" x="580" y="275" as="geometry" />
@@ -119,6 +151,10 @@
         </mxCell>
 
         <!-- Left zone: Dataset summary -->
+        <!-- Table/dataset icon -->
+        <mxCell id="ds-ico-summ" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%23E8590C%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3%209h18M3%2015h18M9%203v18M15%203v18%22%20fill%3D%22none%22%20stroke%3D%22%23E8590C%22%20stroke-width%3D%221%22%20opacity%3D%220.6%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="56" y="86" as="geometry" />
+        </mxCell>
         <mxCell id="ds-summ" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#E8590C;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#E8590C;spacingTop=5;spacingLeft=12;" value="Dataset Summary — 100,000 Records × 19 Columns" vertex="1">
           <mxGeometry height="500" width="650" x="50" y="80" as="geometry" />
         </mxCell>
@@ -154,6 +190,10 @@
         </mxCell>
 
         <!-- Right zone: Class Imbalance -->
+        <!-- Warning/imbalance icon -->
+        <mxCell id="ds-ico-imb" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202L1%2021h22L12%202z%22%20fill%3D%22none%22%20stroke%3D%22%23DC3545%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%209v5%22%20stroke%3D%22%23DC3545%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2217.5%22%20r%3D%221%22%20fill%3D%22%23DC3545%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="746" y="86" as="geometry" />
+        </mxCell>
         <mxCell id="ds-imb" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#DC3545;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#DC3545;spacingTop=5;spacingLeft=12;" value="Class Imbalance — Disability_Flag Distribution" vertex="1">
           <mxGeometry height="500" width="750" x="740" y="80" as="geometry" />
         </mxCell>
@@ -177,17 +217,29 @@
         <mxCell id="ds-strat-title" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#232F3E;" value="Imbalance Handling Strategy per Model" vertex="1">
           <mxGeometry height="20" width="400" x="910" y="310" as="geometry" />
         </mxCell>
+        <!-- LR curve icon -->
+        <mxCell id="ds-ico-lr" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2020C3%2020%208%2020%2010%2016s2-8%204-10%204-3%207-3%22%20fill%3D%22none%22%20stroke%3D%22%2328A745%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="743" y="348" as="geometry" />
+        </mxCell>
         <mxCell id="ds-lr-strat" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#28A745;fillOpacity=10;strokeColor=#28A745;strokeWidth=2;fontSize=10;fontColor=#232F3E;verticalAlign=top;fontStyle=1;spacingTop=3;" value="Logistic Regression" vertex="1">
           <mxGeometry height="100" width="210" x="770" y="340" as="geometry" />
         </mxCell>
         <mxCell id="ds-lr-strat-t" parent="1" style="text;html=0;align=left;verticalAlign=top;resizable=0;points=[];fontSize=9;fontColor=#666666;" value="class_weight='balanced'&#xa;Automatically upweights&#xa;minority class in loss function&#xa;No resampling needed" vertex="1">
           <mxGeometry height="60" width="190" x="780" y="370" as="geometry" />
         </mxCell>
+        <!-- Tree/XGBoost icon -->
+        <mxCell id="ds-ico-xgb" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225%22%20r%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%230078D4%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2215%22%20r%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%230078D4%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2215%22%20r%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%230078D4%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M10%207.5L7%2012.5M14%207.5l3%205%22%20fill%3D%22none%22%20stroke%3D%22%230078D4%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="973" y="348" as="geometry" />
+        </mxCell>
         <mxCell id="ds-xgb-strat" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#0078D4;fillOpacity=10;strokeColor=#0078D4;strokeWidth=2;fontSize=10;fontColor=#232F3E;verticalAlign=top;fontStyle=1;spacingTop=3;" value="XGBoost" vertex="1">
           <mxGeometry height="100" width="210" x="1000" y="340" as="geometry" />
         </mxCell>
         <mxCell id="ds-xgb-strat-t" parent="1" style="text;html=0;align=left;verticalAlign=top;resizable=0;points=[];fontSize=9;fontColor=#666666;" value="max_depth=1 (decision stumps)&#xa;scale_pos_weight implicit&#xa;1000 rounds, low lr=0.02&#xa;Regularized weak learners" vertex="1">
           <mxGeometry height="60" width="190" x="1010" y="370" as="geometry" />
+        </mxCell>
+        <!-- Neural network icon -->
+        <mxCell id="ds-ico-dnn" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%224%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%237C3AED%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%224%22%20cy%3D%2216%22%20r%3D%222%22%20fill%3D%22%237C3AED%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225%22%20r%3D%222%22%20fill%3D%22%237C3AED%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222%22%20fill%3D%22%237C3AED%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2219%22%20r%3D%222%22%20fill%3D%22%237C3AED%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2212%22%20r%3D%222%22%20fill%3D%22%237C3AED%22%20opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M6%208l4-3M6%208l4%204M6%2016l4-4M6%2016l4%203M14%205l4%207M14%2012l4%200M14%2019l4-7%22%20stroke%3D%22%237C3AED%22%20stroke-width%3D%221%22%20opacity%3D%220.4%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="1203" y="348" as="geometry" />
         </mxCell>
         <mxCell id="ds-dnn-strat" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#7C3AED;fillOpacity=10;strokeColor=#7C3AED;strokeWidth=2;fontSize=10;fontColor=#232F3E;verticalAlign=top;fontStyle=1;spacingTop=3;" value="DNN Ensemble" vertex="1">
           <mxGeometry height="100" width="210" x="1230" y="340" as="geometry" />
@@ -210,6 +262,10 @@
         </mxCell>
 
         <!-- Input -->
+        <!-- Database icon for raw data -->
+        <mxCell id="cl-ico-input" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%229%22%20ry%3D%223.5%22%20fill%3D%22%23E8590C%22%20opacity%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M3%205.5v4c0%201.93%204.03%203.5%209%203.5s9-1.57%209-3.5v-4%22%20fill%3D%22none%22%20stroke%3D%22%23E8590C%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3%209.5v4c0%201.93%204.03%203.5%209%203.5s9-1.57%209-3.5v-4%22%20fill%3D%22none%22%20stroke%3D%22%23E8590C%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3%2013.5v4c0%201.93%204.03%203.5%209%203.5s9-1.57%209-3.5v-4%22%20fill%3D%22none%22%20stroke%3D%22%23E8590C%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="22" y="148" as="geometry" />
+        </mxCell>
         <mxCell id="cl-input" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#E8590C;fillOpacity=10;strokeColor=#E8590C;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#E8590C;" value="Raw Dataset&#xa;100k records&#xa;19 columns" vertex="1">
           <mxGeometry height="80" width="130" x="50" y="120" as="geometry" />
         </mxCell>
@@ -270,6 +326,10 @@
         </mxCell>
 
         <!-- Output -->
+        <!-- Checkmark icon -->
+        <mxCell id="cl-ico-output" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%2328A745%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M8%2012l3%203%205-6%22%20fill%3D%22none%22%20stroke%3D%22%2328A745%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="1243" y="148" as="geometry" />
+        </mxCell>
         <mxCell id="cl-output" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#28A745;fillOpacity=10;strokeColor=#28A745;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#28A745;" value="Cleaned Dataset&#xa;100k records&#xa;16 columns" vertex="1">
           <mxGeometry height="80" width="140" x="1270" y="120" as="geometry" />
         </mxCell>
@@ -346,6 +406,10 @@
         </mxCell>
 
         <!-- Left column: Numeric -->
+        <!-- Hash/numeric icon -->
+        <mxCell id="fe-ico-num" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%209h16M4%2015h16M10%203l-2%2018M16%203l-2%2018%22%20fill%3D%22none%22%20stroke%3D%22%23E8590C%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="56" y="86" as="geometry" />
+        </mxCell>
         <mxCell id="fe-num" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#E8590C;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#E8590C;spacingTop=5;spacingLeft=12;" value="8 Numeric Features (Passthrough)" vertex="1">
           <mxGeometry height="400" width="350" x="50" y="80" as="geometry" />
         </mxCell>
@@ -360,6 +424,10 @@
         </mxCell>
 
         <!-- Center column: Categorical -->
+        <!-- Tag/categorical icon -->
+        <mxCell id="fe-ico-cat" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M20.59%2013.41l-7.17%207.17a2%202%200%2001-2.83%200L2%2012V2h10l8.59%208.59a2%202%200%20010%202.82z%22%20fill%3D%22none%22%20stroke%3D%22%230078D4%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%227%22%20r%3D%221.5%22%20fill%3D%22%230078D4%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="446" y="86" as="geometry" />
+        </mxCell>
         <mxCell id="fe-cat" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#0078D4;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#0078D4;spacingTop=5;spacingLeft=12;" value="7 Categorical Features → One-Hot Encoding" vertex="1">
           <mxGeometry height="400" width="380" x="440" y="80" as="geometry" />
         </mxCell>
@@ -374,6 +442,10 @@
         </mxCell>
 
         <!-- Right column: High-cardinality -->
+        <!-- Frequency/bar-chart icon -->
+        <mxCell id="fe-ico-hc" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%224%22%20y%3D%2214%22%20width%3D%224%22%20height%3D%228%22%20rx%3D%221%22%20fill%3D%22%23DAA520%22%20opacity%3D%220.6%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%228%22%20width%3D%224%22%20height%3D%2214%22%20rx%3D%221%22%20fill%3D%22%23DAA520%22%20opacity%3D%220.7%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%222%22%20width%3D%224%22%20height%3D%2220%22%20rx%3D%221%22%20fill%3D%22%23DAA520%22%20opacity%3D%220.8%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="866" y="86" as="geometry" />
+        </mxCell>
         <mxCell id="fe-hc" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#DAA520;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#B8860B;spacingTop=5;spacingLeft=12;" value="1 High-Cardinality Feature → Frequency Encoding" vertex="1">
           <mxGeometry height="400" width="350" x="860" y="80" as="geometry" />
         </mxCell>
@@ -439,6 +511,10 @@
         </mxCell>
 
         <!-- Model 1: Logistic Regression -->
+        <!-- S-curve/logistic icon -->
+        <mxCell id="mt-ico-lr" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2020C3%2020%208%2020%2010%2016s2-8%204-10%204-3%207-3%22%20fill%3D%22none%22%20stroke%3D%22%2328A745%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%224%22%20r%3D%222%22%20fill%3D%22%2328A745%22%20opacity%3D%220.5%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="56" y="150" as="geometry" />
+        </mxCell>
         <mxCell id="mt-lr" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#28A745;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#28A745;spacingTop=5;spacingLeft=12;" value="Logistic Regression" vertex="1">
           <mxGeometry height="380" width="440" x="50" y="145" as="geometry" />
         </mxCell>
@@ -459,6 +535,10 @@
         </mxCell>
 
         <!-- Model 2: XGBoost -->
+        <!-- Decision tree icon -->
+        <mxCell id="mt-ico-xgb" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225%22%20r%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%230078D4%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2215%22%20r%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%230078D4%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2215%22%20r%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%230078D4%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M10%207.5L7%2012.5M14%207.5l3%205%22%20fill%3D%22none%22%20stroke%3D%22%230078D4%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="536" y="150" as="geometry" />
+        </mxCell>
         <mxCell id="mt-xgb" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#0078D4;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#0078D4;spacingTop=5;spacingLeft=12;" value="XGBoost" vertex="1">
           <mxGeometry height="380" width="440" x="530" y="145" as="geometry" />
         </mxCell>
@@ -476,6 +556,10 @@
         </mxCell>
 
         <!-- Model 3: DNN Ensemble -->
+        <!-- Neural network icon -->
+        <mxCell id="mt-ico-dnn" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%224%22%20cy%3D%228%22%20r%3D%222%22%20fill%3D%22%237C3AED%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%224%22%20cy%3D%2216%22%20r%3D%222%22%20fill%3D%22%237C3AED%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225%22%20r%3D%222%22%20fill%3D%22%237C3AED%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222%22%20fill%3D%22%237C3AED%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2219%22%20r%3D%222%22%20fill%3D%22%237C3AED%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2212%22%20r%3D%222%22%20fill%3D%22%237C3AED%22%20opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M6%208l4-3M6%208l4%204M6%2016l4-4M6%2016l4%203M14%205l4%207M14%2012l4%200M14%2019l4-7%22%20stroke%3D%22%237C3AED%22%20stroke-width%3D%221%22%20opacity%3D%220.4%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="1016" y="150" as="geometry" />
+        </mxCell>
         <mxCell id="mt-dnn" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#7C3AED;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#7C3AED;spacingTop=5;spacingLeft=12;" value="DNN Ensemble" vertex="1">
           <mxGeometry height="380" width="440" x="1010" y="145" as="geometry" />
         </mxCell>
@@ -523,6 +607,10 @@
         </mxCell>
 
         <!-- Top-left: ROC curves -->
+        <!-- ROC curve icon -->
+        <mxCell id="ev-ico-roc" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2021V3%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%2021h18%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%2021C3%2021%205%2018%207%2012s3-6%205-7%204-2%208-2%22%20fill%3D%22none%22%20stroke%3D%22%2328A745%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%2021L21%203%22%20stroke%3D%22%23CCCCCC%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%224%204%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="56" y="85" as="geometry" />
+        </mxCell>
         <mxCell id="ev-roc" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#01A88D;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=11;fontColor=#01A88D;spacingTop=5;spacingLeft=12;" value="ROC Curves (AUC)" vertex="1">
           <mxGeometry height="260" width="460" x="50" y="80" as="geometry" />
         </mxCell>
@@ -560,6 +648,10 @@
         </mxCell>
 
         <!-- Top-right: PR curves -->
+        <!-- PR curve icon -->
+        <mxCell id="ev-ico-pr" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2021V3%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%2021h18%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%206c3%200%205%201%208%204s5%208%2010%2010%22%20fill%3D%22none%22%20stroke%3D%22%230078D4%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="546" y="85" as="geometry" />
+        </mxCell>
         <mxCell id="ev-pr" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#01A88D;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=11;fontColor=#01A88D;spacingTop=5;spacingLeft=12;" value="Precision-Recall Curves (PR-AUC)" vertex="1">
           <mxGeometry height="260" width="460" x="540" y="80" as="geometry" />
         </mxCell>
@@ -594,6 +686,10 @@
         </mxCell>
 
         <!-- Mid-left: Calibration -->
+        <!-- Target/calibration icon -->
+        <mxCell id="ev-ico-cal" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222%22%20fill%3D%22%2301A88D%22%20opacity%3D%220.8%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="56" y="365" as="geometry" />
+        </mxCell>
         <mxCell id="ev-cal" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#01A88D;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=11;fontColor=#01A88D;spacingTop=5;spacingLeft=12;" value="Calibration Curve (LR)" vertex="1">
           <mxGeometry height="210" width="460" x="50" y="360" as="geometry" />
         </mxCell>
@@ -612,6 +708,10 @@
         </mxCell>
 
         <!-- Mid-right: Feature importance -->
+        <!-- Bar-chart/importance icon -->
+        <mxCell id="ev-ico-feat" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%2301A88D%22%20opacity%3D%220.8%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%229%22%20width%3D%2214%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%2301A88D%22%20opacity%3D%220.6%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2215%22%20width%3D%2210%22%20height%3D%224%22%20rx%3D%221%22%20fill%3D%22%2301A88D%22%20opacity%3D%220.4%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="546" y="365" as="geometry" />
+        </mxCell>
         <mxCell id="ev-feat" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#01A88D;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=11;fontColor=#01A88D;spacingTop=5;spacingLeft=12;" value="Top 5 Features (LR Coefficients)" vertex="1">
           <mxGeometry height="210" width="460" x="540" y="360" as="geometry" />
         </mxCell>
@@ -633,6 +733,10 @@
         </mxCell>
 
         <!-- Right: Threshold selection -->
+        <!-- Slider/threshold icon -->
+        <mxCell id="ev-ico-thresh" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2012h16%22%20stroke%3D%22%23DC3545%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2212%22%20r%3D%224%22%20fill%3D%22%23DC3545%22%20opacity%3D%220.3%22%20stroke%3D%22%23DC3545%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M4%207h16M4%2017h16%22%20stroke%3D%22%23DC3545%22%20stroke-width%3D%221%22%20opacity%3D%220.3%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="1056" y="85" as="geometry" />
+        </mxCell>
         <mxCell id="ev-thresh" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#DC3545;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=11;fontColor=#DC3545;spacingTop=5;spacingLeft=12;" value="Threshold Selection" vertex="1">
           <mxGeometry height="490" width="440" x="1050" y="80" as="geometry" />
         </mxCell>
@@ -680,6 +784,10 @@
         </mxCell>
 
         <!-- Left zone: Risk Tiering -->
+        <!-- Layers/tiering icon -->
+        <mxCell id="bu-ico-tier" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202L2%207l10%205%2010-5-10-5z%22%20fill%3D%22none%22%20stroke%3D%22%23232F3E%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%2012l10%205%2010-5%22%20fill%3D%22none%22%20stroke%3D%22%23232F3E%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%2017l10%205%2010-5%22%20fill%3D%22none%22%20stroke%3D%22%23232F3E%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="56" y="86" as="geometry" />
+        </mxCell>
         <mxCell id="bu-tier" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#232F3E;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#232F3E;spacingTop=5;spacingLeft=12;" value="Risk Tiering — Predicted Probability Thresholds" vertex="1">
           <mxGeometry height="470" width="650" x="50" y="80" as="geometry" />
         </mxCell>
@@ -708,6 +816,10 @@
         </mxCell>
 
         <!-- Right zone: Fairness review -->
+        <!-- Scale/fairness icon -->
+        <mxCell id="bu-ico-fair" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%203v18M4%207l8-2%208%202%22%20fill%3D%22none%22%20stroke%3D%22%23E7157B%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%207l-2%206h4l-2-6zM20%207l-2%206h4l-2-6z%22%20fill%3D%22none%22%20stroke%3D%22%23E7157B%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M9%2021h6%22%20stroke%3D%22%23E7157B%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="746" y="86" as="geometry" />
+        </mxCell>
         <mxCell id="bu-fair" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#E7157B;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#E7157B;spacingTop=5;spacingLeft=12;" value="Fairness Review" vertex="1">
           <mxGeometry height="470" width="750" x="740" y="80" as="geometry" />
         </mxCell>
@@ -733,6 +845,10 @@
           <mxGeometry height="30" width="310" x="780" y="240" as="geometry" />
         </mxCell>
 
+        <!-- Shield/POPIA icon -->
+        <mxCell id="bu-ico-popia" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202l8%204v6c0%205.25-3.4%2010.1-8%2012-4.6-1.9-8-6.75-8-12V6l8-4z%22%20fill%3D%22none%22%20stroke%3D%22%23E7157B%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M9%2012l2%202%204-4%22%20fill%3D%22none%22%20stroke%3D%22%23E7157B%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="1103" y="218" as="geometry" />
+        </mxCell>
         <mxCell id="bu-fair-popia" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#E7157B;fillOpacity=10;strokeColor=#E7157B;strokeWidth=1;fontSize=10;fontColor=#232F3E;verticalAlign=top;fontStyle=1;spacingTop=3;spacingLeft=8;align=left;" value="POPIA Compliance (South Africa)" vertex="1">
           <mxGeometry height="70" width="330" x="1130" y="210" as="geometry" />
         </mxCell>
@@ -749,6 +865,10 @@
         </mxCell>
 
         <!-- Key takeaways -->
+        <!-- Lightbulb/insight icon -->
+        <mxCell id="bu-ico-take" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202a7%207%200%2000-4%2012.65V17h8v-2.35A7%207%200%200012%202z%22%20fill%3D%22none%22%20stroke%3D%22%23232F3E%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M9%2021h6M10%2017v2h4v-2%22%20fill%3D%22none%22%20stroke%3D%22%23232F3E%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%202v3M5.6%205.6l2.1%202.1M18.4%205.6l-2.1%202.1%22%20stroke%3D%22%23DAA520%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.6%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="56" y="576" as="geometry" />
+        </mxCell>
         <mxCell id="bu-take" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#232F3E;fillOpacity=5;strokeColor=#232F3E;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#232F3E;spacingTop=5;spacingLeft=12;" value="Key Takeaways" vertex="1">
           <mxGeometry height="140" width="1440" x="50" y="570" as="geometry" />
         </mxCell>
