@@ -1,0 +1,319 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[margin=2.5cm, headheight=14pt]{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{mdframed}
+\usepackage{setspace}
+
+% Colour definitions (matching architecture document)
+\definecolor{mlblue}{HTML}{2171B5}
+\definecolor{fabricpurple}{HTML}{6C2D82}
+\definecolor{awsorange}{HTML}{FF9900}
+\definecolor{awsdark}{HTML}{232F3E}
+\definecolor{alertred}{HTML}{C0392B}
+\definecolor{passgreen}{HTML}{27AE60}
+\definecolor{bronze}{HTML}{CD7F32}
+\definecolor{silver}{HTML}{708090}
+\definecolor{gold}{HTML}{DAA520}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=mlblue,
+    urlcolor=mlblue,
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Exercise 1 --- Draw.io Walkthrough Script}
+\lhead{Momentum Corporate}
+\rfoot{Page \thepage}
+
+\titleformat{\section}{\Large\bfseries\color{awsdark}}{}{0em}{}
+\titleformat{\subsection}{\large\bfseries\color{mlblue}}{}{0em}{}
+
+\mdfdefinestyle{tabnote}{
+    linecolor=mlblue, linewidth=1.5pt,
+    leftmargin=0pt, rightmargin=0pt,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    innertopmargin=6pt, innerbottommargin=6pt,
+    backgroundcolor=mlblue!5,
+}
+\mdfdefinestyle{transition}{
+    linecolor=awsorange, linewidth=1pt,
+    leftmargin=20pt, rightmargin=20pt,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    innertopmargin=5pt, innerbottommargin=5pt,
+    backgroundcolor=awsorange!5,
+}
+
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\onehalfspacing
+
+\begin{document}
+
+% ── Title page ───────────────────────────────────────────────────────────
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Huge\bfseries\color{awsdark} Presentation Script}\\[0.5cm]
+{\Large\color{mlblue} Draw.io Architecture Walkthrough}\\[1.5cm]
+{\large Productionising the Disability Claim Prediction Model}\\[0.3cm]
+{\large Exercise 1 --- Solution Architecture, Deployment \& Incident Response}\\[2cm]
+{\large Thabang Baloyi}\\[0.2cm]
+{\normalsize Momentum Corporate --- ML Engineer Role}\\[0.2cm]
+{\normalsize December 2026}\\[3cm]
+\textit{Speaker notes for presenting the 8-tab draw.io diagram.\\
+Intended delivery: 8--12 minutes.}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 1 --- High-Level Architecture}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 1 --- ``High-Level Architecture'' in draw.io. The full system view with Fabric on the left, AWS on the right, and the six numbered flow steps.
+\end{mdframed}
+
+\bigskip
+
+So what you're looking at here is the full picture of how I'd take this disability claims model from a Fabric notebook prototype into a governed production system.
+
+The starting point is the problem. Right now, the prototype sits in a single notebook. It reads from the Lakehouse, scores 100,000 disability insurance members, and dumps a CSV. There's no monitoring, no approval workflow, no retraining strategy --- nothing you'd want before putting predictions in front of actuaries making real decisions.
+
+I went with a hybrid architecture. Fabric handles the data side --- on the left of this diagram --- and AWS handles the ML serving side on the right. The reason is straightforward: the data team already lives in Fabric. The Lakehouse holds the source data, actuaries query it daily, Power BI dashboards run against it. Ripping all of that out and moving to AWS would cost months and disrupt a working team for zero model quality improvement.
+
+What Fabric doesn't have is production-grade ML serving. No model registry with approval gates, no managed batch inference, no infrastructure monitoring worth relying on. That's where AWS fills the gap --- specifically SageMaker in the Cape Town region, \texttt{af-south-1}, which keeps member data inside South Africa for POPIA compliance.
+
+The numbered circles on the diagram trace the monthly scoring flow. Step one: the admin system drops its monthly extract, Data Factory validates schema, and it lands in the Lakehouse as raw Parquet. Steps two and three clean the data through Spark notebooks and copy the feature file over to S3 --- we're talking less than a gigabyte of Parquet, so cross-cloud transfer cost is negligible. Step four is where SageMaker picks up the latest approved model from the registry and batch-scores all 100,000 members. Step five copies scores back into the Lakehouse Gold layer. Step six: Power BI reads Gold and actuaries see risk bands, trends, member-level probabilities.
+
+On cost --- the whole AWS infrastructure runs about fifteen dollars a month. Batch Transform on a single \texttt{ml.m5.xlarge} instance costs roughly five dollars because it only runs for a few minutes once a month. Compare that to keeping a real-time endpoint running 24/7 for scores that the business only consumes monthly. That would be wasteful, so I saved the real-time endpoint for Phase 3 if ad-hoc scoring becomes a genuine need.
+
+One risk worth flagging: the cross-cloud connection is a single point of failure. If the S3 transfer breaks, scoring doesn't happen and you serve stale predictions. I've mitigated that with retry logic in Data Factory plus a CloudWatch alarm that fires if the expected S3 file doesn't arrive on schedule.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} Let me zoom into the data side now --- how data quality is enforced as it moves through the Lakehouse layers.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 2 --- Medallion Data Layers}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 2 --- ``Medallion Data Layers''. The Bronze/Silver/Gold flow with quality gates below each layer.
+\end{mdframed}
+
+\bigskip
+
+This tab breaks open the Fabric Lakehouse from the previous diagram. The data follows a medallion architecture --- Bronze, Silver, Gold --- and the important thing isn't the layers themselves, it's the quality gates sitting between them.
+
+Bronze is the raw, faithful copy. Whatever the admin system sends, we store it exactly as-is in Delta format with time-travel enabled. The gate into Bronze checks three things: does the schema match what we expect, is the row count within 20\% of last month's (a sudden doubling or halving signals something broke upstream), and no PII columns leaked through that shouldn't be there.
+
+Silver is where cleaning happens. The same Spark notebook that the prototype used, except now it's packaged as a versioned \texttt{.whl} file so the exact same logic runs in both training and scoring. The Silver gate enforces null rates below 5\%, no duplicate policy keys, and a PSI check under 0.1 against the training distribution for each feature. If any of those fail, the pipeline stops and sends a Teams alert rather than silently pushing bad data forward.
+
+Gold holds the final feature vectors and, after scoring, the predictions. The gate here confirms the feature count is correct, there are no NaN or infinity values, and distributions look reasonable. From Gold, data flows two ways: into Power BI for the business dashboards, and into S3 for SageMaker to score.
+
+The reason I'm strict about these gates is that most production ML failures I've seen trace back to data problems, not model problems. A salary field that silently changed format, a new scheme code the model never saw in training --- catching those at the data layer is cheaper than debugging wrong predictions after they've reached actuaries.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} Now let me walk through what happens on the AWS side once that feature file lands in S3.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 3 --- Monthly Scoring Pipeline}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 3 --- ``Monthly Scoring Pipeline''. The step-by-step Fabric--S3--SageMaker--S3--Fabric loop with monitoring hooks.
+\end{mdframed}
+
+\bigskip
+
+This diagram zooms into the actual scoring run --- the loop that happens once a month.
+
+It starts on the Fabric side when the cleaned feature Parquet lands in Silver. Data Factory's native S3 connector pushes it across to an S3 bucket in Cape Town. The transfer is encrypted with TLS 1.2 in transit, and the bucket uses SSE-KMS for encryption at rest. No data hits the public internet --- S3 access goes through a VPC endpoint.
+
+On the SageMaker side, Batch Transform picks up the latest model that has ``Approved'' status in the Model Registry. That's a deliberate constraint --- it won't grab a model still sitting in ``PendingApproval'' or one that's been ``Rejected''. It scores the full population, writes predictions back to S3, and logs the model version it used so we can audit exactly which artifact produced which scores.
+
+Monitoring hooks fire at several points. CloudWatch tracks whether the scoring job succeeded or failed, captures the prediction distribution --- mean, standard deviation, percentiles --- and compares against the trailing three-month average. If the current month's mean probability deviates by more than two standard deviations, an alarm fires. That's how you catch problems like a population shift or a silent data issue before anyone sees wrong numbers in a dashboard.
+
+After scoring, Data Factory pulls the predictions back into the Lakehouse Gold layer as a Delta table. From there, Power BI picks them up through the SQL Analytics Endpoint.
+
+The whole round trip --- Fabric to S3, scoring, back to Fabric --- finishes in under an hour for 100,000 records. The SageMaker instance spins up, runs for a few minutes, and shuts down. You're not paying for idle compute.
+
+For Phase 3, there's an optional real-time path shown at the bottom: API Gateway fronting a SageMaker endpoint for ad-hoc scoring --- say, a new joiner between monthly runs or a claims-triage integration that needs a score at intake. But that only gets stood up if the business actually needs it.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} Let's look at how models are managed and governed on the SageMaker side.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 4 --- ML Platform (SageMaker)}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 4 --- ``ML Platform (SageMaker)''. The model registry lifecycle states, experiment tracking, and batch transform detail.
+\end{mdframed}
+
+\bigskip
+
+This tab shows the model lifecycle on SageMaker, which is where governance really lives.
+
+Every model that gets trained enters the registry with a status of ``PendingApproval.'' From there it can go to ``Approved'' --- which requires sign-off from both the data science lead and an actuarial reviewer --- or ``Rejected'' if something looks off. Approved models eventually get ``Archived'' when a newer version replaces them. The registry stores every artifact with its training data hash, hyperparameters, evaluation metrics, feature pipeline version, and who approved it and when. That's the audit trail actuarial governance requires.
+
+On experiment tracking, every training run logs to Fabric MLflow: hyperparameters, per-fold metrics --- ROC-AUC, PR-AUC, Brier score, calibration error --- feature importance rankings, the training data version, and the random seed. This matters because with a 3\% positive rate, small changes in training data or random seed can shift metrics noticeably. Having full experiment history lets you separate real improvements from noise.
+
+I chose logistic regression as the production model, and this is worth explaining because people sometimes assume you should default to gradient boosting or deep learning. With a 3\% base rate and 19 features, the signal is largely linear. In my experiments, logistic regression matched XGBoost and a simple DNN on PR-AUC. But LR gives you full coefficient interpretability, which matters when actuaries need to understand and defend why a member received a particular risk score. Simpler model, easier governance approval, same predictive performance.
+
+The batch transform cost I mentioned earlier --- roughly five dollars a month on a single \texttt{ml.m5.xlarge} --- that's visible here. SageMaker's managed infrastructure means I'm not running ECS clusters or managing Docker containers. The trade-off is some API-level vendor lock-in, but the model artifacts themselves are standard pickle or ONNX files. If we ever needed to move off SageMaker, the models are portable.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} Next, how code and models actually get promoted from development into production.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 5 --- CI/CD \& Environment Promotion}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 5 --- ``CI/CD \& Environment Promotion''. The pipeline stages from PR through to production, including the evaluation gate and manual approval step.
+\end{mdframed}
+
+\bigskip
+
+This diagram shows the full deployment pipeline. It starts with a pull request and ends with a model running in production.
+
+When a PR opens, the CI pipeline kicks off automatically: linting with ruff, unit tests with pytest, schema contract tests that validate the feature matrix has the right columns and data types, and a build step that packages the data processing code as a versioned \texttt{.whl}. The schema contract tests deserve a mention --- they catch the scenario where someone changes a column name or data type upstream and the pipeline silently produces garbage features instead of failing.
+
+After PR review and merge, the CD pipeline takes over. It uploads the \texttt{.whl} to the Fabric staging workspace, runs an integration test on a 1,000-row sample to make sure the full load-clean-train-score path works end to end, then triggers a SageMaker training job on staging data.
+
+Here's the critical gate: the retrained model must hit a PR-AUC within 0.005 of the current champion. If it doesn't, the pipeline blocks and sends notifications through SNS and Teams. That FAIL block is on the diagram for a reason --- I wanted it visible because in insurance ML you cannot let a degraded model slip through just because the deployment automation ran successfully.
+
+If the evaluation passes, the model enters the registry as ``PendingApproval.'' A human --- the model owner --- reviews the model card, checks fairness metrics like false-negative rates across gender and province, and manually approves promotion. Only then does the model status flip to ``Approved'' and become eligible for the next Batch Transform run.
+
+The environment promotion path goes DEV to STAGING to PROD. Three separate Fabric workspaces, matching AWS account structure. Nobody edits a production notebook directly. If something goes wrong, rollback is straightforward: reject the model in the registry, the previous approved version becomes active, revert the Fabric \texttt{.whl} to the matching version, and re-score.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} Once a model is in production, we need to know when it starts going stale. That's the monitoring tab.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 6 --- Monitoring \& Drift Detection}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 6 --- ``Monitoring \& Drift Detection''. PSI thresholds, the three outcome paths, CloudWatch metrics, and the retraining trigger.
+\end{mdframed}
+
+\bigskip
+
+Monitoring is split across both platforms. Fabric handles data quality --- null rates, PSI per feature, row counts --- stored in a monitoring Delta table that feeds a Power BI data-quality dashboard. AWS handles prediction quality --- scoring job success or failure, prediction distribution statistics, and model-level drift checks through SageMaker Model Monitor.
+
+The centrepiece of this tab is the PSI-based drift detection. Each month, we compute the Population Stability Index for every feature against the training distribution. The thresholds are standard: PSI below 0.1 means no action, between 0.1 and 0.25 means investigate --- look at which features shifted and whether it's a real demographic change or a data issue --- and 0.25 or above triggers consideration of emergency retraining.
+
+Scheduled retraining happens quarterly using the most recent 24 months of labelled data. I went with quarterly rather than monthly because disability claims have a 12-month outcome window. Each additional month adds a thin slice of new labelled data, so monthly retraining would introduce parameter instability without meaningful improvement.
+
+There's a distinction here between data drift and concept drift that matters for insurance. Data drift --- the input distributions shifting --- we can detect immediately with PSI. Concept drift --- the actual relationship between risk factors and claim incidence changing --- we can only detect after outcomes arrive, which is 12 months later. So PSI serves as the early warning system, and once outcomes come in, we compare predicted claim rates against observed rates per risk band. If Brier score or PR-AUC degrades on live data, that confirms the feature-target relationship shifted and retraining is warranted.
+
+CloudWatch alarms tie this together operationally: scoring job failure, prediction distribution anomaly, missing S3 file, model version mismatch. Each alarm routes to a Teams channel so the team sees issues without having to check a dashboard.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} All of that monitoring is designed to prevent problems. But what happens when something actually goes wrong? That's the incident response framework.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 7 --- Incident Response}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 7 --- ``Incident Response''. The 5-step investigation framework, 5 ranked root causes, and three resolution lanes.
+\end{mdframed}
+
+\bigskip
+
+This tab addresses the scenario from Exercise 1C: six months into production, prediction quality deteriorates, claim incidence changes significantly, business users challenge the model's outputs, but there are no technical failures flagged anywhere.
+
+The investigation follows five steps, and the order matters because you want to narrow down the problem cheaply before diving deep.
+
+Step one: quantify the symptom. Pull prediction distributions from the Gold layer for the current month and the previous five months. Compare mean predicted probability, the fraction of members in each risk band, and PSI between months. Also pull actual claim incidence for months where outcomes have arrived. This tells you two things --- did the model's output distribution actually shift, and were the predictions accurate when made but claim rates moved afterward?
+
+Step two: check the data. This is where most problems live. You're looking for schema changes from the upstream CSV, spikes in missing values, salary format changes --- I've seen fields flip from ``548 599'' to ``548599'' and break the cleaning logic --- new categorical values the model never trained on, and population composition changes like a large employer leaving the scheme.
+
+Step three: compare feature distributions against training data, feature by feature, using PSI or KS tests. If Occupation\_Class distribution shifted because a construction employer left, the model might be correctly scoring a genuinely different population. That's demographic shift, not model failure.
+
+Step four: check the model itself. Re-score the original hold-out sample with the production model. If scores differ from training time, the artifact might be corrupted or swapped. Verify the model version in the registry matches what Batch Transform actually used, and check that the feature pipeline \texttt{.whl} version matches what the model was trained against.
+
+Step five: pick up the phone and ask the upstream team directly. Did they change the export format? Backfill any fields? Redefine Hospital\_Admissions\_Last3Y to include outpatient visits? This often reveals the root cause when everything else looks clean.
+
+The five root causes on the right side of the diagram are ranked by how often they occur in practice. Upstream data changes are the most common. Population drift is second. Concept drift is third. Feature pipeline version mismatch and model artifact issues are less frequent but still need ruling out.
+
+The three resolution lanes at the bottom map to urgency. Immediate response within 24 hours: fix and re-score, or roll back. Short-term within two weeks: retrain if needed, add fallback encoding for new categories. Long-term: automated data-quality gates that block the pipeline on anomalies, version-lock enforcement, shadow scoring with a challenger model alongside the champion.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} The last tab covers how all of this actually reaches the people making business decisions.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 8 --- Consumers \& Reporting}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 8 --- ``Consumers \& Reporting''. Gold layer feeding Power BI, the three dashboards, and the three stakeholder groups.
+\end{mdframed}
+
+\bigskip
+
+This final tab shows the last mile --- how predictions get from the Gold layer to the people who actually use them.
+
+Power BI connects to the Gold Delta table through the SQL Analytics Endpoint. I went with Power BI over QuickSight for a simple reason: actuaries already use it, licences are already paid for, and switching BI tools has zero ML benefit with high change-management cost.
+
+There are three dashboards serving three different audiences. The risk monitoring dashboard is for actuaries --- it shows risk band distributions, monthly trend lines, member-level predicted probabilities, and flags where the model is least confident. The data quality dashboard is for the ML and data engineering team --- it surfaces the monitoring metrics from that Delta table we talked about: PSI values, null rates, row counts, pipeline execution status. And the operational dashboard is for management --- high-level model health, scoring schedule adherence, and drift status without the technical detail.
+
+The important design choice here is that scores flow through the Gold layer, not directly from SageMaker to dashboards. That means every prediction the business sees has passed through the quality gates, sits in a Delta table with time-travel for audit purposes, and can be reproduced later. If an actuary asks ``what score did member X get in June,'' you can answer that precisely from the Gold layer's history.
+
+That covers all eight tabs and touches on all three parts of Exercise 1 --- the solution architecture from 1A, deployment and governance from 1B, and incident response from 1C. Happy to take any questions.
+
+% ═══════════════════════════════════════════════════════════════════════
+\newpage
+\section*{Quick Reference}
+% ═══════════════════════════════════════════════════════════════════════
+
+\subsection*{Key Numbers to Remember}
+\begin{itemize}[leftmargin=1.5em]
+  \item 100,000 members scored monthly
+  \item 19 features, 3\% positive rate (disability claims)
+  \item Total infrastructure cost: \textasciitilde\$15/month
+  \item Batch Transform: \textasciitilde\$5/month on \texttt{ml.m5.xlarge}
+  \item PSI thresholds: 0.1 (investigate), 0.25 (retrain)
+  \item Evaluation gate tolerance: PR-AUC within 0.005 of champion
+  \item Retraining cadence: quarterly, using 24 months of labelled data
+  \item 12-month outcome window for disability claims
+  \item Data residency: AWS \texttt{af-south-1} (Cape Town), Azure South Africa North
+\end{itemize}
+
+\subsection*{Common Questions \& Answers}
+\begin{description}[style=nextline, leftmargin=1.5em]
+  \item[Why not full AWS?]
+    Data team already works in Fabric. Migration would cost months, disrupt a working team, and produce no model quality improvement. Cross-cloud transfer is under 1\,GB per month.
+
+  \item[Why logistic regression over XGBoost/DNN?]
+    Matched on PR-AUC with 3\% base rate and 19 features. Full coefficient interpretability for actuarial review. Simpler to govern, deploy, and explain.
+
+  \item[Why not real-time scoring from day one?]
+    Business consumes scores monthly. A 24/7 endpoint for monthly consumption wastes money. Phase 3 adds it if ad-hoc demand materialises.
+
+  \item[How do you handle model rollback?]
+    Reject in registry, previous approved version activates, revert Fabric \texttt{.whl} to matching version, re-score. Previous artifacts remain in S3 and the registry --- no retraining needed.
+
+  \item[What if the upstream data format changes?]
+    Data quality gates in the Bronze-to-Silver step catch schema mismatches, null spikes, and PSI anomalies. Pipeline blocks and alerts rather than silently producing bad features.
+\end{description}
+
+\end{document}
