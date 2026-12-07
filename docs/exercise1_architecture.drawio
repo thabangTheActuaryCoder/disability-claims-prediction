@@ -21,7 +21,7 @@
         </mxCell>
         <!-- Source Systems database icon -->
         <mxCell id="ov-ico-src" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.5%22%20rx%3D%229%22%20ry%3D%223.5%22%20fill%3D%22%23999999%22%20opacity%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M3%205.5v4c0%201.93%204.03%203.5%209%203.5s9-1.57%209-3.5v-4%22%20fill%3D%22none%22%20stroke%3D%22%23999999%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3%209.5v4c0%201.93%204.03%203.5%209%203.5s9-1.57%209-3.5v-4%22%20fill%3D%22none%22%20stroke%3D%22%23999999%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3%2013.5v4c0%201.93%204.03%203.5%209%203.5s9-1.57%209-3.5v-4%22%20fill%3D%22none%22%20stroke%3D%22%23999999%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
-          <mxGeometry height="24" width="24" x="75" y="133" as="geometry" />
+          <mxGeometry height="24" width="24" x="42" y="140" as="geometry" />
         </mxCell>
         <mxCell id="ov-c1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8590C;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="1" vertex="1">
           <mxGeometry height="24" width="24" x="278" y="118" as="geometry" />
@@ -58,7 +58,7 @@
         </mxCell>
         <!-- Spark logo icon -->
         <mxCell id="ov-ico-spark" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202l2%205-4%203%204%203-2%205%22%20fill%3D%22none%22%20stroke%3D%22%23E25A1C%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M5%208l5%202-2%205-5-2z%22%20fill%3D%22%23E25A1C%22%20opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M19%208l-5%202%202%205%205-2z%22%20fill%3D%22%23E25A1C%22%20opacity%3D%220.6%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
-          <mxGeometry height="24" width="24" x="75" y="373" as="geometry" />
+          <mxGeometry height="24" width="24" x="42" y="383" as="geometry" />
         </mxCell>
         <mxCell id="ov-c3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8590C;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="3" vertex="1">
           <mxGeometry height="24" width="24" x="338" y="345" as="geometry" />
