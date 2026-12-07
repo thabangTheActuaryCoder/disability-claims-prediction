@@ -172,7 +172,7 @@
         <mxCell id="ov-eback-l" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=9;fontColor=#3F8624;fontStyle=2;" value="Scores → Gold layer → Power BI" vertex="1">
           <mxGeometry height="16" width="200" x="590" y="460" as="geometry" />
         </mxCell>
-        <mxCell id="ov-n1" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=9;fontColor=#888888;fontStyle=2;" value="① Ingest raw data into Bronze (append-only, Delta format)&#xa;② Feature engineering in Spark → Gold layer&#xa;③ Data Factory exports Parquet to S3 (monthly, TLS 1.2)&#xa;④ S3 stores features (input) and scores (output)&#xa;⑤ Batch Transform scores 100k members (~minutes)&#xa;⑥ Model Registry governs approval lifecycle" vertex="1">
+        <mxCell id="ov-n1" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=9;fontColor=#888888;fontStyle=2;" value="① Ingest raw data into Bronze (append-only, Delta format)&#xa;② Feature engineering in Spark → Gold layer&#xa;③ Data Pipeline exports Parquet to S3 (monthly, TLS 1.2)&#xa;④ S3 stores features (input) and scores (output)&#xa;⑤ Batch Transform scores 100k members (~minutes)&#xa;⑥ Model Registry governs approval lifecycle" vertex="1">
           <mxGeometry height="90" width="380" x="790" y="380" as="geometry" />
         </mxCell>
         <mxCell id="ov-vpc" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F0F0F0;strokeColor=#CCCCCC;strokeWidth=1;fontSize=9;fontColor=#666666;dashed=1;dashPattern=4 4;" value="VPC — no internet gateway&#xa;S3 via VPC endpoint&#xa;SSE-KMS encryption at rest" vertex="1">
@@ -311,7 +311,7 @@
           <mxGeometry height="80" width="200" x="50" y="120" as="geometry" />
         </mxCell>
         <!-- Step 2 -->
-        <mxCell id="sp-s2" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#0078D4;fillOpacity=10;strokeColor=#0078D4;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#0078D4;" value="② Data Factory&#xa;exports Gold Parquet&#xa;to S3 via connector" vertex="1">
+        <mxCell id="sp-s2" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#0078D4;fillOpacity=10;strokeColor=#0078D4;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#0078D4;" value="② Data Pipeline&#xa;exports Gold Parquet&#xa;to S3 via connector" vertex="1">
           <mxGeometry height="80" width="200" x="310" y="120" as="geometry" />
         </mxCell>
         <!-- Step 3 -->
