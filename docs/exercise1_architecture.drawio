@@ -896,6 +896,10 @@
         <mxCell id="co-gold" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFD700;fillOpacity=12;strokeColor=#DAA520;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#B8860B;" value="GOLD Layer&#xa;(Fabric Delta table)&#xa;Scores + features" vertex="1">
           <mxGeometry height="90" width="200" x="50" y="140" as="geometry" />
         </mxCell>
+        <!-- Gold Layer icon -->
+        <mxCell id="co-ico-gold" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%226%22%20rx%3D%228%22%20ry%3D%223%22%20fill%3D%22%23DAA520%22%2F%3E%3Cpath%20d%3D%22M4%206v5c0%201.66%203.58%203%208%203s8-1.34%208-3V6%22%20fill%3D%22none%22%20stroke%3D%22%23DAA520%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M4%2011v5c0%201.66%203.58%203%208%203s8-1.34%208-3v-5%22%20fill%3D%22none%22%20stroke%3D%22%23DAA520%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="55" y="145" as="geometry" />
+        </mxCell>
         <!-- Power BI -->
         <mxCell id="co-pbi" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%23F2C811%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%2226%22%20width%3D%226%22%20height%3D%2214%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%2220%22%20width%3D%226%22%20height%3D%2220%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3Crect%20x%3D%2229%22%20y%3D%2214%22%20width%3D%226%22%20height%3D%2226%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
           <mxGeometry height="48" width="48" x="410" y="110" as="geometry" />
@@ -912,6 +916,26 @@
         </mxCell>
         <mxCell id="co-d3" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F2C811;fillOpacity=10;strokeColor=#DAA520;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#3E3832;" value="Model Performance&#xa;PR-AUC, calibration curves" vertex="1">
           <mxGeometry height="55" width="190" x="650" y="230" as="geometry" />
+        </mxCell>
+        <!-- Dashboard icons -->
+        <mxCell id="co-ico-d1" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%223%22%20y%3D%2214%22%20width%3D%224%22%20height%3D%227%22%20fill%3D%22%23DAA520%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2210%22%20width%3D%224%22%20height%3D%2211%22%20fill%3D%22%23DAA520%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%226%22%20width%3D%224%22%20height%3D%2215%22%20fill%3D%22%23DAA520%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%223%22%20width%3D%224%22%20height%3D%2218%22%20fill%3D%22%23DAA520%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="654" y="93" as="geometry" />
+        </mxCell>
+        <mxCell id="co-ico-d2" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%228%22%20r%3D%223%22%20fill%3D%22%23DAA520%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%228%22%20r%3D%222.5%22%20fill%3D%22%23DAA520%22%20opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M2%2020c0-3.87%203.13-7%207-7s7%203.13%207%207%22%20fill%3D%22%23DAA520%22%2F%3E%3Cpath%20d%3D%22M14%2020c0-2.76%201.79-5%204-5s4%202.24%204%205%22%20fill%3D%22%23DAA520%22%20opacity%3D%220.6%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="654" y="163" as="geometry" />
+        </mxCell>
+        <mxCell id="co-ico-d3" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22%23DAA520%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M12%203v9l6%206%22%20fill%3D%22none%22%20stroke%3D%22%23DAA520%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%2015h3l2-4%202%206%202-8%202%204h3%22%20fill%3D%22none%22%20stroke%3D%22%23DAA520%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="654" y="233" as="geometry" />
+        </mxCell>
+        <!-- Stakeholder icons -->
+        <mxCell id="co-ico-u1" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%227%22%20r%3D%224%22%20fill%3D%22%23666666%22%2F%3E%3Cpath%20d%3D%22M4%2021c0-4.42%203.58-8%208-8s8%203.58%208%208%22%20fill%3D%22%23666666%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="1024" y="113" as="geometry" />
+        </mxCell>
+        <mxCell id="co-ico-u2" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%227%22%20r%3D%224%22%20fill%3D%22%23666666%22%2F%3E%3Cpath%20d%3D%22M4%2021c0-4.42%203.58-8%208-8s8%203.58%208%208%22%20fill%3D%22%23666666%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="1024" y="183" as="geometry" />
+        </mxCell>
+        <mxCell id="co-ico-u3" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%227%22%20r%3D%224%22%20fill%3D%22%23666666%22%2F%3E%3Cpath%20d%3D%22M4%2021c0-4.42%203.58-8%208-8s8%203.58%208%208%22%20fill%3D%22%23666666%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="1024" y="253" as="geometry" />
         </mxCell>
         <mxCell id="co-epbi1" edge="1" parent="1" source="co-pbi" target="co-d1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DAA520;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
