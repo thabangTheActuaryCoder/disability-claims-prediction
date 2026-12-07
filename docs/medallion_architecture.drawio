@@ -1235,7 +1235,142 @@
             <mxPoint y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <!-- Dashed line from checks box to Lambda (visual grouping) -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- SECTION: Document Ingestion (LLM-powered) -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- Section divider -->
+        <mxCell id="pp-ing-divider" parent="1" style="line;strokeWidth=1;strokeColor=#CCCCCC;dashed=1;dashPattern=8 4;" vertex="1">
+          <mxGeometry height="1" width="1050" x="50" y="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ing-label" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontStyle=1;fontColor=#7B1FA2;" value="DOCUMENT INGESTION (LLM-powered)" vertex="1">
+          <mxGeometry height="25" width="400" x="50" y="1165" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ing-subtitle" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=9;fontStyle=2;fontColor=#888888;" value="Unstructured documents → production-ready CSV via Textract + Bedrock + actuary review" vertex="1">
+          <mxGeometry height="18" width="550" x="50" y="1188" as="geometry" />
+        </mxCell>
+
+        <!-- Document source -->
+        <mxCell id="pp-doc-source" parent="1" style="shape=mxgraph.aws4.users;fillColor=#232F3E;fontColor=#232F3E;fontStyle=1;fontSize=9;align=center;verticalLabelPosition=bottom;verticalAlign=top;" value="Rates arrive&#xa;(PDF / Excel / scan)" vertex="1">
+          <mxGeometry height="45" width="56" x="72" y="1220" as="geometry" />
+        </mxCell>
+
+        <!-- S3 Documents landing zone -->
+        <mxCell id="pp-s3docs-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=9;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="" vertex="1">
+          <mxGeometry height="45" width="45" x="200" y="1222" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-s3docs-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=8;fontStyle=1;fontColor=#3F8624;" value="S3&#xa;input/documents/" vertex="1">
+          <mxGeometry height="22" width="90" x="178" y="1272" as="geometry" />
+        </mxCell>
+        <!-- Arrow: source -> S3 docs -->
+        <mxCell id="pp-ing-e1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#7B1FA2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-doc-source" target="pp-s3docs-icon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ing-e1l" parent="pp-ing-e1" style="edgeLabel;fontSize=7;fontColor=#666666;" value="uploads" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Processing Lambda -->
+        <mxCell id="pp-proc-lambda" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=9;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda_function;" value="" vertex="1">
+          <mxGeometry height="48" width="48" x="310" y="1220" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-proc-lambda-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=8;fontStyle=1;fontColor=#232F3E;" value="Document&#xa;Processing Lambda" vertex="1">
+          <mxGeometry height="22" width="100" x="284" y="1272" as="geometry" />
+        </mxCell>
+        <!-- Arrow: S3 docs -> Lambda -->
+        <mxCell id="pp-ing-e2" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#ED7100;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-s3docs-icon" target="pp-proc-lambda">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ing-e2l" parent="pp-ing-e2" style="edgeLabel;fontSize=7;fontColor=#666666;" value="S3 event" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Amazon Textract -->
+        <mxCell id="pp-textract" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=9;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.textract;" value="" vertex="1">
+          <mxGeometry height="48" width="48" x="430" y="1220" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-textract-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=8;fontStyle=1;fontColor=#01A88D;" value="Amazon Textract&#xa;OCR + tables" vertex="1">
+          <mxGeometry height="22" width="90" x="409" y="1272" as="geometry" />
+        </mxCell>
+        <!-- Arrow: Lambda -> Textract -->
+        <mxCell id="pp-ing-e3" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#01A88D;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-proc-lambda" target="pp-textract">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Amazon Bedrock (Claude) -->
+        <mxCell id="pp-bedrock" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=9;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;" value="" vertex="1">
+          <mxGeometry height="48" width="48" x="550" y="1220" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-bedrock-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=8;fontStyle=1;fontColor=#7B1FA2;" value="Amazon Bedrock&#xa;(Claude) interprets&#xa;→ production schema" vertex="1">
+          <mxGeometry height="30" width="100" x="524" y="1272" as="geometry" />
+        </mxCell>
+        <!-- Arrow: Textract -> Bedrock -->
+        <mxCell id="pp-ing-e4" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#7B1FA2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-textract" target="pp-bedrock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ing-e4l" parent="pp-ing-e4" style="edgeLabel;fontSize=7;fontColor=#666666;" value="raw text&#xa;+ tables" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Template Review UI -->
+        <mxCell id="pp-template-ui" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;strokeColor=#7B1FA2;strokeWidth=2;fontSize=9;fontStyle=1;fontColor=#4A148C;align=center;verticalAlign=top;spacingTop=5;" value="Template Review UI&#xa;(internal web app)" vertex="1">
+          <mxGeometry height="90" width="140" x="680" y="1210" as="geometry" />
+        </mxCell>
+        <!-- Template preview content inside -->
+        <mxCell id="pp-template-preview" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#B39DDB;strokeWidth=1;fontSize=6;fontStyle=0;fontColor=#333333;align=left;spacingLeft=4;spacingTop=2;" value="industry | scheme | rate&#xa;B05       | employer | 2.35&#xa;C12       | voluntary | 1.80&#xa;D01       | employer | 3.10&#xa;eff_from: 2025-07-01&#xa;eff_to:    2026-06-30" vertex="1">
+          <mxGeometry height="52" width="124" x="688" y="1242" as="geometry" />
+        </mxCell>
+        <!-- Arrow: Bedrock -> Template UI -->
+        <mxCell id="pp-ing-e5" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#7B1FA2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-bedrock" target="pp-template-ui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ing-e5l" parent="pp-ing-e5" style="edgeLabel;fontSize=7;fontColor=#666666;" value="structured&#xa;JSON" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Actuary reviews in template -->
+        <mxCell id="pp-ing-actuary" parent="1" style="shape=mxgraph.aws4.users;fillColor=#232F3E;fontColor=#232F3E;fontStyle=1;fontSize=8;align=center;verticalLabelPosition=bottom;verticalAlign=top;" value="Actuary reviews&#xa;&amp; edits in template" vertex="1">
+          <mxGeometry height="40" width="50" x="870" y="1225" as="geometry" />
+        </mxCell>
+        <!-- Arrow: Template -> Actuary -->
+        <mxCell id="pp-ing-e6" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#7B1FA2;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" value="" edge="1" source="pp-template-ui" target="pp-ing-actuary">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: Actuary submits -> S3 Staging (connects to validation pipeline above) -->
+        <mxCell id="pp-ing-e7" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#3F8624;dashed=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" value="" edge="1" source="pp-ing-actuary" target="pp-s3staging-icon">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="895" y="1195" />
+              <mxPoint x="1060" y="1195" />
+              <mxPoint x="1060" y="1140" />
+              <mxPoint x="160" y="1140" />
+              <mxPoint x="160" y="980" />
+              <mxPoint x="330" y="980" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pp-ing-e7l" parent="pp-ing-e7" style="edgeLabel;fontSize=8;fontColor=#3F8624;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="Submit CSV → input/staging/&#xa;(enters validation pipeline above)" vertex="1" connectable="0">
+          <mxGeometry x="-0.65" relative="1" as="geometry">
+            <mxPoint x="30" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Confidence flags callout -->
+        <mxCell id="pp-ing-confidence" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=1;fontSize=7;fontStyle=0;fontColor=#333333;align=left;spacingLeft=5;spacingTop=3;" value="⚠ Low-confidence cells highlighted&#xa;Original document shown side-by-side&#xa;Diff vs current production rates" vertex="1">
+          <mxGeometry height="42" width="175" x="690" y="1310" as="geometry" />
+        </mxCell>
+        <!-- Dashed link from template to confidence box -->
+        <mxCell id="pp-ing-conf-link" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#F9A825;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="" edge="1" source="pp-template-ui" target="pp-ing-confidence">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
