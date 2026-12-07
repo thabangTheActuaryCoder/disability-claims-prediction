@@ -722,6 +722,26 @@
         <mxCell id="mo-ecyc4" edge="1" parent="1" source="mo-cyc3" target="mo-cyc4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#28A745;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <!-- Pricing Pipeline Monitoring -->
+        <mxCell id="mo-pp-h" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#7B1FA2;" value="Pricing Pipeline Monitoring" vertex="1">
+          <mxGeometry height="25" width="250" x="1050" y="100" as="geometry" />
+        </mxCell>
+        <!-- Glue batch metrics -->
+        <mxCell id="mo-pp-glue" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#8C4FFF;strokeWidth=1.5;fontSize=9;fontColor=#333333;align=left;spacingLeft=8;spacingTop=4;fontStyle=0;" value="Glue Batch Job:&#xa;• Job success/failure status&#xa;• Execution duration&#xa;• Policy count (OK vs ERROR)&#xa;• Manifest error_count trend&#xa;• S3 output file size" vertex="1">
+          <mxGeometry height="100" width="190" x="1000" y="130" as="geometry" />
+        </mxCell>
+        <!-- Lambda real-time metrics -->
+        <mxCell id="mo-pp-lambda" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#ED7100;strokeWidth=1.5;fontSize=9;fontColor=#333333;align=left;spacingLeft=8;spacingTop=4;fontStyle=0;" value="Lambda (Real-Time Quote):&#xa;• Invocation count&#xa;• p50 / p99 latency&#xa;• Error rate&#xa;• Cache hit ratio&#xa;• Rate table staleness" vertex="1">
+          <mxGeometry height="100" width="190" x="1220" y="130" as="geometry" />
+        </mxCell>
+        <!-- Rate validation metrics -->
+        <mxCell id="mo-pp-val" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#E7157B;strokeWidth=1.5;fontSize=9;fontColor=#333333;align=left;spacingLeft=8;spacingTop=4;fontStyle=0;" value="Rate Table Validation:&#xa;• Uploads per week&#xa;• Validation pass/fail ratio&#xa;• Avg time to senior approval&#xa;• Rejection reasons breakdown" vertex="1">
+          <mxGeometry height="90" width="190" x="1000" y="250" as="geometry" />
+        </mxCell>
+        <!-- SNS Alerts -->
+        <mxCell id="mo-pp-sns" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#E7157B;strokeWidth=1.5;fontSize=9;fontColor=#333333;align=left;spacingLeft=8;spacingTop=4;fontStyle=0;" value="SNS Alerts (pricing):&#xa;• Batch job crash&#xa;• Partial pricing failure&#xa;• Rate validation rejection&#xa;• Lambda error spike" vertex="1">
+          <mxGeometry height="90" width="190" x="1220" y="250" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
