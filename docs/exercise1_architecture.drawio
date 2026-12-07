@@ -500,16 +500,16 @@
         </mxCell>
         <!-- Lifecycle state icons -->
         <mxCell id="ml-ico-st1" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22%23DAA520%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M12%207v5l3%203%22%20fill%3D%22none%22%20stroke%3D%22%23DAA520%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
-          <mxGeometry height="18" width="18" x="534" y="312" as="geometry" />
+          <mxGeometry height="18" width="18" x="510" y="323" as="geometry" />
         </mxCell>
         <mxCell id="ml-ico-st2" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20fill%3D%22%2328A745%22%2F%3E%3Cpath%20d%3D%22M8%2012l3%203%205-5%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
-          <mxGeometry height="18" width="18" x="694" y="312" as="geometry" />
+          <mxGeometry height="18" width="18" x="670" y="323" as="geometry" />
         </mxCell>
         <mxCell id="ml-ico-st3" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20fill%3D%22%23DC3545%22%2F%3E%3Cpath%20d%3D%22M8%208l8%208M16%208l-8%208%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
-          <mxGeometry height="18" width="18" x="694" y="392" as="geometry" />
+          <mxGeometry height="18" width="18" x="670" y="403" as="geometry" />
         </mxCell>
         <mxCell id="ml-ico-st4" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%223%22%20y%3D%226%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%236C757D%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3%2010h18%22%20stroke%3D%22%236C757D%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M9%206V3M15%206V3%22%20stroke%3D%22%236C757D%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
-          <mxGeometry height="18" width="18" x="854" y="312" as="geometry" />
+          <mxGeometry height="18" width="18" x="830" y="323" as="geometry" />
         </mxCell>
         <!-- Lifecycle arrows -->
         <mxCell id="ml-ereg" edge="1" parent="1" source="ml-reg" target="ml-st1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DAA520;endArrow=block;endFill=1;">
