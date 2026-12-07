@@ -881,9 +881,48 @@
         <mxCell id="co-egold-l" parent="1" style="edgeLabel;html=0;align=center;verticalAlign=middle;fontSize=9;fontColor=#B8860B;fontStyle=1;" value="DirectQuery" vertex="1" connectable="0">
           <mxGeometry x="330" y="168" as="geometry" />
         </mxCell>
-        <!-- Cost note -->
-        <mxCell id="co-cost" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D4EDDA;strokeColor=#28A745;strokeWidth=1.5;fontSize=10;fontColor=#155724;align=left;spacingLeft=8;" value="Monthly Infrastructure Cost:&#xa;• SageMaker Batch Transform: ~$5&#xa;• S3 storage: &lt;$1&#xa;• Data Factory connector: &lt;$1&#xa;• CloudWatch: ~$3&#xa;• Model Monitor: ~$5&#xa;• KMS: &lt;$1&#xa;Total: ~$15/month" vertex="1">
-          <mxGeometry height="140" width="230" x="50" y="350" as="geometry" />
+        <!-- Pricing Pipeline Dashboards -->
+        <mxCell id="co-pp-h" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontStyle=1;fontColor=#7B1FA2;" value="Pricing Pipeline Dashboards" vertex="1">
+          <mxGeometry height="25" width="250" x="435" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-src" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;strokeColor=#7B1FA2;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#7B1FA2;" value="Pricing Lakehouse&#xa;(Delta tables via S3)&#xa;Prices + errors + manifests" vertex="1">
+          <mxGeometry height="80" width="200" x="50" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-d1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;fillOpacity=30;strokeColor=#7B1FA2;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#4A148C;" value="Premium Summary&#xa;Weekly totals by industry" vertex="1">
+          <mxGeometry height="50" width="190" x="650" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-d2" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;fillOpacity=30;strokeColor=#7B1FA2;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#4A148C;" value="Pricing Errors&#xa;Failed policies + reasons" vertex="1">
+          <mxGeometry height="50" width="190" x="650" y="405" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-d3" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;fillOpacity=30;strokeColor=#7B1FA2;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#4A148C;" value="Pipeline Health&#xa;Run history + durations" vertex="1">
+          <mxGeometry height="50" width="190" x="650" y="470" as="geometry" />
+        </mxCell>
+        <!-- Pricing source to PBI -->
+        <mxCell id="co-pp-pbi" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%23F2C811%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%2226%22%20width%3D%226%22%20height%3D%2214%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%2220%22%20width%3D%226%22%20height%3D%2220%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3Crect%20x%3D%2229%22%20y%3D%2214%22%20width%3D%226%22%20height%3D%2226%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="40" width="40" x="420" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-pbi-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=9;fontColor=#232F3E;fontStyle=1;" value="Power BI&#xa;(Direct Lake)" vertex="1">
+          <mxGeometry height="25" width="80" x="400" y="428" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-esrc" edge="1" parent="1" source="co-pp-src" target="co-pp-pbi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#7B1FA2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-ed1" edge="1" parent="1" source="co-pp-pbi" target="co-pp-d1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#7B1FA2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-ed2" edge="1" parent="1" source="co-pp-pbi" target="co-pp-d2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#7B1FA2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-ed3" edge="1" parent="1" source="co-pp-pbi" target="co-pp-d3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#7B1FA2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Pricing dashboards to stakeholders -->
+        <mxCell id="co-pp-eu1" edge="1" parent="1" source="co-pp-d1" target="co-u1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1;strokeColor=#CCCCCC;dashed=1;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Cost note (updated with pricing pipeline) -->
+        <mxCell id="co-cost" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D4EDDA;strokeColor=#28A745;strokeWidth=1.5;fontSize=9;fontColor=#155724;align=left;spacingLeft=8;" value="Monthly Infrastructure Cost:&#xa;ML Pipeline:&#xa;• SageMaker Batch Transform: ~$5&#xa;• Model Monitor: ~$5&#xa;Pricing Pipeline:&#xa;• Glue Python Shell: ~$2&#xa;• Lambda (quote + validation): ~$1&#xa;Shared:&#xa;• S3 storage: &lt;$1  ·  CloudWatch: ~$3&#xa;• Data Pipeline connector: &lt;$1  ·  KMS: &lt;$1&#xa;Total: ~$18/month" vertex="1">
+          <mxGeometry height="160" width="230" x="50" y="530" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
