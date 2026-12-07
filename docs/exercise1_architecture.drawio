@@ -708,6 +708,16 @@
         <mxCell id="mo-ret" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F8D7DA;strokeColor=#DC3545;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#721C24;" value="PSI ≥ 0.25&#xa;Retrain" vertex="1">
           <mxGeometry height="50" width="130" x="560" y="230" as="geometry" />
         </mxCell>
+        <!-- Outcome status icons -->
+        <mxCell id="mo-ico-ok" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20fill%3D%22%2328A745%22%2F%3E%3Cpath%20d%3D%22M8%2012l3%203%205-5%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="564" y="93" as="geometry" />
+        </mxCell>
+        <mxCell id="mo-ico-inv" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M1%2021h22L12%202%201%2021z%22%20fill%3D%22%23DAA520%22%2F%3E%3Ctext%20x%3D%2212%22%20y%3D%2218%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%20font-size%3D%2214%22%20font-weight%3D%22bold%22%3E!%3C%2Ftext%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="564" y="163" as="geometry" />
+        </mxCell>
+        <mxCell id="mo-ico-ret" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20fill%3D%22%23DC3545%22%2F%3E%3Ctext%20x%3D%2212%22%20y%3D%2217%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%20font-size%3D%2214%22%20font-weight%3D%22bold%22%3E!!%3C%2Ftext%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="564" y="233" as="geometry" />
+        </mxCell>
         <!-- PSI arrows -->
         <mxCell id="mo-emm" edge="1" parent="1" source="mo-mm" target="mo-psi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#999999;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
@@ -750,6 +760,19 @@
         </mxCell>
         <mxCell id="mo-cyc4" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#28A745;fillOpacity=10;strokeColor=#28A745;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#28A745;" value="Promote through&#xa;normal approval" vertex="1">
           <mxGeometry height="50" width="140" x="790" y="380" as="geometry" />
+        </mxCell>
+        <!-- Retrain cycle icons -->
+        <mxCell id="mo-ico-cyc1" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M1%2021h22L12%202%201%2021z%22%20fill%3D%22%23DC3545%22%2F%3E%3Ctext%20x%3D%2212%22%20y%3D%2218%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%20font-size%3D%2214%22%20font-weight%3D%22bold%22%3E!%3C%2Ftext%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="794" y="143" as="geometry" />
+        </mxCell>
+        <mxCell id="mo-ico-cyc2" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M8%2012c0-2%201-4%204-4s4%202%204%204-1%204-4%204%22%20fill%3D%22none%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M9%2015l-1%201%201%201%22%20fill%3D%22none%22%20stroke%3D%22%2301A88D%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="794" y="223" as="geometry" />
+        </mxCell>
+        <mxCell id="mo-ico-cyc3" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%203v18M4%2015l8-12%208%2012H4z%22%20fill%3D%22none%22%20stroke%3D%22%23DAA520%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2215%22%20r%3D%222%22%20fill%3D%22%23DAA520%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2215%22%20r%3D%222%22%20fill%3D%22%23DAA520%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="794" y="303" as="geometry" />
+        </mxCell>
+        <mxCell id="mo-ico-cyc4" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%204l-1.5%202.5L8%204.5%209%208H5l2.5%201.5L5%2011l3-0.5L7%2013l2.5-2L12%2014l2.5-3L17%2013l-1-2.5L19%2011l-2.5-1.5L19%208h-4l1-3.5-2.5%202L12%204z%22%20fill%3D%22%2328A745%22%2F%3E%3Cpath%20d%3D%22M5%2018h14M8%2021h8%22%20stroke%3D%22%2328A745%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="794" y="383" as="geometry" />
         </mxCell>
         <mxCell id="mo-ecyc1" edge="1" parent="1" source="mo-ret" target="mo-cyc1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DC3545;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
