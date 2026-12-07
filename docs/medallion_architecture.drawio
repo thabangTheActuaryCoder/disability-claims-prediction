@@ -579,6 +579,59 @@
         <mxCell id="ci-estg-l" parent="1" style="edgeLabel;html=0;align=center;verticalAlign=middle;fontSize=9;fontColor=#666666;" value="Human approval" vertex="1" connectable="0">
           <mxGeometry x="780" y="405" as="geometry" />
         </mxCell>
+        <!-- Pricing Pipeline CI/CD Track -->
+        <mxCell id="ci-pp-h" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#7B1FA2;strokeColor=none;fontColor=#FFFFFF;fontSize=14;fontStyle=1;verticalAlign=middle;align=center;" value="PRICING PIPELINE DEPLOYMENT" vertex="1">
+          <mxGeometry height="35" width="1500" x="50" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#0078D4;fillOpacity=10;strokeColor=#0078D4;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#0078D4;" value="Azure DevOps&#xa;Pipeline Trigger" vertex="1">
+          <mxGeometry height="55" width="130" x="50" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s2" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#24292E;fillOpacity=10;strokeColor=#24292E;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#24292E;" value="Lint + Tests&#xa;(pricing.py)" vertex="1">
+          <mxGeometry height="55" width="130" x="220" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s3" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#24292E;fillOpacity=10;strokeColor=#24292E;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#24292E;" value="Excel reconciliation&#xa;test (12 cases)" vertex="1">
+          <mxGeometry height="55" width="140" x="390" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s4" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ED7100;fillOpacity=10;strokeColor=#ED7100;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#ED7100;" value="Deploy Lambda&#xa;(quote + validation)" vertex="1">
+          <mxGeometry height="55" width="140" x="570" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s5" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#8C4FFF;fillOpacity=10;strokeColor=#8C4FFF;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#8C4FFF;" value="Deploy Glue Job&#xa;(batch pricing)" vertex="1">
+          <mxGeometry height="55" width="140" x="750" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s6" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#DAA520;fillOpacity=10;strokeColor=#DAA520;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#DAA520;" value="Smoke test&#xa;(staging batch run)" vertex="1">
+          <mxGeometry height="55" width="140" x="930" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s7" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#28A745;fillOpacity=10;strokeColor=#28A745;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#28A745;" value="Promote to&#xa;Production" vertex="1">
+          <mxGeometry height="55" width="130" x="1110" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s8" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#DC3545;fillOpacity=10;strokeColor=#DC3545;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#DC3545;" value="Manual Approval&#xa;(senior)" vertex="1">
+          <mxGeometry height="55" width="130" x="1280" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e1" edge="1" parent="1" source="ci-pp-s1" target="ci-pp-s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e2" edge="1" parent="1" source="ci-pp-s2" target="ci-pp-s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e3" edge="1" parent="1" source="ci-pp-s3" target="ci-pp-s4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e4" edge="1" parent="1" source="ci-pp-s4" target="ci-pp-s5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e5" edge="1" parent="1" source="ci-pp-s5" target="ci-pp-s6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e6" edge="1" parent="1" source="ci-pp-s6" target="ci-pp-s7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#28A745;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e7" edge="1" parent="1" source="ci-pp-s7" target="ci-pp-s8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Shared module note -->
+        <mxCell id="ci-pp-note" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;strokeColor=#7B1FA2;strokeWidth=1;fontSize=9;fontStyle=0;fontColor=#4A148C;align=left;spacingLeft=6;spacingTop=3;" value="pricing.py is deployed to both Lambda and Glue as --extra-py-files (Glue) and zip bundle (Lambda). Same module, same formula, same reconciliation tests." vertex="1">
+          <mxGeometry height="35" width="420" x="50" y="635" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
