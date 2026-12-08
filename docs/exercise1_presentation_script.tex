@@ -222,7 +222,11 @@ Scheduled retraining happens quarterly using the most recent 24 months of labell
 
 There's a distinction here between data drift and concept drift that matters for insurance. Data drift --- the input distributions shifting --- we can detect immediately with PSI. Concept drift --- the actual relationship between risk factors and claim incidence changing --- we can only detect after outcomes arrive, which is 12 months later. So PSI serves as the early warning system, and once outcomes come in, we compare predicted claim rates against observed rates per risk band. If Brier score or PR-AUC degrades on live data, that confirms the feature-target relationship shifted and retraining is warranted.
 
-CloudWatch alarms tie this together operationally: scoring job failure, prediction distribution anomaly, missing S3 file, model version mismatch. Each alarm routes to a Teams channel so the team sees issues without having to check a dashboard.
+CloudWatch alarms tie this together operationally: scoring job failure, prediction distribution anomaly, missing S3 file, model version mismatch. But alarms alone aren't enough --- someone has to notice them. So the bottom of this tab shows the automated alert pipeline built on AWS Step Functions.
+
+When any CloudWatch alarm fires, an EventBridge rule catches the state change and triggers a Step Functions workflow. That workflow runs three branches in parallel: it publishes to an SNS topic that emails the ML team and the on-call engineer, it invokes a Lambda that posts to the \texttt{\#ml-alerts} Teams channel with the alarm name and affected metric, and it invokes a second Lambda that creates a ServiceNow incident --- P3 for warnings like PSI between 0.1 and 0.25, P2 for critical issues like scoring job failure or PSI above 0.25.
+
+The point is that nobody has to be watching a dashboard at the right moment. The system finds the problem, tells the right people, and creates the ticket --- all within seconds of the alarm firing.
 
 \begin{mdframed}[style=transition]
 \textit{Transition:} All of that monitoring is designed to prevent problems. But what happens when something actually goes wrong? That's the incident response framework.
@@ -233,14 +237,16 @@ CloudWatch alarms tie this together operationally: scoring job failure, predicti
 % ═══════════════════════════════════════════════════════════════════════
 
 \begin{mdframed}[style=tabnote]
-\textbf{Show:} Tab 7 --- ``Incident Response''. The 5-step investigation framework, 5 ranked root causes, and three resolution lanes.
+\textbf{Show:} Tab 7 --- ``Incident Response''. The automated detection flow at the bottom, the 5-step investigation framework on the left, and three resolution lanes on the right.
 \end{mdframed}
 
 \bigskip
 
 This tab addresses the scenario from Exercise 1C: six months into production, prediction quality deteriorates, claim incidence changes significantly, business users challenge the model's outputs, but there are no technical failures flagged anywhere.
 
-The investigation follows five steps, and the order matters because you want to narrow down the problem cheaply before diving deep.
+Before anyone starts investigating manually, the automated pipeline from the previous tab has already fired. The dashed box at the bottom of this diagram shows that chain: CloudWatch alarm catches the anomaly, EventBridge routes it to Step Functions, and within seconds the team has an email, a Teams message, and a ServiceNow ticket with the alarm details. So the investigation doesn't start with someone noticing a problem in a dashboard --- it starts with a notification landing in your inbox.
+
+From there, the investigation follows five steps, and the order matters because you want to narrow down the problem cheaply before diving deep.
 
 Step one: quantify the symptom. Pull prediction distributions from the Gold layer for the current month and the previous five months. Compare mean predicted probability, the fraction of members in each risk band, and PSI between months. Also pull actual claim incidence for months where outcomes have arrived. This tells you two things --- did the model's output distribution actually shift, and were the predictions accurate when made but claim rates moved afterward?
 
