@@ -244,7 +244,7 @@ The investigation follows five steps, and the order matters because you want to 
 
 Step one: quantify the symptom. Pull prediction distributions from the Gold layer for the current month and the previous five months. Compare mean predicted probability, the fraction of members in each risk band, and PSI between months. Also pull actual claim incidence for months where outcomes have arrived. This tells you two things --- did the model's output distribution actually shift, and were the predictions accurate when made but claim rates moved afterward?
 
-Step two: check the data. This is where most problems live. You're looking for schema changes from the upstream CSV, spikes in missing values, salary format changes --- I've seen fields flip from ``548 599'' to ``548599'' and break the cleaning logic --- new categorical values the model never trained on, and population composition changes like a large employer leaving the scheme.
+Step two: check the data. This is where most problems live. You're looking for schema changes in the upstream Lakehouse tables, spikes in missing values, salary format changes --- I've seen fields flip from ``548 599'' to ``548599'' and break the cleaning logic --- new categorical values the model never trained on, and population composition changes like a large employer leaving the scheme.
 
 Step three: compare feature distributions against training data, feature by feature, using PSI or KS tests. If Occupation\_Class distribution shifted because a construction employer left, the model might be correctly scoring a genuinely different population. That's demographic shift, not model failure.
 
