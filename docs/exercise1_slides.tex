@@ -1,0 +1,801 @@
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+% ── Theme ─────────────────────────────────────────────────────────────
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \hfill\insertframenumber/\inserttotalframenumber\hspace*{6pt}\vspace{4pt}}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+
+% ── Colours ───────────────────────────────────────────────────────────
+\definecolor{awsdark}{HTML}{232F3E}
+\definecolor{mlblue}{HTML}{2171B5}
+\definecolor{awsorange}{HTML}{FF9900}
+\definecolor{passgreen}{HTML}{27AE60}
+\definecolor{alertred}{HTML}{C0392B}
+\definecolor{fabricpurple}{HTML}{6C2D82}
+\definecolor{bronze}{HTML}{CD7F32}
+\definecolor{silver}{HTML}{708090}
+\definecolor{gold}{HTML}{DAA520}
+\definecolor{teal}{HTML}{01A88D}
+\definecolor{pink}{HTML}{E7157B}
+
+\setbeamercolor{frametitle}{fg=white, bg=awsdark}
+\setbeamercolor{title}{fg=white, bg=awsdark}
+\setbeamercolor{structure}{fg=mlblue}
+\setbeamercolor{block title}{fg=white, bg=mlblue}
+\setbeamercolor{block body}{bg=mlblue!8}
+\setbeamercolor{block title alerted}{fg=white, bg=alertred}
+\setbeamercolor{block body alerted}{bg=alertred!8}
+\setbeamercolor{block title example}{fg=white, bg=passgreen}
+\setbeamercolor{block body example}{bg=passgreen!8}
+
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamerfont{title}{series=\bfseries, size=\Large}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, calc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+% ── Helpers ───────────────────────────────────────────────────────────
+\newcommand{\tabnote}[1]{%
+  \begin{tikzpicture}[overlay, remember picture]
+    \node[anchor=north east, fill=awsorange!15, draw=awsorange,
+          rounded corners=2pt, inner sep=4pt, font=\footnotesize\itshape]
+      at (current page.north east |- {0,0}) {Draw.io: #1};
+  \end{tikzpicture}}
+
+\newcommand{\smark}[1]{\textcolor{mlblue}{\textbf{#1}}}
+\newcommand{\metric}[2]{\textcolor{teal}{\textbf{#1:}} #2}
+
+% ══════════════════════════════════════════════════════════════════════
+\title{Productionising the Disability Claim\\Prediction Model}
+\subtitle{Exercise 1 --- Solution Architecture, Deployment \& Incident Response}
+\author{Thabang Baloyi}
+\institute{Momentum Corporate --- ML Engineer}
+\date{December 2026}
+
+\begin{document}
+
+% ── Title ─────────────────────────────────────────────────────────────
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ── Agenda ────────────────────────────────────────────────────────────
+\begin{frame}{Agenda}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \textbf{\textcolor{mlblue}{A. Solution Architecture}}
+      \begin{itemize}
+        \item Current state and the problem
+        \item Hybrid architecture: Fabric + AWS
+        \item Data quality (Medallion layers)
+        \item Monthly scoring pipeline
+        \item Cost, risks, trade-offs
+      \end{itemize}
+      \vspace{0.3cm}
+      \textbf{\textcolor{mlblue}{B. Deployment \& Governance}}
+      \begin{itemize}
+        \item CI/CD pipeline and environment promotion
+        \item Monitoring and drift detection
+        \item MLOps and governance evidence
+      \end{itemize}
+      \vspace{0.3cm}
+      \textbf{\textcolor{mlblue}{C. Incident Response}}
+      \begin{itemize}
+        \item Automated detection (Step Functions)
+        \item 5-step investigation framework
+        \item Resolution strategy
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{block}{Key Facts}
+        \begin{tabular}{@{}ll@{}}
+          Members     & 100,000/month \\
+          Features    & 19 \\
+          Positive rate & 3\% \\
+          Model       & Logistic Regression \\
+          AWS cost    & \textasciitilde\$15/month \\
+        \end{tabular}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════════════
+%  PART A — SOLUTION ARCHITECTURE
+% ══════════════════════════════════════════════════════════════════════
+
+\section{A. Solution Architecture}
+
+% ── Current State ─────────────────────────────────────────────────────
+\begin{frame}{Current State --- The Problem}
+  \begin{alertblock}{Prototype Limitations}
+    The model runs \textbf{manually in a notebook}. It reads from the Fabric
+    Lakehouse, scores 100k members, and produces CSV output.
+  \end{alertblock}
+  \vspace{0.3cm}
+  \begin{columns}[T]
+    \begin{column}{0.45\textwidth}
+      \textbf{What exists:}
+      \begin{itemize}
+        \item Single Fabric notebook
+        \item Reads from Lakehouse
+        \item Produces CSV outputs
+        \item Logistic regression model
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \textbf{What is missing:}
+      \begin{itemize}
+        \item[\textcolor{alertred}{$\times$}] Monitoring
+        \item[\textcolor{alertred}{$\times$}] CI/CD
+        \item[\textcolor{alertred}{$\times$}] Deployment process
+        \item[\textcolor{alertred}{$\times$}] Model governance
+        \item[\textcolor{alertred}{$\times$}] Retraining strategy
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.4cm}
+  \centering\textit{Business goal: production deployment within six months.}
+\end{frame}
+
+% ── High-Level Architecture ──────────────────────────────────────────
+\begin{frame}{High-Level Architecture}
+  \begin{center}
+    \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, minimum height=1.1cm,
+                  minimum width=3.2cm, align=center, font=\small\bfseries},
+      arr/.style={-{Stealth[length=5pt]}, thick},
+      node distance=0.6cm and 1.5cm
+    ]
+      % Fabric side
+      \node[box, fill=fabricpurple!12, draw=fabricpurple, text=fabricpurple]
+        (fab) {Microsoft Fabric\\Lakehouse (OneLake)};
+      \node[box, fill=fabricpurple!12, draw=fabricpurple, text=fabricpurple,
+            below=of fab]
+        (pbi) {Power BI\\Dashboards};
+
+      % Cross-cloud
+      \node[box, fill=awsorange!12, draw=awsorange, text=awsorange,
+            right=2cm of fab]
+        (s3) {S3 (Cape Town)\\Parquet, SSE-KMS};
+
+      % AWS side
+      \node[box, fill=teal!12, draw=teal, text=teal,
+            right=1.8cm of s3]
+        (sm) {SageMaker\\Batch Transform};
+      \node[box, fill=teal!12, draw=teal, text=teal,
+            below=of sm]
+        (reg) {Model Registry\\(approval gates)};
+
+      % Arrows
+      \draw[arr, fabricpurple] (fab) -- node[above, font=\scriptsize]{Features} (s3);
+      \draw[arr, teal] (s3) -- node[above, font=\scriptsize]{Score} (sm);
+      \draw[arr, awsorange] (sm.south west) -- +(-0.5,-0.3)
+        -- node[below, font=\scriptsize]{Predictions} (s3.south east);
+      \draw[arr, fabricpurple] (s3.south west) -- +(-0.5,-0.3)
+        -- node[below, font=\scriptsize]{Gold layer} (fab.south east);
+      \draw[arr, fabricpurple] (fab) -- (pbi);
+      \draw[arr, teal, dashed] (reg) -- (sm);
+    \end{tikzpicture}
+  \end{center}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Why hybrid?}
+      \begin{itemize}
+        \item Data team already lives in Fabric
+        \item Migrating gains zero model quality
+        \item Fabric lacks production ML serving
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Why AWS / \texttt{af-south-1}?}
+      \begin{itemize}
+        \item SageMaker: registry, batch inference
+        \item Cape Town region: POPIA compliance
+        \item Cost: \textasciitilde\$15/month total
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Medallion Data Layers ────────────────────────────────────────────
+\begin{frame}{Data Quality --- Medallion Architecture}
+  \begin{center}
+    \begin{tikzpicture}[
+      layer/.style={draw, rounded corners=3pt, minimum height=1.3cm,
+                    minimum width=2.5cm, align=center, font=\small\bfseries},
+      gate/.style={draw, dashed, rounded corners=2pt, minimum height=0.7cm,
+                   minimum width=2.1cm, align=center, font=\scriptsize,
+                   fill=alertred!8, text=alertred},
+      arr/.style={-{Stealth[length=5pt]}, thick, gray},
+      node distance=0.5cm and 1.4cm
+    ]
+      \node[layer, fill=bronze!15, draw=bronze, text=bronze]
+        (br) {Bronze\\{\scriptsize Raw, append-only}};
+      \node[gate, right=0.5cm of br] (g1) {Schema\\Row count\\PII check};
+      \node[layer, fill=silver!15, draw=silver, text=silver,
+            right=0.5cm of g1]
+        (si) {Silver\\{\scriptsize Cleaned, versioned}};
+      \node[gate, right=0.5cm of si] (g2) {Nulls $<$ 5\%\\No duplicates\\PSI $<$ 0.1};
+      \node[layer, fill=gold!15, draw=gold, text=gold!60!black,
+            right=0.5cm of g2]
+        (go) {Gold\\{\scriptsize Features + scores}};
+
+      \draw[arr] (br) -- (g1);
+      \draw[arr] (g1) -- (si);
+      \draw[arr] (si) -- (g2);
+      \draw[arr] (g2) -- (go);
+    \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.2cm}
+
+  \begin{exampleblock}{Design Principle}
+    Gates \textbf{halt the pipeline and alert} on failure --- bad data never
+    silently reaches the model or dashboards. Most production ML failures
+    trace to data problems, not model problems.
+  \end{exampleblock}
+\end{frame}
+
+% ── Monthly Scoring Pipeline ─────────────────────────────────────────
+\begin{frame}{Monthly Scoring Pipeline}
+  \begin{center}
+    \begin{tikzpicture}[
+      pipestep/.style={draw=mlblue, fill=mlblue!8, rounded corners=2pt,
+                   minimum height=0.9cm, minimum width=2.1cm,
+                   align=center, font=\scriptsize\bfseries, text=mlblue},
+      num/.style={circle, fill=mlblue, text=white, font=\scriptsize\bfseries,
+                  inner sep=1.5pt},
+      arr/.style={-{Stealth[length=4pt]}, thick, mlblue!60},
+      node distance=0.15cm and 0.4cm
+    ]
+      \node[pipestep] (s1) {Admin extract\\lands in Lakehouse};
+      \node[num, above left=-0.1cm and -0.1cm of s1] {\small 1};
+      \node[pipestep, right=of s1] (s2) {Clean via\\Spark notebook};
+      \node[num, above left=-0.1cm and -0.1cm of s2] {\small 2};
+      \node[pipestep, right=of s2] (s3) {Export Parquet\\to S3};
+      \node[num, above left=-0.1cm and -0.1cm of s3] {\small 3};
+      \node[pipestep, right=of s3] (s4) {SageMaker\\Batch Transform};
+      \node[num, above left=-0.1cm and -0.1cm of s4] {\small 4};
+      \node[pipestep, right=of s4] (s5) {Scores back\\to Gold layer};
+      \node[num, above left=-0.1cm and -0.1cm of s5] {\small 5};
+      \node[pipestep, right=of s5] (s6) {Power BI\\dashboards};
+      \node[num, above left=-0.1cm and -0.1cm of s6] {\small 6};
+
+      \draw[arr] (s1) -- (s2);
+      \draw[arr] (s2) -- (s3);
+      \draw[arr] (s3) -- (s4);
+      \draw[arr] (s4) -- (s5);
+      \draw[arr] (s5) -- (s6);
+    \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.2cm}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Security}
+      \begin{itemize}
+        \item TLS 1.2 in transit
+        \item SSE-KMS at rest
+        \item VPC endpoint (no public internet)
+        \item Data stays in South Africa
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Cost and Performance}
+      \begin{itemize}
+        \item Round trip: under 1 hour
+        \item Transfer: $<$ 1\,GB Parquet/month
+        \item Batch Transform: \textasciitilde\$5/month
+        \item Instance spins up, scores, shuts down
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Model Choice ─────────────────────────────────────────────────────
+\begin{frame}{Model Choice and Registry}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Why Logistic Regression?}
+      \begin{itemize}
+        \item 3\% base rate, 19 features --- signal is largely linear
+        \item Matched XGBoost and DNN on PR-AUC
+        \item Full coefficient interpretability
+        \item Actuaries can see exactly which factors drive a risk score
+        \item Simpler to govern and deploy
+      \end{itemize}
+      \vspace{0.3cm}
+      \begin{block}{Model Artifacts}
+        Standard pickle or ONNX files --- portable if we
+        ever move off SageMaker.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{SageMaker Model Registry}
+
+      \vspace{0.2cm}
+      \begin{tikzpicture}[
+        state/.style={draw, rounded corners=2pt, minimum width=2.8cm,
+                      minimum height=0.7cm, align=center, font=\small\bfseries},
+        arr/.style={-{Stealth[length=4pt]}, thick},
+        node distance=0.5cm
+      ]
+        \node[state, fill=awsorange!15, draw=awsorange, text=awsorange]
+          (pa) {PendingApproval};
+        \node[state, fill=passgreen!15, draw=passgreen, text=passgreen,
+              below=of pa] (ap) {Approved};
+        \node[state, fill=alertred!15, draw=alertred, text=alertred,
+              right=0.6cm of pa] (rj) {Rejected};
+        \node[state, fill=silver!15, draw=silver, text=silver,
+              below=of ap] (ar) {Archived};
+
+        \draw[arr, passgreen] (pa) -- (ap);
+        \draw[arr, alertred] (pa) -- (rj);
+        \draw[arr, silver] (ap) -- (ar);
+      \end{tikzpicture}
+
+      \vspace{0.3cm}
+      {\small Approval requires sign-off from \textbf{data science lead}
+       and \textbf{actuarial reviewer}.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Risks and Trade-offs ─────────────────────────────────────────────
+\begin{frame}{Risks, Trade-offs, and Cost}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Risks}
+        \begin{itemize}
+          \item Cross-cloud connection is a single point of failure
+          \item Stale predictions if S3 transfer breaks
+          \item SageMaker API-level vendor lock-in
+        \end{itemize}
+      \end{alertblock}
+      \vspace{0.2cm}
+      \begin{block}{Mitigations}
+        \begin{itemize}
+          \item Data Factory retry logic
+          \item CloudWatch alarm on missing S3 file
+          \item Model artifacts are portable (pickle/ONNX)
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Monthly Cost Breakdown}
+        \begin{tabular}{@{}lr@{}}
+          \toprule
+          Component & Cost \\
+          \midrule
+          Batch Transform  & \textasciitilde\$5 \\
+          S3 storage       & \textasciitilde\$2 \\
+          CloudWatch       & \textasciitilde\$3 \\
+          Data transfer    & \textasciitilde\$1 \\
+          Other (KMS, SNS) & \textasciitilde\$4 \\
+          \midrule
+          \textbf{Total}   & \textbf{\textasciitilde\$15} \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+      \vspace{0.2cm}
+      {\small Compare: 24/7 real-time endpoint\\
+       would cost \textasciitilde\$100+/month for\\
+       monthly-consumed scores.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════════════
+%  PART B — DEPLOYMENT & GOVERNANCE
+% ══════════════════════════════════════════════════════════════════════
+
+\section{B. Deployment \& Governance}
+
+% ── CI/CD Pipeline ───────────────────────────────────────────────────
+\begin{frame}{CI/CD Pipeline}
+  \begin{center}
+    \begin{tikzpicture}[
+      stage/.style={draw=mlblue, fill=mlblue!8, rounded corners=2pt,
+                    minimum height=0.8cm, minimum width=2cm,
+                    align=center, font=\scriptsize\bfseries, text=mlblue},
+      gate/.style={diamond, draw=awsorange, fill=awsorange!10,
+                   minimum width=1.2cm, minimum height=1.2cm,
+                   align=center, font=\scriptsize\bfseries, text=awsorange,
+                   inner sep=1pt},
+      fail/.style={draw=alertred, fill=alertred!10, rounded corners=2pt,
+                   minimum height=0.6cm, align=center,
+                   font=\scriptsize\bfseries, text=alertred},
+      arr/.style={-{Stealth[length=4pt]}, thick, gray},
+      node distance=0.2cm and 0.5cm
+    ]
+      \node[stage] (pr) {PR opened};
+      \node[stage, right=of pr] (ci) {CI: lint, test,\\schema checks};
+      \node[stage, right=of ci] (cd) {CD: deploy\\to staging};
+      \node[gate, right=of cd] (eg) {Eval\\gate};
+      \node[stage, right=of eg] (reg) {Registry:\\Pending};
+      \node[gate, right=of reg] (ha) {Human\\approval};
+      \node[stage, right=of ha] (prod) {Production};
+
+      \node[fail, below=0.4cm of eg] (f1) {FAIL: block};
+      \node[fail, below=0.4cm of ha] (f2) {Rejected};
+
+      \draw[arr] (pr) -- (ci);
+      \draw[arr] (ci) -- (cd);
+      \draw[arr] (cd) -- (eg);
+      \draw[arr] (eg) -- node[above, font=\tiny]{pass} (reg);
+      \draw[arr] (reg) -- (ha);
+      \draw[arr] (ha) -- node[above, font=\tiny]{approved} (prod);
+      \draw[arr, alertred] (eg) -- (f1);
+      \draw[arr, alertred] (ha) -- (f2);
+    \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.2cm}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{CI checks:}
+      \begin{itemize}
+        \item Linting (ruff)
+        \item Unit tests (pytest)
+        \item Schema contract tests
+        \item Build \texttt{.whl} package
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Evaluation gate:}
+      \begin{itemize}
+        \item PR-AUC within 0.005 of champion
+        \item Fairness metrics (FNR by gender/province)
+        \item Calibration check
+        \item 1,000-row integration test
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Environment Promotion ────────────────────────────────────────────
+\begin{frame}{Environment Promotion and Scoring Architecture}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Three-environment path:}
+      \vspace{0.3cm}
+      \begin{tikzpicture}[
+        env/.style={draw, rounded corners=3pt, minimum height=0.9cm,
+                    minimum width=3cm, align=center, font=\small\bfseries},
+        arr/.style={-{Stealth[length=5pt]}, thick, gray},
+        node distance=0.6cm
+      ]
+        \node[env, fill=mlblue!10, draw=mlblue, text=mlblue] (dev) {DEV};
+        \node[env, fill=awsorange!10, draw=awsorange, text=awsorange,
+              below=of dev] (stg) {STAGING};
+        \node[env, fill=passgreen!10, draw=passgreen, text=passgreen,
+              below=of stg] (prd) {PRODUCTION};
+
+        \draw[arr] (dev) -- node[right, font=\scriptsize]{automated tests} (stg);
+        \draw[arr] (stg) -- node[right, font=\scriptsize]{human approval} (prd);
+      \end{tikzpicture}
+
+      \vspace{0.3cm}
+      {\small Separate Fabric workspaces and AWS accounts per environment.
+       Nobody edits production directly.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Batch vs.\ Real-Time vs.\ Hybrid}
+      \vspace{0.2cm}
+      \begin{block}{Decision: Batch (Phase 1--2)}
+        Business consumes scores monthly.
+        A 24/7 endpoint wastes money for
+        monthly-consumed predictions.
+      \end{block}
+      \vspace{0.2cm}
+      \begin{block}{Phase 3: Hybrid (if needed)}
+        API Gateway + SageMaker endpoint for
+        ad-hoc scoring --- new joiners between
+        monthly runs, claims-triage integration.
+        Only if demand materialises.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Monitoring ───────────────────────────────────────────────────────
+\begin{frame}{Monitoring and Drift Detection}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{PSI-based drift thresholds:}
+      \vspace{0.2cm}
+
+      \begin{tikzpicture}[
+        band/.style={draw, rounded corners=2pt, minimum height=0.7cm,
+                     minimum width=4cm, align=center, font=\small\bfseries},
+        node distance=0.3cm
+      ]
+        \node[band, fill=passgreen!15, draw=passgreen, text=passgreen]
+          (ok) {PSI $<$ 0.1 --- No action};
+        \node[band, fill=gold!15, draw=gold, text=gold!60!black,
+              below=of ok]
+          (inv) {PSI 0.1--0.25 --- Investigate};
+        \node[band, fill=alertred!15, draw=alertred, text=alertred,
+              below=of inv]
+          (ret) {PSI $\geq$ 0.25 --- Retrain};
+      \end{tikzpicture}
+
+      \vspace{0.3cm}
+      \textbf{Retraining cadence:} quarterly, using
+      24 months of labelled data. Monthly retraining
+      would add noise --- disability claims have a
+      12-month outcome window.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{CloudWatch alarms (5):}
+      \begin{itemize}
+        \item Scoring job failure
+        \item Prediction distribution shift $>2\sigma$
+        \item Row count anomaly
+        \item Model Monitor violation
+        \item Missing S3 export file
+      \end{itemize}
+      \vspace{0.2cm}
+      \textbf{Data drift vs.\ concept drift:}
+      \begin{itemize}
+        \item Data drift: detected immediately (PSI)
+        \item Concept drift: detected after outcomes arrive (12 months)
+        \item PSI is the early warning; Brier score on live data confirms
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Step Functions Alert Pipeline ────────────────────────────────────
+\begin{frame}{Automated Alert Pipeline (Step Functions)}
+  \begin{center}
+    \begin{tikzpicture}[
+      box/.style={draw, rounded corners=2pt, minimum height=0.9cm,
+                  minimum width=2.3cm, align=center, font=\small\bfseries},
+      arr/.style={-{Stealth[length=4pt]}, thick},
+      node distance=0.4cm and 0.7cm
+    ]
+      \node[box, fill=pink!10, draw=pink, text=pink]
+        (cw) {CloudWatch\\Alarm fires};
+      \node[box, fill=pink!10, draw=pink, text=pink, right=of cw]
+        (eb) {EventBridge\\Rule};
+      \node[box, fill=pink!10, draw=pink, text=pink, right=of eb]
+        (sf) {Step Functions\\(parallel)};
+
+      \node[box, fill=awsorange!10, draw=awsorange, text=awsorange,
+            right=of sf, yshift=0.9cm]
+        (sns) {SNS $\to$ Email\\ML team + on-call};
+      \node[box, fill=mlblue!10, draw=mlblue, text=mlblue,
+            right=of sf]
+        (teams) {Lambda $\to$ Teams\\\#ml-alerts};
+      \node[box, fill=awsdark!10, draw=awsdark, text=awsdark,
+            right=of sf, yshift=-0.9cm]
+        (sn) {Lambda $\to$ ServiceNow\\P3 / P2 incident};
+
+      \draw[arr, pink] (cw) -- (eb);
+      \draw[arr, pink] (eb) -- (sf);
+      \draw[arr, awsorange] (sf) |- (sns);
+      \draw[arr, mlblue] (sf) -- (teams);
+      \draw[arr, awsdark] (sf) |- (sn);
+    \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.3cm}
+
+  \begin{exampleblock}{Key Point}
+    Nobody has to be watching a dashboard. The system detects the problem,
+    notifies the right people, and creates the incident ticket --- all
+    within seconds of an alarm firing.
+  \end{exampleblock}
+\end{frame}
+
+% ── MLOps & Governance ───────────────────────────────────────────────
+\begin{frame}{MLOps and Governance Evidence}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{MLOps elements:}
+      \begin{itemize}
+        \item \smark{Experiment tracking:} MLflow in Fabric --- hyperparameters, metrics, data version, seed
+        \item \smark{Model registry:} SageMaker --- versioned artifacts with approval gates
+        \item \smark{Data validation:} Medallion quality gates halt on anomalies
+        \item \smark{Monitoring:} PSI drift, CloudWatch alarms, Model Monitor
+        \item \smark{Retraining:} Quarterly scheduled + emergency on PSI $\geq$ 0.25
+        \item \smark{Rollback:} Reject in registry, revert \texttt{.whl}, re-score
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Governance evidence for audit:}
+      \begin{itemize}
+        \item Model card with performance metrics, fairness analysis, intended use, limitations
+        \item Full experiment history in MLflow
+        \item Registry approval trail (who, when, metrics at approval time)
+        \item Training data hash tied to each artifact
+        \item Gold layer time-travel for score reproducibility
+        \item Data quality dashboard showing gate pass/fail history
+        \item CI/CD pipeline logs (tests, schema checks)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════════════
+%  PART C — INCIDENT RESPONSE
+% ══════════════════════════════════════════════════════════════════════
+
+\section{C. Incident Response}
+
+% ── Scenario ─────────────────────────────────────────────────────────
+\begin{frame}{Incident Scenario}
+  \begin{alertblock}{Six months after deployment:}
+    \begin{itemize}
+      \item Prediction quality deteriorates
+      \item Claim incidence changes significantly
+      \item Business users challenge model outputs
+      \item No technical failures are detected
+    \end{itemize}
+  \end{alertblock}
+
+  \vspace{0.4cm}
+
+  \begin{exampleblock}{Automated detection has already fired}
+    Before anyone investigates manually, the Step Functions pipeline has
+    delivered an email, a Teams message, and a ServiceNow ticket to the
+    ML team. The investigation starts from a notification, not a dashboard.
+  \end{exampleblock}
+\end{frame}
+
+% ── 5-Step Investigation ─────────────────────────────────────────────
+\begin{frame}{5-Step Investigation Framework}
+  \begin{enumerate}
+    \item \textbf{\textcolor{alertred}{Quantify the symptom}}\\
+      {\small Pull prediction distributions from Gold for current and previous
+       5 months. Compare mean probability, risk band fractions, PSI.
+       Did output shift, or did actual claim rates move?}
+
+    \item \textbf{\textcolor{gold!70!black}{Check the data}}\\
+      {\small Schema changes in Lakehouse tables, missing value spikes,
+       format changes (``548 599'' $\to$ ``548599''), new categorical values,
+       population composition shifts.}
+
+    \item \textbf{\textcolor{mlblue}{Check the features}}\\
+      {\small Per-feature PSI or KS tests against training data.
+       Distinguish demographic shift from data corruption.}
+
+    \item \textbf{\textcolor{teal}{Check the model}}\\
+      {\small Re-score the original hold-out set. Verify registry version
+       matches Batch Transform. Check \texttt{.whl} version alignment.}
+
+    \item \textbf{\textcolor{silver}{Check upstream}}\\
+      {\small Contact the source-system team. Schema migration?
+       Field redefinition? Backfilled values?}
+  \end{enumerate}
+\end{frame}
+
+% ── Root Causes & Resolution ────────────────────────────────────────
+\begin{frame}{Root Causes and Resolution Strategy}
+  \begin{columns}[T]
+    \begin{column}{0.4\textwidth}
+      \textbf{Root causes (by frequency):}
+      \begin{enumerate}
+        \item Upstream data changes
+        \item Population drift
+        \item Concept drift
+        \item Feature pipeline version mismatch
+        \item Model artifact corruption
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \textbf{Resolution lanes:}
+      \vspace{0.2cm}
+
+      \begin{tikzpicture}[
+        lane/.style={draw, rounded corners=3pt, minimum height=1.6cm,
+                     minimum width=4.2cm, align=left, font=\scriptsize,
+                     inner sep=5pt, text width=3.8cm},
+        node distance=0.3cm
+      ]
+        \node[lane, fill=alertred!8, draw=alertred]
+          (im) {\textbf{\textcolor{alertred}{Immediate (24h)}}\\
+                Fix data issue, re-score\\
+                Roll back model if needed\\
+                Notify users of affected scores};
+        \node[lane, fill=gold!8, draw=gold, below=of im]
+          (st) {\textbf{\textcolor{gold!60!black}{Short-term (1--2 weeks)}}\\
+                Retrain on latest 24 months\\
+                Eval gate: PR-AUC vs champion\\
+                Add fallback for unseen categories};
+        \node[lane, fill=passgreen!8, draw=passgreen, below=of st]
+          (lt) {\textbf{\textcolor{passgreen}{Long-term prevention}}\\
+                Auto data-quality gates\\
+                Version-lock enforcement\\
+                Shadow scoring (challenger model)};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Consumers ────────────────────────────────────────────────────────
+\begin{frame}{Consumers and Reporting}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \textbf{Three Power BI dashboards:}
+      \vspace{0.2cm}
+      \begin{enumerate}
+        \item \textbf{Risk monitoring} (actuaries)\\
+          {\small Risk bands, trends, member-level probabilities,
+           confidence flags}
+        \item \textbf{Data quality} (ML/data engineering)\\
+          {\small PSI values, null rates, row counts,
+           pipeline execution status}
+        \item \textbf{Operational} (management)\\
+          {\small Model health, scoring adherence,
+           drift status --- no technical detail}
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{block}{Why Power BI?}
+        Actuaries already use it.\\
+        Licences already paid.\\
+        Switching BI tools gains zero ML benefit.
+      \end{block}
+      \vspace{0.3cm}
+      \begin{block}{Auditability}
+        Scores flow through the Gold layer ---
+        Delta time-travel lets you reproduce
+        any member's score from any month.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Summary ──────────────────────────────────────────────────────────
+\begin{frame}{Summary}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Key numbers:}
+      \begin{itemize}
+        \item 100,000 members scored monthly
+        \item 19 features, 3\% positive rate
+        \item Infrastructure: \textasciitilde\$15/month
+        \item Batch Transform: \textasciitilde\$5/month
+        \item PSI thresholds: 0.1 / 0.25
+        \item Eval gate: PR-AUC within 0.005
+        \item Retraining: quarterly, 24 months data
+        \item Data residency: \texttt{af-south-1}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Key decisions:}
+      \begin{itemize}
+        \item Hybrid Fabric + AWS --- keep data team, add ML serving
+        \item Batch scoring --- matches monthly business cadence
+        \item Logistic regression --- same PR-AUC as XGBoost, full interpretability
+        \item Medallion gates --- catch data issues before they reach models
+        \item Step Functions alerts --- automated detection, no dashboard watching
+        \item Three environments --- nobody edits production directly
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Q&A ──────────────────────────────────────────────────────────────
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{2cm}
+    {\Huge\bfseries\textcolor{awsdark}{Questions?}}\\[1cm]
+    {\large Thabang Baloyi}\\[0.3cm]
+    {\normalsize Momentum Corporate --- ML Engineer}
+  \end{center}
+\end{frame}
+
+\end{document}

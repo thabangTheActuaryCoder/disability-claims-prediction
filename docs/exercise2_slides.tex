@@ -1,0 +1,637 @@
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+% ── Theme ─────────────────────────────────────────────────────────────
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \hfill\insertframenumber/\inserttotalframenumber\hspace*{6pt}\vspace{4pt}}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+
+% ── Colours ───────────────────────────────────────────────────────────
+\definecolor{dataorange}{HTML}{E8590C}
+\definecolor{cleansilver}{HTML}{808080}
+\definecolor{featgold}{HTML}{DAA520}
+\definecolor{lrgreen}{HTML}{28A745}
+\definecolor{xgbblue}{HTML}{0078D4}
+\definecolor{dnnpurple}{HTML}{7C3AED}
+\definecolor{evalteal}{HTML}{01A88D}
+\definecolor{bizdark}{HTML}{232F3E}
+\definecolor{warnred}{HTML}{DC3545}
+\definecolor{fairpink}{HTML}{E7157B}
+
+\setbeamercolor{frametitle}{fg=white, bg=bizdark}
+\setbeamercolor{title}{fg=white, bg=bizdark}
+\setbeamercolor{structure}{fg=evalteal}
+\setbeamercolor{block title}{fg=white, bg=evalteal}
+\setbeamercolor{block body}{bg=evalteal!8}
+\setbeamercolor{block title alerted}{fg=white, bg=warnred}
+\setbeamercolor{block body alerted}{bg=warnred!8}
+\setbeamercolor{block title example}{fg=white, bg=lrgreen}
+\setbeamercolor{block body example}{bg=lrgreen!8}
+
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamerfont{title}{series=\bfseries, size=\Large}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, calc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+% ── Helpers ───────────────────────────────────────────────────────────
+\newcommand{\smark}[1]{\textcolor{evalteal}{\textbf{#1}}}
+
+% ══════════════════════════════════════════════════════════════════════
+\title{Predictive Modelling for\\Disability Claims}
+\subtitle{Exercise 2 --- Data Science Workflow, Model Comparison \& Business Application}
+\author{Thabang Baloyi}
+\institute{Momentum Corporate --- ML Engineer}
+\date{December 2026}
+
+\begin{document}
+
+% ── Title ─────────────────────────────────────────────────────────────
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ── Agenda ────────────────────────────────────────────────────────────
+\begin{frame}{Agenda}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{enumerate}
+        \item \textbf{\textcolor{dataorange}{Dataset \& Class Imbalance}}\\
+              {\small 100k records, 97/3 split, imbalance strategies}
+        \item \textbf{\textcolor{cleansilver}{Data Cleaning}}\\
+              {\small 5-step pipeline: salary, age, nulls, drops}
+        \item \textbf{\textcolor{featgold}{Feature Engineering}}\\
+              {\small 19 $\to$ 40 columns: numeric, one-hot, frequency}
+        \item \textbf{\textcolor{evalteal}{Model Training \& Comparison}}\\
+              {\small LR vs.\ XGBoost vs.\ DNN ensemble}
+        \item \textbf{\textcolor{evalteal}{Evaluation \& Interpretability}}\\
+              {\small ROC, PR-AUC, calibration, threshold selection}
+        \item \textbf{\textcolor{bizdark}{Business Application \& Fairness}}\\
+              {\small Risk tiering, POPIA, proxy discrimination}
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{block}{Key Facts}
+        \begin{tabular}{@{}ll@{}}
+          Records      & 100,000 \\
+          Raw columns  & 19 \\
+          Engineered   & $\sim$40 \\
+          Positive rate & 3\% \\
+          Winner       & Logistic Regression \\
+          ROC-AUC      & 0.6983 \\
+          PR-AUC       & 0.0906 \\
+        \end{tabular}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════════════
+%  DATASET & CLASS IMBALANCE
+% ══════════════════════════════════════════════════════════════════════
+
+\section{Dataset \& Class Imbalance}
+
+\begin{frame}{Dataset Overview}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{19 columns by type:}
+      \begin{itemize}
+        \item \textbf{8 numeric:} Age, Salary, Service\_Years,
+              Hospital\_Admissions, Chronic\_Conditions, BMI,
+              Exercise\_Frequency, Previous\_Sick\_Days
+        \item \textbf{7 categorical:} Gender, Smoker, Occupation\_Class,
+              Region, Marital\_Status, Employment\_Type, Insurance\_Plan
+        \item \textbf{1 high-cardinality:} Scheme\_Code ($\sim$200 levels)
+        \item \textbf{1 target:} Disability\_Flag
+        \item \textbf{2 dropped:} Feature\_Run\_Date, Member\_ID
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Class Imbalance: 97/3}
+        \begin{center}
+          \begin{tikzpicture}
+            % Stacked bar
+            \fill[lrgreen!20, draw=lrgreen, thick] (0,0) rectangle (5,0.6);
+            \fill[warnred!40, draw=warnred, thick] (0,0) rectangle (0.15,0.6);
+            \node[font=\scriptsize\bfseries] at (0.4,0.3) {\textcolor{warnred}{3\%}};
+            \node[font=\scriptsize\bfseries] at (3,0.3) {\textcolor{lrgreen}{97\% No claim}};
+          \end{tikzpicture}
+        \end{center}
+        32-to-1 ratio. A model predicting ``no claim''
+        for everyone scores 97\% accuracy and catches
+        \textbf{zero} actual claims.
+      \end{alertblock}
+      \vspace{0.2cm}
+      {\small Standard accuracy is meaningless.\\
+       All evaluation uses \textbf{PR-AUC} ---\\
+       measures minority-class performance directly.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Imbalance Strategies ─────────────────────────────────────────────
+\begin{frame}{Imbalance Handling --- Per-Model Strategies}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{exampleblock}{\textcolor{white}{Logistic Regression}}
+        \texttt{class\_weight='balanced'}
+        \vspace{0.2cm}
+
+        {\small Upweights minority-class samples
+         in the loss function. No resampling,
+         no data duplication --- the solver
+         handles it internally.}
+
+        \vspace{0.2cm}
+        {\footnotesize Reweighting fits naturally in a
+         convex optimiser.}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{\textcolor{white}{XGBoost}}
+        Depth-1 stumps, 1000 rounds, lr=0.02
+        \vspace{0.2cm}
+
+        {\small Stumps are inherently regularised.
+         Resist overfitting to the minority class
+         even without explicit resampling.
+         \texttt{scale\_pos\_weight=1}.}
+
+        \vspace{0.2cm}
+        {\footnotesize Regularisation through simplicity.}
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{\textcolor{white}{DNN Ensemble}}
+        RandomOverSampler (0.15)
+        \vspace{0.2cm}
+
+        {\small Oversample minority to 15\% of majority
+         size. 10 MLPClassifiers, predictions
+         averaged. Single epoch prevents overfitting
+         on synthetic samples.}
+
+        \vspace{0.2cm}
+        {\footnotesize Neural nets need explicit data augmentation.}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════════════
+%  DATA CLEANING
+% ══════════════════════════════════════════════════════════════════════
+
+\section{Data Cleaning}
+
+\begin{frame}{Data Cleaning Pipeline --- 5 Steps}
+  \begin{center}
+    \begin{tikzpicture}[
+      cleanstep/.style={draw=cleansilver, fill=cleansilver!8, rounded corners=2pt,
+                   minimum height=1cm, minimum width=2.1cm,
+                   align=center, font=\scriptsize\bfseries, text=cleansilver},
+      num/.style={circle, fill=cleansilver, text=white, font=\scriptsize\bfseries,
+                  inner sep=1.5pt},
+      arr/.style={-{Stealth[length=4pt]}, thick, cleansilver!60},
+      node distance=0.15cm and 0.35cm
+    ]
+      \node[cleanstep] (s1) {Salary\\string $\to$ numeric};
+      \node[num, above left=-0.1cm and -0.1cm of s1] {\small 1};
+      \node[cleanstep, right=of s1] (s2) {Age cap\\999 $\to$ 65};
+      \node[num, above left=-0.1cm and -0.1cm of s2] {\small 2};
+      \node[cleanstep, right=of s2] (s3) {Missing values\\median impute};
+      \node[num, above left=-0.1cm and -0.1cm of s3] {\small 3};
+      \node[cleanstep, right=of s3] (s4) {Drop\\Run\_Date};
+      \node[num, above left=-0.1cm and -0.1cm of s4] {\small 4};
+      \node[cleanstep, right=of s4] (s5) {Drop\\Member\_ID};
+      \node[num, above left=-0.1cm and -0.1cm of s5] {\small 5};
+
+      \draw[arr] (s1) -- (s2);
+      \draw[arr] (s2) -- (s3);
+      \draw[arr] (s3) -- (s4);
+      \draw[arr] (s4) -- (s5);
+    \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.3cm}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Step details:}
+      \begin{itemize}
+        \item \textbf{Salary:} ``548 599'' $\to$ 548599 (strip spaces, cast)
+        \item \textbf{Age:} 999 is a sentinel for unknown; cap at retirement age
+        \item \textbf{Nulls:} Service\_Years ($\sim$10k), Salary ($\sim$5k),
+              Hospital\_Admissions ($\sim$3k) --- median imputation
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Drops:}
+      \begin{itemize}
+        \item Feature\_Run\_Date: same value every row (zero variance)
+        \item Member\_ID: unique identifier (model would memorise, not learn)
+      \end{itemize}
+      \vspace{0.2cm}
+      \begin{exampleblock}{Post-cleaning quality}
+        0 nulls, Age 18--65, Salary numeric,\\
+        16 usable features carried forward.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════════════
+%  FEATURE ENGINEERING
+% ══════════════════════════════════════════════════════════════════════
+
+\section{Feature Engineering}
+
+\begin{frame}{Feature Engineering --- 19 to 40 Columns}
+  \begin{center}
+    \begin{tikzpicture}[
+      col/.style={draw, rounded corners=3pt, minimum height=1.3cm,
+                  minimum width=3cm, align=center, font=\small\bfseries},
+      merge/.style={draw=featgold, fill=featgold!15, rounded corners=3pt,
+                    minimum height=0.9cm, minimum width=5cm, align=center,
+                    font=\small\bfseries, text=featgold!60!black},
+      arr/.style={-{Stealth[length=4pt]}, thick, gray},
+      node distance=0.6cm
+    ]
+      \node[col, fill=dataorange!10, draw=dataorange, text=dataorange]
+        (num) {8 Numeric\\{\scriptsize passthrough}\\{\scriptsize (scale at model time)}};
+      \node[col, fill=featgold!10, draw=featgold, text=featgold!60!black,
+            right=1cm of num]
+        (cat) {7 Categorical\\{\scriptsize one-hot (drop\_first)}\\{\scriptsize $\to$ $\sim$31 dummies}};
+      \node[col, fill=featgold!10, draw=featgold, text=featgold!60!black,
+            right=1cm of cat]
+        (sch) {Scheme\_Code\\{\scriptsize $\sim$200 levels}\\{\scriptsize $\to$ frequency encode}};
+
+      \node[merge, below=0.8cm of cat] (mat) {Final Feature Matrix: $\sim$40 columns};
+
+      \draw[arr] (num) -- (mat);
+      \draw[arr] (cat) -- (mat);
+      \draw[arr] (sch) -- (mat);
+    \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.2cm}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Why frequency encoding for Scheme\_Code?}
+      \begin{itemize}
+        \item 200 one-hot columns $\to$ sparse, overfitting risk
+        \item Frequency captures common vs.\ rare schemes
+        \item Leakage-free (unlike target encoding)
+        \item New codes at inference get frequency 0
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Why \texttt{drop\_first=True}?}
+      \begin{itemize}
+        \item Avoids multicollinearity trap in LR
+        \item Reference category absorbed into intercept
+        \item No information loss --- $k-1$ dummies fully represent $k$ levels
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════════════
+%  MODEL TRAINING & COMPARISON
+% ══════════════════════════════════════════════════════════════════════
+
+\section{Model Training \& Comparison}
+
+\begin{frame}{Train/Test Split and Three Models}
+  \begin{center}
+    \begin{tikzpicture}
+      % Split bar
+      \fill[evalteal!20, draw=evalteal, thick] (0,0) rectangle (10,0.5);
+      \fill[evalteal!40, draw=evalteal, thick] (0,0) rectangle (8,0.5);
+      \node[font=\scriptsize\bfseries] at (4,0.25) {Train: 80,000 (80\%)};
+      \node[font=\scriptsize\bfseries] at (9,0.25) {Test: 20,000};
+      \node[font=\scriptsize, below] at (5,-0.05) {Stratified to preserve 3\% positive rate};
+    \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.2cm}
+
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{exampleblock}{\small\textcolor{white}{LR (Winner)}}
+        {\small
+        StandardScaler\\
+        \texttt{class\_weight='balanced'}\\
+        SAGA solver, 300 iter\\
+        L2 regularisation\\[0.2cm]
+        \textbf{ROC: 0.6983}\\
+        \textbf{PR-AUC: 0.0906}}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{\small\textcolor{white}{XGBoost}}
+        {\small
+        max\_depth=1 (stumps)\\
+        1000 rounds, lr=0.02\\
+        subsample=0.8\\
+        scale\_pos\_weight=1\\[0.2cm]
+        \textbf{ROC: 0.6958}\\
+        \textbf{PR-AUC: 0.0893}}
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{\small\textcolor{white}{DNN Ensemble}}
+        {\small
+        10 MLPClassifiers\\
+        256$\to$128$\to$64 ReLU\\
+        ROS (0.15), 1 epoch\\
+        Predictions averaged\\[0.2cm]
+        \textbf{ROC: 0.6886}\\
+        \textbf{PR-AUC: 0.0824}}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.2cm}
+  \centering{\small LR leads on both metrics. Gap vs.\ XGBoost is small
+   (0.0025 ROC, 0.0013 PR-AUC) but consistent across CV folds.}
+\end{frame}
+
+% ── Why LR Wins ──────────────────────────────────────────────────────
+\begin{frame}{Why Logistic Regression Wins}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Performance:}
+      \begin{itemize}
+        \item Highest ROC-AUC (0.6983) and PR-AUC (0.0906)
+        \item With 3\% base rate and 19 features, the signal is largely linear
+        \item More complex models add cost without measurable lift
+        \item Differences consistent across CV folds, not test-set noise
+      \end{itemize}
+
+      \vspace{0.3cm}
+      \textbf{Why XGBoost uses stumps:}
+      \begin{itemize}
+        \item Deeper trees overfit minority class
+        \item depth=6: train ROC $\sim$0.98, test $\sim$0.58
+        \item Stumps regularise through simplicity
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Interpretability:}
+      \begin{itemize}
+        \item Full coefficient-based explanations
+        \item Actuaries can see exactly which factors drive a risk score and by how much
+        \item Easier governance approval
+        \item Simpler to deploy and monitor
+      \end{itemize}
+
+      \vspace{0.3cm}
+      \begin{exampleblock}{Selection}
+        Same predictive performance.\\
+        Full interpretability.\\
+        Lower computational cost.\\
+        The choice is unambiguous.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════════════
+%  EVALUATION & INTERPRETABILITY
+% ══════════════════════════════════════════════════════════════════════
+
+\section{Evaluation \& Interpretability}
+
+\begin{frame}{Evaluation Metrics}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{ROC curves:}
+      \begin{itemize}
+        \item All three above diagonal baseline
+        \item LR's curve slightly outermost
+        \item Differences $<$ 0.01 AUC point
+        \item Discriminative ceiling is modest with 3\% prevalence and 40 features
+      \end{itemize}
+
+      \vspace{0.3cm}
+      \textbf{PR curves:}
+      \begin{itemize}
+        \item Random baseline at 0.03 (class prevalence)
+        \item All models achieve $\sim$0.08--0.09
+        \item $\sim$3$\times$ baseline --- meaningful for triage
+        \item Concentrates risk in top-scoring members
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Calibration:}
+      \begin{itemize}
+        \item Nearly all predictions cluster near zero
+        \item Reasonably calibrated in low-probability region
+        \item Noisy in sparse high-probability tail
+        \item Highest predicted probabilities barely reach 0.15
+      \end{itemize}
+
+      \vspace{0.3cm}
+      \textbf{Top 5 features (LR coefficient):}
+      \begin{enumerate}
+        \item Occupation\_Class
+        \item Previous\_Sick\_Days
+        \item Hospital\_Admissions
+        \item Chronic\_Conditions
+        \item Smoker
+      \end{enumerate}
+      {\small Consistent with actuarial domain knowledge.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Threshold Selection ──────────────────────────────────────────────
+\begin{frame}{Threshold Selection}
+  \begin{alertblock}{The default 0.5 threshold catches nothing}
+    With 3\% prevalence, the model never pushes predicted
+    probabilities above 0.5 for most members. The highest
+    predictions barely reach 0.15.
+  \end{alertblock}
+
+  \vspace{0.3cm}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Recommended range: 0.03 -- 0.10}
+
+      \vspace{0.2cm}
+      \begin{tikzpicture}[
+        band/.style={draw, rounded corners=2pt, minimum height=0.7cm,
+                     minimum width=4.5cm, align=center, font=\small\bfseries},
+        node distance=0.3cm
+      ]
+        \node[band, fill=warnred!15, draw=warnred, text=warnred]
+          (lo) {$t = 0.03$: high recall};
+        \node[band, fill=featgold!15, draw=featgold, text=featgold!60!black,
+              below=of lo]
+          (mid) {$t = 0.05$: balanced};
+        \node[band, fill=lrgreen!15, draw=lrgreen, text=lrgreen,
+              below=of mid]
+          (hi) {$t = 0.10$: high precision};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{The trade-off:}
+      \begin{itemize}
+        \item \textbf{Low threshold ($\sim$0.03):}\\
+              Catches more true claims but generates
+              more false positives --- higher investigation workload
+        \item \textbf{High threshold ($\sim$0.10):}\\
+              Fewer false alarms but misses some genuine claims
+        \item The right threshold depends on the
+              \textbf{cost of a missed claim vs.\ a wasted investigation}
+        \item This is a business decision, not a statistical one
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════════════
+%  BUSINESS APPLICATION & FAIRNESS
+% ══════════════════════════════════════════════════════════════════════
+
+\section{Business Application \& Fairness}
+
+\begin{frame}{Risk Tiering}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{tikzpicture}[
+        tier/.style={draw, rounded corners=3pt, minimum height=1.3cm,
+                     minimum width=5cm, align=left, font=\small,
+                     inner sep=6pt, text width=4.6cm},
+        node distance=0.3cm
+      ]
+        \node[tier, fill=warnred!10, draw=warnred]
+          (hi) {\textbf{\textcolor{warnred}{High Risk ($>$0.10)}}\\
+                {\scriptsize Senior analyst within 48h.
+                 Medical records upfront.
+                 $\sim$1--2\% of population.}};
+        \node[tier, fill=featgold!10, draw=featgold, below=of hi]
+          (md) {\textbf{\textcolor{featgold!60!black}{Medium Risk (0.03--0.10)}}\\
+                {\scriptsize Desktop review in 5--10 days.
+                 Additional docs if needed.
+                 $\sim$5--10\% of population.}};
+        \node[tier, fill=lrgreen!10, draw=lrgreen, below=of md]
+          (lo) {\textbf{\textcolor{lrgreen}{Low Risk ($<$0.03)}}\\
+                {\scriptsize Normal processing.
+                 Scores logged for audit.
+                 $\sim$88--94\% of population.}};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{How tiers translate to action:}
+      \begin{itemize}
+        \item \textbf{High:} immediate, senior resource, proactive evidence gathering
+        \item \textbf{Medium:} standard queue, light-touch review
+        \item \textbf{Low:} no intervention, but auditable
+      \end{itemize}
+
+      \vspace{0.3cm}
+      \begin{block}{Proportional allocation}
+        Limited investigation resources go where
+        the model concentrates risk. The 1--2\%
+        flagged as high risk gets the most attention;
+        the 90\%+ at low risk gets none.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Fairness ─────────────────────────────────────────────────────────
+\begin{frame}{Fairness Review}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Four fairness checks:}
+      \begin{enumerate}
+        \item \textbf{Demographic parity}\\
+              {\small Equal positive prediction rates across groups}
+        \item \textbf{Equal opportunity}\\
+              {\small Equal true positive rates across groups}
+        \item \textbf{Disparate impact ratio}\\
+              {\small Must be $\geq$ 0.80 (four-fifths rule)}
+        \item \textbf{POPIA compliance}\\
+              {\small Purpose limitation, data minimisation, accountability}
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Proxy Discrimination Warning}
+        \textbf{Occupation\_Class} is the strongest predictor,
+        but in South Africa occupation correlates with race,
+        gender, and socioeconomic status.
+
+        \vspace{0.2cm}
+        A model that predicts higher risk for certain occupations
+        may produce disparate impact across protected groups ---
+        even though the model never sees those attributes.
+      \end{alertblock}
+
+      \vspace{0.2cm}
+      \textbf{Mitigation:}
+      \begin{itemize}
+        \item Regular fairness audits by Gender, Region, Occupation
+        \item Human-in-the-loop for high-risk tier
+        \item Model card documenting known correlations
+        \item Recalibrate if subgroups show different error rates
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ══════════════════════════════════════════════════════════════════════
+%  SUMMARY
+% ══════════════════════════════════════════════════════════════════════
+
+\begin{frame}{Summary}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Key numbers:}
+      \begin{itemize}
+        \item 100,000 records, 19 $\to$ 40 features
+        \item 97/3 class split ($\sim$32:1 ratio)
+        \item LR: ROC 0.6983, PR-AUC 0.0906
+        \item XGB: ROC 0.6958, PR-AUC 0.0893
+        \item DNN: ROC 0.6886, PR-AUC 0.0824
+        \item Default $t=0.5$ catches nothing
+        \item Recommended $t$: 0.03--0.10
+        \item Top feature: Occupation\_Class
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Key decisions:}
+      \begin{itemize}
+        \item LR wins on metrics \textbf{and} interpretability
+        \item Threshold must be lowered from default
+        \item Risk tiering enables proportional resource allocation
+        \item Frequency encoding for high-cardinality features
+        \item Depth-1 stumps prevent XGBoost overfitting
+        \item Occupation\_Class needs fairness monitoring
+        \item Every prediction must be auditable (POPIA)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ── Q&A ──────────────────────────────────────────────────────────────
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{2cm}
+    {\Huge\bfseries\textcolor{bizdark}{Questions?}}\\[1cm]
+    {\large Thabang Baloyi}\\[0.3cm]
+    {\normalsize Momentum Corporate --- ML Engineer}
+  \end{center}
+\end{frame}
+
+\end{document}

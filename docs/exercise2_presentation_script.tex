@@ -1,0 +1,303 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[margin=2.5cm, headheight=14pt]{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{mdframed}
+\usepackage{setspace}
+
+% Colour definitions (matching Exercise 2 modelling diagram)
+\definecolor{dataorange}{HTML}{E8590C}
+\definecolor{cleansilver}{HTML}{808080}
+\definecolor{featgold}{HTML}{DAA520}
+\definecolor{lrgreen}{HTML}{28A745}
+\definecolor{xgbblue}{HTML}{0078D4}
+\definecolor{dnnpurple}{HTML}{7C3AED}
+\definecolor{evalteal}{HTML}{01A88D}
+\definecolor{bizdark}{HTML}{232F3E}
+\definecolor{warnred}{HTML}{DC3545}
+\definecolor{fairpink}{HTML}{E7157B}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=evalteal,
+    urlcolor=evalteal,
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Exercise 2 --- Draw.io Walkthrough Script}
+\lhead{Momentum Corporate}
+\rfoot{Page \thepage}
+
+\titleformat{\section}{\Large\bfseries\color{bizdark}}{}{0em}{}
+\titleformat{\subsection}{\large\bfseries\color{evalteal}}{}{0em}{}
+
+\mdfdefinestyle{tabnote}{
+    linecolor=evalteal, linewidth=1.5pt,
+    leftmargin=0pt, rightmargin=0pt,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    innertopmargin=6pt, innerbottommargin=6pt,
+    backgroundcolor=evalteal!5,
+}
+\mdfdefinestyle{transition}{
+    linecolor=featgold, linewidth=1pt,
+    leftmargin=20pt, rightmargin=20pt,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    innertopmargin=5pt, innerbottommargin=5pt,
+    backgroundcolor=featgold!5,
+}
+
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\onehalfspacing
+
+\begin{document}
+
+% ── Title page ───────────────────────────────────────────────────────────
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Huge\bfseries\color{bizdark} Presentation Script}\\[0.5cm]
+{\Large\color{evalteal} Draw.io Modelling Pipeline Walkthrough}\\[1.5cm]
+{\large Predictive Modelling for Disability Claims}\\[0.3cm]
+{\large Exercise 2 --- Data Science Workflow, Model Comparison \& Business Application}\\[2cm]
+{\large Thabang Baloyi}\\[0.2cm]
+{\normalsize Momentum Corporate --- ML Engineer Role}\\[0.2cm]
+{\normalsize December 2026}\\[3cm]
+\textit{Speaker notes for presenting the 7-tab draw.io diagram.\\
+Intended delivery: 10--15 minutes.}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 1 --- Overview}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 1 --- ``Overview'' in draw.io. The full left-to-right pipeline with six numbered steps and the Business Application box at the bottom.
+\end{mdframed}
+
+\bigskip
+
+This tab gives the end-to-end view of the modelling work. Six stages, left to right, each feeding into the next.
+
+We start with 100,000 disability insurance records and 19 raw columns. The dataset came from Momentum's policy administration and claims systems --- demographic information, employment details, health indicators, and one binary target: whether a member filed a disability claim.
+
+The cleaning stage deals with the messiness you'd expect from administrative data. Salary values stored as strings with embedded spaces, age fields containing the sentinel value 999, and roughly 18,000 missing values scattered across three columns. After cleaning we drop two useless columns --- a constant date field and the member identifier --- leaving 16 usable features.
+
+Feature engineering then expands those 16 into roughly 40 model-ready columns. Seven categorical variables become about 31 one-hot dummies, one high-cardinality feature gets frequency-encoded, and the eight numeric columns pass through as-is with scaling applied at model time.
+
+Three models were trained and compared: logistic regression, XGBoost with depth-1 stumps, and a 10-member DNN ensemble. All three produce similar discriminative performance --- the differences sit within a hundredth of an AUC point --- but logistic regression edges out on both ROC-AUC and PR-AUC while offering full coefficient interpretability. That made the selection straightforward.
+
+The dashed box at the bottom previews the business application: risk tiering members into high, medium, and low bands; calibrating the classification threshold away from the default 0.5 (which catches nothing with a 3\% base rate); and running fairness checks before any of this reaches production.
+
+Three callout boxes at the bottom flag the most important context: severe class imbalance at 97/3, the winning model and its justification, and the top predictive features.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} Before getting into the modelling, it's worth understanding the dataset and why standard approaches fail on it.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 2 --- Dataset \& Class Imbalance}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 2 --- ``Dataset \& Class Imbalance''. The dataset summary on the left and the class distribution with per-model imbalance strategies on the right.
+\end{mdframed}
+
+\bigskip
+
+The left panel inventories the 19 columns by type. Eight numeric features cover things like age, salary, service years, hospital admissions, chronic conditions, BMI, and exercise frequency. Seven categorical features capture gender, smoker status, occupation class, region, marital status, employment type, and insurance plan. Then there's Scheme\_Code with roughly 200 unique levels --- too many for one-hot encoding without blowing up the feature space --- plus the binary target Disability\_Flag, and two columns we drop outright.
+
+The right panel is where the real constraint lives. The class distribution is 97\% negative, 3\% positive. That is a 32-to-1 ratio. If you train a model that predicts ``no disability'' for every single member, you get 97\% accuracy and catch zero actual claims. Standard accuracy is meaningless here, which is why I evaluated on PR-AUC throughout --- it directly measures performance on the minority class.
+
+The three boxes at the bottom show how each model handles the imbalance, and the strategies differ substantially. Logistic regression uses \texttt{class\_weight='balanced'}, which upweights minority-class samples in the loss function automatically. No resampling, no data duplication --- the solver handles it internally. XGBoost takes a different route: depth-1 decision stumps with 1,000 boosting rounds and a low learning rate of 0.02. Stumps are inherently regularised, so they resist overfitting to the minority class even without explicit resampling. The DNN ensemble uses \texttt{RandomOverSampler} with a sampling strategy of 0.15, oversampling the minority class to 15\% of the majority size before training each of the 10 MLPClassifiers.
+
+Each strategy reflects the model's architecture. Reweighting works naturally in a convex optimiser like logistic regression. Stumps regularise through simplicity. Neural networks need explicit data augmentation because they will memorise rare examples if the training set is severely skewed.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} With the dataset understood, let me walk through what the cleaning pipeline actually does to the raw data.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 3 --- Data Cleaning Pipeline}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 3 --- ``Data Cleaning Pipeline''. The five-step horizontal flow from raw dataset to cleaned dataset, with the quality-check bar and detail boxes below.
+\end{mdframed}
+
+\bigskip
+
+Five cleaning steps run sequentially, and the order matters because some steps depend on earlier ones.
+
+Step one converts salary from string to numeric. The source system stores salary as text with embedded spaces --- ``548 599'' instead of 548599. That needs stripping and casting to float before any downstream computation can work. It seems trivial, but if you skip it, the StandardScaler crashes or silently treats the column as categorical.
+
+Step two caps the age field. Some records contain Age = 999, which is a sentinel value from the source system meaning ``unknown'' or ``not supplied.'' Rather than imputing, I cap at 65 --- typical retirement age in the South African insurance context. Leaving 999 in the data would drag the mean and standard deviation of the age feature into nonsensical territory and distort any model that uses it.
+
+Step three handles missing values across three columns. Service\_Years has roughly 10,000 nulls, Salary about 5,000, and Hospital\_Admissions around 3,000. All three are imputed with the median, chosen over the mean because median is robust to the skewed distributions these fields exhibit. Total imputed values: about 18,000 across a 100,000-record dataset.
+
+Steps four and five drop columns. Feature\_Run\_Date contains the same value for every row --- zero variance, no predictive signal. Member\_ID is a unique identifier that would cause the model to memorise individual members rather than learning generalisable patterns. Both get removed.
+
+The green quality-check bar at the bottom confirms the post-cleaning state: zero nulls remaining, age constrained to 18--65, salary fully numeric, and 16 usable features carried forward into feature engineering.
+
+The detail boxes below expand on each step with before-and-after examples and the rationale behind each decision. These are there for anyone reviewing the diagram who wants to verify the logic without reading the notebook.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} Cleaning gets us to 16 columns. Feature engineering expands that to 40.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 4 --- Feature Engineering}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 4 --- ``Feature Engineering''. The three columns converging into the final feature matrix, with the proportional bar at the bottom.
+\end{mdframed}
+
+\bigskip
+
+Three processing paths run in parallel, one for each feature type, and they converge into a single feature matrix.
+
+The left column handles the eight numeric features. These pass through without transformation at this stage. StandardScaler --- zero mean, unit variance --- gets applied at model training time, and only for logistic regression. XGBoost and the DNN don't need it because tree splits are invariant to monotonic transformations, and the DNN preprocesses internally. Keeping scaling out of the feature matrix means the same matrix serves all three models without branching the pipeline.
+
+The centre column handles the seven standard categorical features. Each gets one-hot encoded using \texttt{pd.get\_dummies} with \texttt{drop\_first=True}. Dropping the first category avoids the multicollinearity trap in logistic regression --- the reference category's effect gets absorbed into the intercept. Gender produces 1 dummy, Smoker produces 1, Region produces 3, Marital\_Status produces 3, Employment\_Type produces 2, Insurance\_Plan produces 2, and Occupation\_Class produces roughly 19. That gives about 31 dummy columns total.
+
+The right column handles Scheme\_Code, which is the high-cardinality outlier at around 200 unique levels. One-hot encoding it would add 200 sparse columns, most of which would have near-zero variance and risk overfitting. Instead, I use frequency encoding: each level is replaced by its proportion in the training set. A scheme code that appears in 5\% of training records gets the value 0.05. This compresses 200 levels into a single continuous column while preserving the signal that some schemes are common and others rare.
+
+The converging arrows feed into the gold box: approximately 40 columns in the final feature matrix. The proportional bar below it visualises the composition --- 8 numeric columns (20\%), about 31 one-hot dummies (77.5\%), and 1 frequency-encoded column (2.5\%). The categorical features dominate the feature space, which partly explains why Occupation\_Class ends up as the most influential predictor.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} With the features ready, here's how the three models were trained and compared.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 5 --- Model Training \& Comparison}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 5 --- ``Model Training \& Comparison''. The train/test split bar, three model columns, and comparison summary row.
+\end{mdframed}
+
+\bigskip
+
+The split bar at the top shows the data partition: 80,000 records for training, 20,000 for testing, stratified to preserve the 3\% positive rate in both sets. Stratification matters here because random splitting could easily produce a test set with 2\% or 4\% positives, which would make metric comparisons between experiments unreliable.
+
+Each model gets its own column, and I'll walk through them left to right.
+
+Logistic regression sits in the green column. The pipeline applies StandardScaler, sets \texttt{class\_weight='balanced'}, uses the SAGA solver with 300 maximum iterations, and L2 regularisation. SAGA handles both L1 and L2 and scales well to large datasets --- important because even though 80,000 rows isn't big data, with 40 features and balanced class weights, convergence can be slow with less efficient solvers. The result: ROC-AUC of 0.6983 and PR-AUC of 0.0906.
+
+XGBoost sits in the blue column. The key design choice is \texttt{max\_depth=1} --- decision stumps. Each tree makes a single split, and 1,000 of these weak learners are ensembled with a learning rate of 0.02 and 80\% row subsampling per round. Stumps sound overly simple, but with a 3\% positive rate they perform remarkably well. Deeper trees tend to overfit the minority class by finding spurious feature combinations. The result: ROC-AUC of 0.6958 and PR-AUC of 0.0893.
+
+The DNN ensemble sits in the purple column. Ten MLPClassifier instances with 256-128-64 architecture and ReLU activations. Each classifier trains on data resampled with \texttt{RandomOverSampler(sampling\_strategy=0.15)}, and predictions are averaged across the ensemble. The single-epoch training is deliberate --- with an oversampled dataset and a simple architecture, additional epochs lead to overfitting on the synthetic minority samples. The result: ROC-AUC of 0.6886 and PR-AUC of 0.0824.
+
+The comparison summary at the bottom puts all three side by side. LR leads on both metrics. The gap versus XGBoost is small --- 0.0025 on ROC-AUC, 0.0013 on PR-AUC --- but it's consistent across cross-validation folds, not just a single test-set fluke. The DNN trails by roughly a full percentage point. Combined with LR's coefficient interpretability, stability, and lower computational cost, the selection is unambiguous.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} Raw AUC numbers only tell part of the story. Let me show the evaluation in more detail.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 6 --- Evaluation \& Interpretability}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 6 --- ``Evaluation \& Interpretability''. The four evaluation panels (ROC, PR, calibration, feature importance) and the threshold selection section on the right.
+\end{mdframed}
+
+\bigskip
+
+This tab is a grid of evaluation artefacts, each revealing something different about model behaviour.
+
+Top-left: the ROC curves. All three models sit above the diagonal random baseline, with LR's green curve slightly outermost. The important observation is that the differences between models are small --- less than a hundredth of an AUC point. With 3\% prevalence and 40 features, the discriminative ceiling for these models is modest. Throwing a more complex model at this problem does not buy much lift.
+
+Top-right: the precision-recall curves. This is the more informative evaluation for imbalanced data. The random baseline sits at 0.03 --- the class prevalence. All three models achieve PR-AUC around 0.08--0.09, roughly three times the baseline. That may look low in absolute terms, but it's actually meaningful. It says the model concentrates risk in the top-scoring members at a rate substantially above chance. For a triage system, that's the threshold that matters.
+
+Mid-left: the calibration curve for LR. With a 3\% base rate, nearly all predicted probabilities cluster near zero. The model is reasonably well-calibrated in the low-probability region where most members sit, but calibration becomes noisy in the sparse high-probability tail. This directly motivates the threshold discussion on the right --- you cannot rely on ``probability above 0.5 means positive'' when the highest predicted probabilities barely reach 0.15.
+
+Mid-right: the top five features by absolute LR coefficient magnitude. Occupation\_Class leads, followed by Previous\_Sick\_Days, Hospital\_Admissions, Chronic\_Conditions, and Smoker. The fact that occupation-related features dominate is consistent with actuarial domain knowledge --- certain occupations carry higher disability risk due to physical demands or workplace hazards. But it also raises a fairness concern I'll address in the next tab.
+
+The right panel covers threshold selection, which is arguably the most important practical decision. The default threshold of 0.5 catches virtually no positive cases because, with 3\% prevalence, the model never pushes predicted probabilities that high for most members. The recommended range is 0.03 to 0.10, chosen to align with the class prevalence. The decision diamond illustrates the trade-off: a low threshold around 0.03 maximises recall --- you catch more true claims but generate more false positives, increasing investigation workload. A higher threshold around 0.10 improves precision at the cost of missing some claims. The right threshold depends on the relative cost of a missed claim versus a wasted investigation, which is a business decision rather than a statistical one.
+
+\begin{mdframed}[style=transition]
+\textit{Transition:} The last tab bridges from model outputs to business operations and addresses fairness.
+\end{mdframed}
+
+% ═══════════════════════════════════════════════════════════════════════
+\section{Tab 7 --- Business Application \& Fairness}
+% ═══════════════════════════════════════════════════════════════════════
+
+\begin{mdframed}[style=tabnote]
+\textbf{Show:} Tab 7 --- ``Business Application \& Fairness''. Risk tiering on the left, fairness review on the right, key takeaways spanning the bottom.
+\end{mdframed}
+
+\bigskip
+
+The left panel translates model outputs into operational tiers.
+
+High risk --- predicted probability above 0.10 --- gets flagged for immediate investigation. These members go to a senior claims analyst within 48 hours, with medical records requested upfront. The expected volume is small, maybe 1--2\% of the population, so the workload is manageable even with false positives in the mix.
+
+Medium risk --- probability between 0.03 and 0.10 --- enters a standard review queue. A claims analyst conducts a desktop review within 5--10 business days, requesting additional documentation only if something looks off. This tier covers maybe 5--10\% of members.
+
+Low risk --- below 0.03 --- gets processed normally with no additional intervention. This is the majority of the population, 88--94\% of members. Their model scores are still logged for audit and quality-assurance sampling, but the claims team doesn't take action on them.
+
+The right panel addresses fairness, and this is where things get sensitive. Four checks are outlined: demographic parity (are positive prediction rates similar across groups), equal opportunity (are true positive rates equal), disparate impact ratio (should be at least 0.80 under the four-fifths rule), and POPIA compliance covering purpose limitation, data minimisation, and accountability.
+
+The red warning box highlights the central concern. Occupation\_Class is the strongest predictor, but in the South African context, occupation correlates heavily with race, gender, and socioeconomic status. A model that predicts higher disability risk for certain occupations may inadvertently produce disparate impact across protected groups, even though the model never sees those protected attributes directly. This is proxy discrimination --- technically legal features producing discriminatory outcomes.
+
+Mitigation requires ongoing work: regular fairness audits slicing predictions by Gender, Region, and Occupation; human-in-the-loop review for the high-risk tier; model cards that document known limitations and correlations; and periodic recalibration if certain subgroups show systematically different error rates.
+
+The key takeaways box at the bottom ties everything together in six points. LR wins on metrics and interpretability. The threshold must be lowered. Risk tiering enables proportional resource allocation. Occupation\_Class needs fairness monitoring. Quarterly retraining matches the claims outcome window. And every prediction must be auditable under POPIA.
+
+That covers all seven tabs --- the full data science workflow from raw data through to business deployment and fairness considerations.
+
+% ═══════════════════════════════════════════════════════════════════════
+\newpage
+\section*{Quick Reference}
+% ═══════════════════════════════════════════════════════════════════════
+
+\subsection*{Key Numbers to Remember}
+\begin{itemize}[leftmargin=1.5em]
+  \item 100,000 records, 19 raw columns, 40 engineered features
+  \item Class distribution: 97\% negative, 3\% positive (\textasciitilde32:1 ratio)
+  \item Missing values imputed: \textasciitilde10k (Service\_Years), \textasciitilde5k (Salary), \textasciitilde3k (Hospital\_Admissions)
+  \item Three models compared: LR, XGBoost (depth-1 stumps), DNN (10-member ensemble)
+  \item LR results: ROC-AUC 0.6983, PR-AUC 0.0906
+  \item XGBoost results: ROC-AUC 0.6958, PR-AUC 0.0893
+  \item DNN results: ROC-AUC 0.6886, PR-AUC 0.0824
+  \item Default threshold 0.50 catches nothing; recommended range 0.03--0.10
+  \item Top features: Occupation\_Class, Previous\_Sick\_Days, Hospital\_Admissions, Chronic\_Conditions, Smoker
+  \item Risk tiers: High ($>$0.10), Medium (0.03--0.10), Low ($<$0.03)
+\end{itemize}
+
+\subsection*{Common Questions \& Answers}
+\begin{description}[style=nextline, leftmargin=1.5em]
+  \item[Why logistic regression over XGBoost or the DNN?]
+    LR achieved the highest ROC-AUC (0.6983) and PR-AUC (0.0906). With a 3\% base rate and largely linear signal, more complex models add computational cost without measurable lift. LR also provides coefficient-based explanations that actuaries can review and challenge directly.
+
+  \item[Why is PR-AUC so low --- is the model useless?]
+    With 3\% prevalence, the random baseline for PR-AUC is 0.03. The model achieves 0.09, roughly three times baseline. In absolute terms that looks modest, but it means the model concentrates risk effectively enough to support a triage system. The goal isn't perfect prediction --- it's directing limited investigation resources toward the highest-risk members.
+
+  \item[Why depth-1 stumps for XGBoost instead of deeper trees?]
+    Deeper trees overfit the minority class by memorising spurious feature interactions. With 3\% positives and 40 features, the risk of overfitting grows rapidly with tree depth. Stumps regularise naturally, and 1,000 of them ensembled with a low learning rate achieve comparable performance without the overfitting risk.
+
+  \item[Why frequency encoding for Scheme\_Code instead of target encoding?]
+    Target encoding leaks label information into the feature, requiring careful cross-validation folds to avoid overfitting. Frequency encoding is simpler, leakage-free, and captures the intuition that common schemes behave differently from rare ones. With 200 levels the information loss from dropping level identity is offset by reduced dimensionality.
+
+  \item[Isn't using Occupation\_Class discriminatory?]
+    Possibly, and that's precisely why the fairness review is part of the pipeline. Occupation\_Class carries genuine actuarial signal --- physical occupations do have higher disability incidence. But in South Africa, occupation correlates with race and gender. The recommended approach is to use it (omitting a strong predictor degrades the model for everyone) while monitoring for disparate impact and adjusting thresholds per subgroup if necessary.
+
+  \item[Why not use SMOTE instead of RandomOverSampler for the DNN?]
+    SMOTE generates synthetic examples by interpolating between neighbours, which can produce unrealistic feature combinations when features are a mix of one-hot dummies and continuous variables. \texttt{RandomOverSampler} duplicates real records, avoiding synthetic artefacts. With a 10-member ensemble averaging predictions, the variance introduced by duplication is controlled.
+
+  \item[How would you handle new Scheme\_Codes that appear after training?]
+    Frequency encoding handles this naturally. A new scheme code not seen in training gets a frequency of zero (or a small default). The model treats it as a rare scheme, which is a reasonable prior. No pipeline crash, no silent miscoding.
+\end{description}
+
+\end{document}

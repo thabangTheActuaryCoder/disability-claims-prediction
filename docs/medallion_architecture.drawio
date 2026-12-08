@@ -1,30 +1,24 @@
-<mxfile host="Electron" agent="Claude" pages="9">
+<mxfile host="Electron" agent="Claude" pages="10">
   <diagram id="overview" name="High-Level Architecture">
-    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+    <mxGraphModel dx="2022" dy="1070" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="ov-title" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=20;fontStyle=1;fontColor=#1a1a1a;" value="Disability Claim Prediction — Hybrid Architecture" vertex="1">
+        <mxCell id="ov-title" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=20;fontStyle=1;fontColor=#1a1a1a;" value="Momentum Corporate — Hybrid Architecture" vertex="1">
           <mxGeometry height="30" width="800" x="400" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="ov-sub" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#888888;" value="Microsoft Fabric (data platform)  ·  AWS af-south-1 (ML serving)  ·  Monthly Batch Scoring" vertex="1">
-          <mxGeometry height="20" width="800" x="400" y="50" as="geometry" />
+        <mxCell id="ov-sub" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#888888;" value="Microsoft Fabric (data platform)  ·  AWS af-south-1 (ML serving + pricing)  ·  Disability Claims Scoring  ·  Group Life Pricing" vertex="1">
+          <mxGeometry height="20" width="900" x="350" y="50" as="geometry" />
         </mxCell>
-
-        <!-- FABRIC GROUP -->
         <mxCell id="ov-gfab" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#E8590C;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=13;fontColor=#E8590C;spacingTop=5;spacingLeft=12;" value="Microsoft Fabric — Azure South Africa North" vertex="1">
           <mxGeometry height="420" width="680" x="40" y="80" as="geometry" />
         </mxCell>
-
-        <!-- Source Systems -->
         <mxCell id="ov-src" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#CCCCCC;fontSize=10;fontStyle=1;verticalAlign=top;spacingTop=3;" value="Source Systems" vertex="1">
           <mxGeometry height="120" width="130" x="70" y="130" as="geometry" />
         </mxCell>
         <mxCell id="ov-src-t" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=9;fontColor=#666666;" value="Policy Admin DB&#xa;Claims System&#xa;HR / Occupation" vertex="1">
           <mxGeometry height="50" width="120" x="75" y="175" as="geometry" />
         </mxCell>
-
-        <!-- Fabric Lakehouse -->
         <mxCell id="ov-c1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8590C;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="1" vertex="1">
           <mxGeometry height="24" width="24" x="278" y="118" as="geometry" />
         </mxCell>
@@ -34,8 +28,6 @@
         <mxCell id="ov-fab-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="Fabric Lakehouse&#xa;(OneLake)" vertex="1">
           <mxGeometry height="30" width="120" x="230" y="195" as="geometry" />
         </mxCell>
-
-        <!-- Medallion layers under Fabric -->
         <mxCell id="ov-medal" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#CCCCCC;strokeWidth=1;arcSize=6;verticalAlign=top;fontStyle=1;fontSize=10;fontColor=#666666;spacingTop=2;spacingLeft=6;dashed=1;" value="Medallion Layers" vertex="1">
           <mxGeometry height="90" width="600" x="70" y="240" as="geometry" />
         </mxCell>
@@ -48,42 +40,34 @@
         <mxCell id="ov-go" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFD700;fillOpacity=15;strokeColor=#DAA520;fontSize=10;fontStyle=1;fontColor=#B8860B;" value="GOLD&#xa;Feature vectors" vertex="1">
           <mxGeometry height="50" width="130" x="460" y="265" as="geometry" />
         </mxCell>
-        <mxCell id="ov-em1" edge="1" parent="1" source="ov-br" target="ov-si" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#CD7F32;endArrow=block;endFill=1;">
+        <mxCell id="ov-em1" edge="1" parent="1" source="ov-br" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#CD7F32;endArrow=block;endFill=1;" target="ov-si">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ov-em2" edge="1" parent="1" source="ov-si" target="ov-go" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#808080;endArrow=block;endFill=1;">
+        <mxCell id="ov-em2" edge="1" parent="1" source="ov-si" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#808080;endArrow=block;endFill=1;" target="ov-go">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <!-- Spark Notebooks -->
         <mxCell id="ov-c2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8590C;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="2" vertex="1">
           <mxGeometry height="24" width="24" x="118" y="345" as="geometry" />
         </mxCell>
         <mxCell id="ov-spark" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#7C3AED;fillOpacity=10;strokeColor=#7C3AED;fontSize=10;fontStyle=1;fontColor=#7C3AED;" value="Spark Notebooks&#xa;Feature Engineering" vertex="1">
           <mxGeometry height="50" width="150" x="70" y="370" as="geometry" />
         </mxCell>
-
-        <!-- Data Factory -->
         <mxCell id="ov-c3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8590C;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="3" vertex="1">
           <mxGeometry height="24" width="24" x="338" y="345" as="geometry" />
         </mxCell>
-        <mxCell id="ov-df" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#0078D4;fillOpacity=10;strokeColor=#0078D4;fontSize=10;fontStyle=1;fontColor=#0078D4;" value="Data Factory&#xa;S3 Connector" vertex="1">
+        <mxCell id="ov-df" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#0078D4;fillOpacity=10;strokeColor=#0078D4;fontSize=10;fontStyle=1;fontColor=#0078D4;" value="Data Pipeline&#xa;S3 Connector" vertex="1">
           <mxGeometry height="50" width="150" x="280" y="370" as="geometry" />
         </mxCell>
-
-        <!-- Power BI -->
         <mxCell id="ov-pbi" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%23F2C811%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%2226%22%20width%3D%226%22%20height%3D%2214%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%2220%22%20width%3D%226%22%20height%3D%2220%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3Crect%20x%3D%2229%22%20y%3D%2214%22%20width%3D%226%22%20height%3D%2226%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
           <mxGeometry height="40" width="40" x="530" y="375" as="geometry" />
         </mxCell>
         <mxCell id="ov-pbi-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="Power BI&#xa;Dashboards" vertex="1">
           <mxGeometry height="30" width="100" x="500" y="420" as="geometry" />
         </mxCell>
-
-        <!-- Arrows within Fabric -->
-        <mxCell id="ov-esrc" edge="1" parent="1" source="ov-src" target="ov-fab" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+        <mxCell id="ov-esrc" edge="1" parent="1" source="ov-src" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;" target="ov-fab">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ov-efab-spark" edge="1" parent="1" source="ov-go" target="ov-spark" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+        <mxCell id="ov-efab-spark" edge="1" parent="1" source="ov-go" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;" target="ov-spark">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="525" y="340" />
@@ -91,16 +75,12 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="ov-espark-df" edge="1" parent="1" source="ov-spark" target="ov-df" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+        <mxCell id="ov-espark-df" edge="1" parent="1" source="ov-spark" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;" target="ov-df">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <!-- AWS GROUP -->
         <mxCell id="ov-gaws" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#232F3E;strokeWidth=2;arcSize=4;verticalAlign=top;fontStyle=1;fontSize=13;fontColor=#232F3E;spacingTop=5;spacingLeft=12;" value="AWS — af-south-1 (Cape Town)" vertex="1">
           <mxGeometry height="420" width="820" x="760" y="80" as="geometry" />
         </mxCell>
-
-        <!-- S3 -->
         <mxCell id="ov-c4" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#232F3E;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="4" vertex="1">
           <mxGeometry height="24" width="24" x="828" y="118" as="geometry" />
         </mxCell>
@@ -110,8 +90,6 @@
         <mxCell id="ov-s3-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="Amazon S3&#xa;Features + Scores" vertex="1">
           <mxGeometry height="30" width="120" x="780" y="195" as="geometry" />
         </mxCell>
-
-        <!-- SageMaker Batch Transform -->
         <mxCell id="ov-c5" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#232F3E;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="5" vertex="1">
           <mxGeometry height="24" width="24" x="1008" y="118" as="geometry" />
         </mxCell>
@@ -121,8 +99,6 @@
         <mxCell id="ov-bt-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="SageMaker&#xa;Batch Transform" vertex="1">
           <mxGeometry height="30" width="120" x="960" y="195" as="geometry" />
         </mxCell>
-
-        <!-- Model Registry -->
         <mxCell id="ov-c6" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#232F3E;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;aspect=fixed;" value="6" vertex="1">
           <mxGeometry height="24" width="24" x="1188" y="118" as="geometry" />
         </mxCell>
@@ -132,49 +108,37 @@
         <mxCell id="ov-mr-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="SageMaker&#xa;Model Registry" vertex="1">
           <mxGeometry height="30" width="120" x="1140" y="195" as="geometry" />
         </mxCell>
-
-        <!-- Model Monitor -->
         <mxCell id="ov-mm" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" value="" vertex="1">
           <mxGeometry height="44" width="44" x="998" y="260" as="geometry" />
         </mxCell>
         <mxCell id="ov-mm-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="Model Monitor&#xa;Drift Detection" vertex="1">
           <mxGeometry height="30" width="120" x="960" y="310" as="geometry" />
         </mxCell>
-
-        <!-- CloudWatch -->
         <mxCell id="ov-cw" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;labelBackgroundColor=none;" value="" vertex="1">
           <mxGeometry height="44" width="44" x="818" y="260" as="geometry" />
         </mxCell>
         <mxCell id="ov-cw-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="CloudWatch&#xa;Metrics + Alarms" vertex="1">
           <mxGeometry height="30" width="120" x="780" y="310" as="geometry" />
         </mxCell>
-
-        <!-- IAM -->
         <mxCell id="ov-iam" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.identity_and_access_management;labelBackgroundColor=none;" value="" vertex="1">
           <mxGeometry height="40" width="40" x="1180" y="265" as="geometry" />
         </mxCell>
         <mxCell id="ov-iam-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="IAM&#xa;Least Privilege" vertex="1">
           <mxGeometry height="30" width="100" x="1150" y="310" as="geometry" />
         </mxCell>
-
-        <!-- KMS -->
         <mxCell id="ov-kms" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.key_management_service;labelBackgroundColor=none;" value="" vertex="1">
           <mxGeometry height="40" width="40" x="1340" y="265" as="geometry" />
         </mxCell>
         <mxCell id="ov-kms-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="KMS&#xa;Encryption" vertex="1">
           <mxGeometry height="30" width="100" x="1310" y="310" as="geometry" />
         </mxCell>
-
-        <!-- API Gateway (Phase 3) -->
         <mxCell id="ov-apigw" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;labelBackgroundColor=none;" value="" vertex="1">
           <mxGeometry height="40" width="40" x="1340" y="150" as="geometry" />
         </mxCell>
         <mxCell id="ov-apigw-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#888888;fontStyle=3;" value="API Gateway&#xa;(Phase 3)" vertex="1">
           <mxGeometry height="30" width="100" x="1310" y="195" as="geometry" />
         </mxCell>
-
-        <!-- Cross-cloud arrow: Data Factory → S3 -->
-        <mxCell id="ov-ecross" edge="1" parent="1" source="ov-df" target="ov-s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#CC0000;endArrow=block;endFill=1;dashed=1;dashPattern=8 4;">
+        <mxCell id="ov-ecross" edge="1" parent="1" source="ov-df" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2.5;strokeColor=#CC0000;endArrow=block;endFill=1;dashed=1;dashPattern=8 4;" target="ov-s3">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="740" y="395" />
@@ -185,23 +149,19 @@
         <mxCell id="ov-ecross-l" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=9;fontColor=#CC0000;fontStyle=3;rotation=-90;" value="Monthly Parquet&#xa;(TLS 1.2)" vertex="1">
           <mxGeometry height="30" width="100" x="690" y="265" as="geometry" />
         </mxCell>
-
-        <!-- AWS internal arrows -->
-        <mxCell id="ov-es3bt" edge="1" parent="1" source="ov-s3" target="ov-bt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+        <mxCell id="ov-es3bt" edge="1" parent="1" source="ov-s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;" target="ov-bt">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ov-ebtmr" edge="1" parent="1" source="ov-bt" target="ov-mr" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+        <mxCell id="ov-ebtmr" edge="1" parent="1" source="ov-bt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;" target="ov-mr">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ov-ebtmm" edge="1" parent="1" source="ov-bt" target="ov-mm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+        <mxCell id="ov-ebtmm" edge="1" parent="1" source="ov-bt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;" target="ov-mm">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ov-emmcw" edge="1" parent="1" source="ov-mm" target="ov-cw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+        <mxCell id="ov-emmcw" edge="1" parent="1" source="ov-mm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;" target="ov-cw">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <!-- Scores back: S3 → Power BI (via Fabric) -->
-        <mxCell id="ov-eback" edge="1" parent="1" source="ov-s3" target="ov-pbi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#3F8624;endArrow=block;endFill=1;dashed=1;dashPattern=6 3;">
+        <mxCell id="ov-eback" edge="1" parent="1" source="ov-s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#3F8624;endArrow=block;endFill=1;dashed=1;dashPattern=6 3;" target="ov-pbi">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="840" y="460" />
@@ -212,20 +172,19 @@
         <mxCell id="ov-eback-l" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=9;fontColor=#3F8624;fontStyle=2;" value="Scores → Gold layer → Power BI" vertex="1">
           <mxGeometry height="16" width="200" x="590" y="460" as="geometry" />
         </mxCell>
-
-        <!-- Annotations -->
-        <mxCell id="ov-n1" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=9;fontColor=#888888;fontStyle=2;" value="① Ingest raw data into Bronze (append-only, Delta format)&#xa;② Feature engineering in Spark → Gold layer&#xa;③ Data Factory exports Parquet to S3 (monthly, TLS 1.2)&#xa;④ S3 stores features (input) and scores (output)&#xa;⑤ Batch Transform scores 100k members (~minutes)&#xa;⑥ Model Registry governs approval lifecycle" vertex="1">
+        <mxCell id="ov-n1" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=9;fontColor=#888888;fontStyle=2;" value="① Ingest raw data into Bronze (append-only, Delta format)&#xa;② Feature engineering in Spark → Gold layer&#xa;③ Data Pipeline exports Parquet to S3 (monthly, TLS 1.2)&#xa;④ S3 stores features (input) and scores (output)&#xa;⑤ Batch Transform scores 100k members (~minutes)&#xa;⑥ Model Registry governs approval lifecycle" vertex="1">
           <mxGeometry height="90" width="380" x="790" y="380" as="geometry" />
         </mxCell>
-
-        <!-- VPC note -->
         <mxCell id="ov-vpc" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F0F0F0;strokeColor=#CCCCCC;strokeWidth=1;fontSize=9;fontColor=#666666;dashed=1;dashPattern=4 4;" value="VPC — no internet gateway&#xa;S3 via VPC endpoint&#xa;SSE-KMS encryption at rest" vertex="1">
           <mxGeometry height="50" width="180" x="1370" y="380" as="geometry" />
+        </mxCell>
+        <!-- Pricing Pipeline cross-reference -->
+        <mxCell id="ov-pricing-ref" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;strokeColor=#7B1FA2;strokeWidth=1.5;fontSize=9;fontStyle=0;fontColor=#4A148C;align=left;spacingLeft=8;spacingTop=4;" value="Also in this AWS region:&#xa;Group Life Pricing Pipeline (Tab 10)&#xa;• EventBridge → Step Functions → Glue (batch)&#xa;• API Gateway → Lambda (real-time quotes)&#xa;• Rate table validation with senior approval&#xa;• LLM-powered document ingestion (Bedrock)&#xa;Same S3, CloudWatch, IAM, and KMS" vertex="1">
+          <mxGeometry height="105" width="260" x="40" y="520" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
-
   <diagram id="medallion" name="Medallion Data Layers">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
@@ -234,7 +193,6 @@
         <mxCell id="md-h" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#E8590C;strokeColor=none;fontColor=#FFFFFF;fontSize=16;fontStyle=1;verticalAlign=middle;align=center;" value="MEDALLION DATA LAYERS — FABRIC LAKEHOUSE" vertex="1">
           <mxGeometry height="40" width="1500" x="50" y="20" as="geometry" />
         </mxCell>
-
         <!-- Source Systems -->
         <mxCell id="md-src" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#CCCCCC;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=4;" value="Source Systems" vertex="1">
           <mxGeometry height="140" width="160" x="50" y="120" as="geometry" />
@@ -242,7 +200,6 @@
         <mxCell id="md-src-t" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#666666;" value="• Policy administration&#xa;• Claims system&#xa;• HR / occupation data&#xa;• Member demographics" vertex="1">
           <mxGeometry height="70" width="150" x="55" y="165" as="geometry" />
         </mxCell>
-
         <!-- Bronze -->
         <mxCell id="md-br" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#CD7F32;fillOpacity=12;strokeColor=#CD7F32;strokeWidth=2;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=4;fontColor=#CD7F32;" value="BRONZE — Raw Zone" vertex="1">
           <mxGeometry height="140" width="250" x="310" y="120" as="geometry" />
@@ -250,7 +207,6 @@
         <mxCell id="md-br-t" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#666666;" value="• Faithful copy of source&#xa;• Delta format, append-only&#xa;• Time-travel for audit&#xa;• No transforms applied" vertex="1">
           <mxGeometry height="70" width="230" x="320" y="168" as="geometry" />
         </mxCell>
-
         <!-- Silver -->
         <mxCell id="md-si" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#C0C0C0;fillOpacity=12;strokeColor=#808080;strokeWidth=2;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=4;fontColor=#808080;" value="SILVER — Cleaned Zone" vertex="1">
           <mxGeometry height="140" width="250" x="660" y="120" as="geometry" />
@@ -258,7 +214,6 @@
         <mxCell id="md-si-t" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#666666;" value="• Type casting, null handling&#xa;• Dedup on policy key&#xa;• Outlier caps (Salary)&#xa;• Schema validation passed" vertex="1">
           <mxGeometry height="70" width="230" x="670" y="168" as="geometry" />
         </mxCell>
-
         <!-- Gold -->
         <mxCell id="md-go" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFD700;fillOpacity=12;strokeColor=#DAA520;strokeWidth=2;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=4;fontColor=#B8860B;" value="GOLD — Feature Zone" vertex="1">
           <mxGeometry height="140" width="250" x="1010" y="120" as="geometry" />
@@ -266,7 +221,6 @@
         <mxCell id="md-go-t" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#666666;" value="• Frequency encoding&#xa;• One-hot, scaling&#xa;• Model-ready vectors&#xa;• Scores written back here" vertex="1">
           <mxGeometry height="70" width="230" x="1020" y="168" as="geometry" />
         </mxCell>
-
         <!-- Arrows -->
         <mxCell id="md-e1" edge="1" parent="1" source="md-src" target="md-br" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#CD7F32;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
@@ -286,12 +240,10 @@
         <mxCell id="md-e3-l" parent="1" style="edgeLabel;html=0;align=center;verticalAlign=middle;fontSize=9;fontColor=#DAA520;fontStyle=1;" value="Engineer" vertex="1" connectable="0">
           <mxGeometry x="960" y="183" as="geometry" />
         </mxCell>
-
         <!-- Quality Gates -->
         <mxCell id="md-gh" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontStyle=1;fontColor=#CC0000;" value="Quality Gates" vertex="1">
           <mxGeometry height="30" width="200" x="690" y="300" as="geometry" />
         </mxCell>
-
         <mxCell id="md-g1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#CD7F32;fillOpacity=8;strokeColor=#CD7F32;strokeWidth=1.5;fontSize=10;fontColor=#CD7F32;fontStyle=0;" value="✓ Schema matches source&#xa;✓ Row-count delta &lt; 20%&#xa;✓ No PII leakage" vertex="1">
           <mxGeometry height="70" width="200" x="335" y="340" as="geometry" />
         </mxCell>
@@ -301,7 +253,6 @@
         <mxCell id="md-g3" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFD700;fillOpacity=8;strokeColor=#DAA520;strokeWidth=1.5;fontSize=10;fontColor=#B8860B;fontStyle=0;" value="✓ Feature count matches&#xa;✓ No NaN / Inf values&#xa;✓ Distribution within bounds" vertex="1">
           <mxGeometry height="70" width="200" x="1035" y="340" as="geometry" />
         </mxCell>
-
         <!-- Dashed lines from layers to gates -->
         <mxCell id="md-dg1" edge="1" parent="1" source="md-br" target="md-g1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1;strokeColor=#CD7F32;endArrow=none;dashed=1;dashPattern=4 4;">
           <mxGeometry relative="1" as="geometry" />
@@ -312,7 +263,6 @@
         <mxCell id="md-dg3" edge="1" parent="1" source="md-go" target="md-g3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1;strokeColor=#DAA520;endArrow=none;dashed=1;dashPattern=4 4;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
         <!-- Consumers -->
         <mxCell id="md-cons-h" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontStyle=1;fontColor=#232F3E;" value="Consumers" vertex="1">
           <mxGeometry height="30" width="200" x="690" y="455" as="geometry" />
@@ -348,7 +298,6 @@
       </root>
     </mxGraphModel>
   </diagram>
-
   <diagram id="scoring-pipeline" name="Monthly Scoring Pipeline">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
@@ -357,13 +306,12 @@
         <mxCell id="sp-h" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#232F3E;strokeColor=none;fontColor=#FFFFFF;fontSize=16;fontStyle=1;verticalAlign=middle;align=center;" value="MONTHLY SCORING PIPELINE — END-TO-END FLOW" vertex="1">
           <mxGeometry height="40" width="1500" x="50" y="20" as="geometry" />
         </mxCell>
-
         <!-- Step 1 -->
         <mxCell id="sp-s1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#E8590C;fillOpacity=10;strokeColor=#E8590C;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#E8590C;" value="① Fabric Notebook&#xa;runs feature engineering&#xa;on Silver → Gold" vertex="1">
           <mxGeometry height="80" width="200" x="50" y="120" as="geometry" />
         </mxCell>
         <!-- Step 2 -->
-        <mxCell id="sp-s2" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#0078D4;fillOpacity=10;strokeColor=#0078D4;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#0078D4;" value="② Data Factory&#xa;exports Gold Parquet&#xa;to S3 via connector" vertex="1">
+        <mxCell id="sp-s2" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#0078D4;fillOpacity=10;strokeColor=#0078D4;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#0078D4;" value="② Data Pipeline&#xa;exports Gold Parquet&#xa;to S3 via connector" vertex="1">
           <mxGeometry height="80" width="200" x="310" y="120" as="geometry" />
         </mxCell>
         <!-- Step 3 -->
@@ -382,7 +330,6 @@
         <mxCell id="sp-s6" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#E8590C;fillOpacity=10;strokeColor=#E8590C;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#E8590C;" value="⑥ Scores ingested&#xa;back to Fabric Gold&#xa;layer (Delta table)" vertex="1">
           <mxGeometry height="80" width="200" x="1350" y="120" as="geometry" />
         </mxCell>
-
         <!-- Arrows -->
         <mxCell id="sp-e1" edge="1" parent="1" source="sp-s1" target="sp-s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#999999;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
@@ -399,9 +346,8 @@
         <mxCell id="sp-e5" edge="1" parent="1" source="sp-s5" target="sp-s6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#999999;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
         <!-- Second row: monitoring + consumers -->
-        <mxCell id="sp-m1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#01A88D;fillOpacity=10;strokeColor=#01A88D;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#01A88D;" value="Model Monitor&#xa;compares month's data&#xa;against training baseline" vertex="1">
+        <mxCell id="sp-m1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#01A88D;fillOpacity=10;strokeColor=#01A88D;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#01A88D;" value="Model Monitor&#xa;compares month&#39;s data&#xa;against training baseline" vertex="1">
           <mxGeometry height="70" width="200" x="830" y="280" as="geometry" />
         </mxCell>
         <mxCell id="sp-m2" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#E7157B;fillOpacity=10;strokeColor=#E7157B;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#E7157B;" value="CloudWatch&#xa;logs metrics, triggers&#xa;alarms if PSI ≥ 0.25" vertex="1">
@@ -413,7 +359,6 @@
         <mxCell id="sp-em2" edge="1" parent="1" source="sp-m1" target="sp-m2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#E7157B;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
         <!-- Consumer row -->
         <mxCell id="sp-ch" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" value="Consumers" vertex="1">
           <mxGeometry height="25" width="200" x="690" y="420" as="geometry" />
@@ -438,7 +383,6 @@
       </root>
     </mxGraphModel>
   </diagram>
-
   <diagram id="ml-platform" name="ML Platform (SageMaker)">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
@@ -447,7 +391,6 @@
         <mxCell id="ml-h" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#01A88D;strokeColor=none;fontColor=#FFFFFF;fontSize=16;fontStyle=1;verticalAlign=middle;align=center;" value="ML PLATFORM — SAGEMAKER (af-south-1)" vertex="1">
           <mxGeometry height="40" width="1500" x="50" y="20" as="geometry" />
         </mxCell>
-
         <!-- S3 Input -->
         <mxCell id="ml-s3in" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;" value="" vertex="1">
           <mxGeometry height="48" width="48" x="80" y="140" as="geometry" />
@@ -455,7 +398,6 @@
         <mxCell id="ml-s3in-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="S3 — Features&#xa;(input Parquet)" vertex="1">
           <mxGeometry height="30" width="120" x="44" y="195" as="geometry" />
         </mxCell>
-
         <!-- Batch Transform -->
         <mxCell id="ml-bt" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" value="" vertex="1">
           <mxGeometry height="48" width="48" x="320" y="140" as="geometry" />
@@ -466,7 +408,6 @@
         <mxCell id="ml-bt-n" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=9;fontColor=#888888;fontStyle=2;" value="~$5/mo · runs for minutes&#xa;Spins up, scores, shuts down" vertex="1">
           <mxGeometry height="30" width="200" x="280" y="225" as="geometry" />
         </mxCell>
-
         <!-- S3 Output -->
         <mxCell id="ml-s3out" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelBackgroundColor=none;" value="" vertex="1">
           <mxGeometry height="48" width="48" x="560" y="140" as="geometry" />
@@ -474,7 +415,6 @@
         <mxCell id="ml-s3out-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="S3 — Scores&#xa;(output Parquet)" vertex="1">
           <mxGeometry height="30" width="120" x="524" y="195" as="geometry" />
         </mxCell>
-
         <!-- Model Registry -->
         <mxCell id="ml-reg" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" value="" vertex="1">
           <mxGeometry height="48" width="48" x="320" y="340" as="geometry" />
@@ -482,7 +422,6 @@
         <mxCell id="ml-reg-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="Model Registry" vertex="1">
           <mxGeometry height="20" width="120" x="284" y="395" as="geometry" />
         </mxCell>
-
         <!-- Lifecycle states -->
         <mxCell id="ml-st1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF3CD;strokeColor=#DAA520;fontSize=10;fontStyle=1;fontColor=#856404;" value="Pending&#xa;Approval" vertex="1">
           <mxGeometry height="45" width="100" x="530" y="310" as="geometry" />
@@ -496,7 +435,6 @@
         <mxCell id="ml-st4" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#E2E3E5;strokeColor=#6C757D;fontSize=10;fontStyle=1;fontColor=#383D41;" value="Archived" vertex="1">
           <mxGeometry height="45" width="100" x="850" y="310" as="geometry" />
         </mxCell>
-
         <!-- Lifecycle arrows -->
         <mxCell id="ml-ereg" edge="1" parent="1" source="ml-reg" target="ml-st1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DAA520;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
@@ -516,7 +454,6 @@
         <mxCell id="ml-est24-l" parent="1" style="edgeLabel;html=0;align=center;verticalAlign=middle;fontSize=8;fontColor=#6C757D;" value="Superseded" vertex="1" connectable="0">
           <mxGeometry x="820" y="300" as="geometry" />
         </mxCell>
-
         <!-- Model Monitor -->
         <mxCell id="ml-mon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" value="" vertex="1">
           <mxGeometry height="48" width="48" x="80" y="340" as="geometry" />
@@ -524,7 +461,6 @@
         <mxCell id="ml-mon-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontColor=#232F3E;fontStyle=1;" value="Model Monitor&#xa;Monthly baseline check" vertex="1">
           <mxGeometry height="30" width="140" x="34" y="395" as="geometry" />
         </mxCell>
-
         <!-- Arrows -->
         <mxCell id="ml-e1" edge="1" parent="1" source="ml-s3in" target="ml-bt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#999999;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
@@ -543,7 +479,6 @@
             </Array>
           </mxGeometry>
         </mxCell>
-
         <!-- PSI thresholds -->
         <mxCell id="ml-psi" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#CCCCCC;fontSize=10;fontColor=#666666;" value="PSI Thresholds:&#xa;&lt; 0.1  →  No action&#xa;0.1–0.25  →  Investigate&#xa;≥ 0.25  →  Retrain" vertex="1">
           <mxGeometry height="75" width="170" x="30" y="450" as="geometry" />
@@ -551,7 +486,6 @@
       </root>
     </mxGraphModel>
   </diagram>
-
   <diagram id="cicd" name="CI/CD &amp; Environment Promotion">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
@@ -560,7 +494,6 @@
         <mxCell id="ci-h" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#0078D4;strokeColor=none;fontColor=#FFFFFF;fontSize=16;fontStyle=1;verticalAlign=middle;align=center;" value="CI/CD PIPELINE — AZURE DEVOPS" vertex="1">
           <mxGeometry height="40" width="1500" x="50" y="20" as="geometry" />
         </mxCell>
-
         <!-- Pipeline steps -->
         <mxCell id="ci-s1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#0078D4;fillOpacity=10;strokeColor=#0078D4;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#0078D4;" value="Azure DevOps&#xa;Pipeline Trigger" vertex="1">
           <mxGeometry height="60" width="140" x="50" y="100" as="geometry" />
@@ -586,7 +519,6 @@
         <mxCell id="ci-s8" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#DC3545;fillOpacity=10;strokeColor=#DC3545;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#DC3545;" value="Manual Approval&#xa;(DS lead + actuary)" vertex="1">
           <mxGeometry height="60" width="150" x="1400" y="100" as="geometry" />
         </mxCell>
-
         <!-- Pipeline arrows -->
         <mxCell id="ci-e1" edge="1" parent="1" source="ci-s1" target="ci-s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
@@ -612,7 +544,6 @@
         <mxCell id="ci-e7" edge="1" parent="1" source="ci-s7" target="ci-s8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
         <!-- Fail path -->
         <mxCell id="ci-fail" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F8D7DA;strokeColor=#DC3545;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#DC3545;" value="FAIL — Block deploy&#xa;Notify team" vertex="1">
           <mxGeometry height="50" width="160" x="1000" y="210" as="geometry" />
@@ -623,7 +554,6 @@
         <mxCell id="ci-efail-l" parent="1" style="edgeLabel;html=0;align=center;verticalAlign=middle;fontSize=8;fontColor=#DC3545;" value="FAIL" vertex="1" connectable="0">
           <mxGeometry x="1050" y="192" as="geometry" />
         </mxCell>
-
         <!-- Environment Promotion -->
         <mxCell id="ci-env-h" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=14;fontStyle=1;fontColor=#232F3E;" value="Environment Promotion" vertex="1">
           <mxGeometry height="30" width="300" x="640" y="320" as="geometry" />
@@ -649,10 +579,62 @@
         <mxCell id="ci-estg-l" parent="1" style="edgeLabel;html=0;align=center;verticalAlign=middle;fontSize=9;fontColor=#666666;" value="Human approval" vertex="1" connectable="0">
           <mxGeometry x="780" y="405" as="geometry" />
         </mxCell>
+        <!-- Pricing Pipeline CI/CD Track -->
+        <mxCell id="ci-pp-h" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#7B1FA2;strokeColor=none;fontColor=#FFFFFF;fontSize=14;fontStyle=1;verticalAlign=middle;align=center;" value="PRICING PIPELINE DEPLOYMENT" vertex="1">
+          <mxGeometry height="35" width="1500" x="50" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#0078D4;fillOpacity=10;strokeColor=#0078D4;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#0078D4;" value="Azure DevOps&#xa;Pipeline Trigger" vertex="1">
+          <mxGeometry height="55" width="130" x="50" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s2" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#24292E;fillOpacity=10;strokeColor=#24292E;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#24292E;" value="Lint + Tests&#xa;(pricing.py)" vertex="1">
+          <mxGeometry height="55" width="130" x="220" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s3" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#24292E;fillOpacity=10;strokeColor=#24292E;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#24292E;" value="Excel reconciliation&#xa;test (12 cases)" vertex="1">
+          <mxGeometry height="55" width="140" x="390" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s4" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ED7100;fillOpacity=10;strokeColor=#ED7100;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#ED7100;" value="Deploy Lambda&#xa;(quote + validation)" vertex="1">
+          <mxGeometry height="55" width="140" x="570" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s5" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#8C4FFF;fillOpacity=10;strokeColor=#8C4FFF;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#8C4FFF;" value="Deploy Glue Job&#xa;(batch pricing)" vertex="1">
+          <mxGeometry height="55" width="140" x="750" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s6" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#DAA520;fillOpacity=10;strokeColor=#DAA520;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#DAA520;" value="Smoke test&#xa;(staging batch run)" vertex="1">
+          <mxGeometry height="55" width="140" x="930" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s7" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#28A745;fillOpacity=10;strokeColor=#28A745;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#28A745;" value="Promote to&#xa;Production" vertex="1">
+          <mxGeometry height="55" width="130" x="1110" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-s8" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#DC3545;fillOpacity=10;strokeColor=#DC3545;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#DC3545;" value="Manual Approval&#xa;(senior)" vertex="1">
+          <mxGeometry height="55" width="130" x="1280" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e1" edge="1" parent="1" source="ci-pp-s1" target="ci-pp-s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e2" edge="1" parent="1" source="ci-pp-s2" target="ci-pp-s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e3" edge="1" parent="1" source="ci-pp-s3" target="ci-pp-s4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e4" edge="1" parent="1" source="ci-pp-s4" target="ci-pp-s5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e5" edge="1" parent="1" source="ci-pp-s5" target="ci-pp-s6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e6" edge="1" parent="1" source="ci-pp-s6" target="ci-pp-s7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#28A745;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-pp-e7" edge="1" parent="1" source="ci-pp-s7" target="ci-pp-s8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Shared module note -->
+        <mxCell id="ci-pp-note" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;strokeColor=#7B1FA2;strokeWidth=1;fontSize=9;fontStyle=0;fontColor=#4A148C;align=left;spacingLeft=6;spacingTop=3;" value="pricing.py is deployed to both Lambda and Glue as --extra-py-files (Glue) and zip bundle (Lambda). Same module, same formula, same reconciliation tests." vertex="1">
+          <mxGeometry height="35" width="420" x="50" y="635" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
-
   <diagram id="monitoring" name="Monitoring &amp; Drift Detection">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
@@ -661,7 +643,6 @@
         <mxCell id="mo-h" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#E7157B;strokeColor=none;fontColor=#FFFFFF;fontSize=16;fontStyle=1;verticalAlign=middle;align=center;" value="MONITORING &amp; DRIFT DETECTION" vertex="1">
           <mxGeometry height="40" width="1500" x="50" y="20" as="geometry" />
         </mxCell>
-
         <!-- Model Monitor -->
         <mxCell id="mo-mm" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;labelBackgroundColor=none;" value="" vertex="1">
           <mxGeometry height="48" width="48" x="100" y="120" as="geometry" />
@@ -672,12 +653,10 @@
         <mxCell id="mo-mm-t" parent="1" style="text;html=0;align=left;verticalAlign=top;resizable=0;points=[];fontSize=9;fontColor=#666666;" value="Monthly baseline comparison&#xa;against training data distribution" vertex="1">
           <mxGeometry height="30" width="200" x="24" y="195" as="geometry" />
         </mxCell>
-
         <!-- PSI Check -->
         <mxCell id="mo-psi" parent="1" style="rhombus;whiteSpace=wrap;html=0;fillColor=#FFF3CD;strokeColor=#DAA520;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#856404;" value="PSI&#xa;Check" vertex="1">
           <mxGeometry height="80" width="100" x="350" y="110" as="geometry" />
         </mxCell>
-
         <!-- Three outcomes -->
         <mxCell id="mo-ok" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D4EDDA;strokeColor=#28A745;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#155724;" value="PSI &lt; 0.1&#xa;No Action" vertex="1">
           <mxGeometry height="50" width="130" x="560" y="90" as="geometry" />
@@ -688,7 +667,6 @@
         <mxCell id="mo-ret" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F8D7DA;strokeColor=#DC3545;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#721C24;" value="PSI ≥ 0.25&#xa;Retrain" vertex="1">
           <mxGeometry height="50" width="130" x="560" y="230" as="geometry" />
         </mxCell>
-
         <!-- PSI arrows -->
         <mxCell id="mo-emm" edge="1" parent="1" source="mo-mm" target="mo-psi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#999999;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
@@ -702,7 +680,6 @@
         <mxCell id="mo-eret" edge="1" parent="1" source="mo-psi" target="mo-ret" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DC3545;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
         <!-- CloudWatch -->
         <mxCell id="mo-cw" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;labelBackgroundColor=none;" value="" vertex="1">
           <mxGeometry height="48" width="48" x="100" y="370" as="geometry" />
@@ -710,7 +687,6 @@
         <mxCell id="mo-cw-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=11;fontColor=#232F3E;fontStyle=1;" value="Amazon CloudWatch" vertex="1">
           <mxGeometry height="20" width="180" x="34" y="425" as="geometry" />
         </mxCell>
-
         <!-- CloudWatch metrics -->
         <mxCell id="mo-cwm" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#CCCCCC;fontSize=10;fontColor=#666666;align=left;spacingLeft=8;" value="Custom metrics:&#xa;• Mean predicted probability&#xa;• Prediction count per run&#xa;• Feature null rates&#xa;• Scoring job duration&#xa;&#xa;Alarms (5 total):&#xa;• Scoring job failure&#xa;• Distribution shift &gt; 2σ&#xa;• Row count anomaly&#xa;• Model Monitor violation&#xa;• S3 export missing" vertex="1">
           <mxGeometry height="180" width="220" x="310" y="340" as="geometry" />
@@ -718,7 +694,6 @@
         <mxCell id="mo-ecw" edge="1" parent="1" source="mo-cw" target="mo-cwm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
         <!-- Retrain cycle -->
         <mxCell id="mo-cyc-h" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" value="Retrain Cycle" vertex="1">
           <mxGeometry height="25" width="200" x="800" y="100" as="geometry" />
@@ -747,10 +722,29 @@
         <mxCell id="mo-ecyc4" edge="1" parent="1" source="mo-cyc3" target="mo-cyc4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#28A745;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <!-- Pricing Pipeline Monitoring -->
+        <mxCell id="mo-pp-h" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#7B1FA2;" value="Pricing Pipeline Monitoring" vertex="1">
+          <mxGeometry height="25" width="250" x="1050" y="100" as="geometry" />
+        </mxCell>
+        <!-- Glue batch metrics -->
+        <mxCell id="mo-pp-glue" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#8C4FFF;strokeWidth=1.5;fontSize=9;fontColor=#333333;align=left;spacingLeft=8;spacingTop=4;fontStyle=0;" value="Glue Batch Job:&#xa;• Job success/failure status&#xa;• Execution duration&#xa;• Policy count (OK vs ERROR)&#xa;• Manifest error_count trend&#xa;• S3 output file size" vertex="1">
+          <mxGeometry height="100" width="190" x="1000" y="130" as="geometry" />
+        </mxCell>
+        <!-- Lambda real-time metrics -->
+        <mxCell id="mo-pp-lambda" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#ED7100;strokeWidth=1.5;fontSize=9;fontColor=#333333;align=left;spacingLeft=8;spacingTop=4;fontStyle=0;" value="Lambda (Real-Time Quote):&#xa;• Invocation count&#xa;• p50 / p99 latency&#xa;• Error rate&#xa;• Cache hit ratio&#xa;• Rate table staleness" vertex="1">
+          <mxGeometry height="100" width="190" x="1220" y="130" as="geometry" />
+        </mxCell>
+        <!-- Rate validation metrics -->
+        <mxCell id="mo-pp-val" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#E7157B;strokeWidth=1.5;fontSize=9;fontColor=#333333;align=left;spacingLeft=8;spacingTop=4;fontStyle=0;" value="Rate Table Validation:&#xa;• Uploads per week&#xa;• Validation pass/fail ratio&#xa;• Avg time to senior approval&#xa;• Rejection reasons breakdown" vertex="1">
+          <mxGeometry height="90" width="190" x="1000" y="250" as="geometry" />
+        </mxCell>
+        <!-- SNS Alerts -->
+        <mxCell id="mo-pp-sns" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#E7157B;strokeWidth=1.5;fontSize=9;fontColor=#333333;align=left;spacingLeft=8;spacingTop=4;fontStyle=0;" value="SNS Alerts (pricing):&#xa;• Batch job crash&#xa;• Partial pricing failure&#xa;• Rate validation rejection&#xa;• Lambda error spike" vertex="1">
+          <mxGeometry height="90" width="190" x="1220" y="250" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
-
   <diagram id="incident" name="Incident Response">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
@@ -759,7 +753,6 @@
         <mxCell id="ir-h" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#DC3545;strokeColor=none;fontColor=#FFFFFF;fontSize=16;fontStyle=1;verticalAlign=middle;align=center;" value="INCIDENT RESPONSE — INVESTIGATION FRAMEWORK" vertex="1">
           <mxGeometry height="40" width="1500" x="50" y="20" as="geometry" />
         </mxCell>
-
         <!-- Investigation steps (vertical) -->
         <mxCell id="ir-s1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#DC3545;fillOpacity=10;strokeColor=#DC3545;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#DC3545;" value="Step 1: Quantify the Symptom&#xa;How much did predictions shift?&#xa;Which segments affected?" vertex="1">
           <mxGeometry height="65" width="280" x="50" y="90" as="geometry" />
@@ -776,7 +769,6 @@
         <mxCell id="ir-s5" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#6C757D;fillOpacity=10;strokeColor=#6C757D;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#6C757D;" value="Step 5: Check Upstream&#xa;Source system changes?&#xa;Policy admin schema migration?" vertex="1">
           <mxGeometry height="65" width="280" x="50" y="450" as="geometry" />
         </mxCell>
-
         <!-- Investigation arrows -->
         <mxCell id="ir-e1" edge="1" parent="1" source="ir-s1" target="ir-s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
@@ -790,33 +782,28 @@
         <mxCell id="ir-e4" edge="1" parent="1" source="ir-s4" target="ir-s5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#999999;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
         <!-- Resolution lanes -->
         <mxCell id="ir-rh" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=14;fontStyle=1;fontColor=#232F3E;" value="Resolution Strategy" vertex="1">
           <mxGeometry height="30" width="300" x="700" y="80" as="geometry" />
         </mxCell>
-
         <mxCell id="ir-r1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#DC3545;fillOpacity=10;strokeColor=#DC3545;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#DC3545;verticalAlign=top;spacingTop=4;" value="Immediate (24h)" vertex="1">
           <mxGeometry height="150" width="240" x="500" y="120" as="geometry" />
         </mxCell>
         <mxCell id="ir-r1-t" parent="1" style="text;html=0;align=left;verticalAlign=top;resizable=0;points=[];fontSize=9;fontColor=#666666;" value="• Fix data/pipeline issue, re-score&#xa;• Roll back model if version mismatch&#xa;• If concept drift: communicate to&#xa;  business, trigger emergency retrain&#xa;• Notify users of affected scores" vertex="1">
           <mxGeometry height="90" width="220" x="510" y="160" as="geometry" />
         </mxCell>
-
         <mxCell id="ir-r2" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#DAA520;fillOpacity=10;strokeColor=#DAA520;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#DAA520;verticalAlign=top;spacingTop=4;" value="Short-Term (1–2 weeks)" vertex="1">
           <mxGeometry height="150" width="240" x="790" y="120" as="geometry" />
         </mxCell>
         <mxCell id="ir-r2-t" parent="1" style="text;html=0;align=left;verticalAlign=top;resizable=0;points=[];fontSize=9;fontColor=#666666;" value="• Retrain on latest 24 months&#xa;• Full eval gate: PR-AUC vs champion&#xa;• Fairness checks, calibration&#xa;• Add fallback encoding for&#xa;  unseen categorical values" vertex="1">
           <mxGeometry height="90" width="220" x="800" y="160" as="geometry" />
         </mxCell>
-
         <mxCell id="ir-r3" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#28A745;fillOpacity=10;strokeColor=#28A745;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#28A745;verticalAlign=top;spacingTop=4;" value="Long-Term Prevention" vertex="1">
           <mxGeometry height="150" width="240" x="1080" y="120" as="geometry" />
         </mxCell>
         <mxCell id="ir-r3-t" parent="1" style="text;html=0;align=left;verticalAlign=top;resizable=0;points=[];fontSize=9;fontColor=#666666;" value="• Auto data-quality gates&#xa;• Version-lock enforcement&#xa;• Prediction-distribution alarms&#xa;• Shadow scoring (challenger)&#xa;• Runbook + communication protocol" vertex="1">
           <mxGeometry height="90" width="220" x="1090" y="160" as="geometry" />
         </mxCell>
-
         <!-- Resolution arrows -->
         <mxCell id="ir-er1" edge="1" parent="1" source="ir-r1" target="ir-r2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#DC3545;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
@@ -827,7 +814,6 @@
       </root>
     </mxGraphModel>
   </diagram>
-
   <diagram id="consumers" name="Consumers &amp; Reporting">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
@@ -836,12 +822,10 @@
         <mxCell id="co-h" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#F2C811;strokeColor=none;fontColor=#3E3832;fontSize=16;fontStyle=1;verticalAlign=middle;align=center;" value="CONSUMERS &amp; REPORTING" vertex="1">
           <mxGeometry height="40" width="1500" x="50" y="20" as="geometry" />
         </mxCell>
-
         <!-- Gold Layer source -->
         <mxCell id="co-gold" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFD700;fillOpacity=12;strokeColor=#DAA520;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#B8860B;" value="GOLD Layer&#xa;(Fabric Delta table)&#xa;Scores + features" vertex="1">
           <mxGeometry height="90" width="200" x="50" y="140" as="geometry" />
         </mxCell>
-
         <!-- Power BI -->
         <mxCell id="co-pbi" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%23F2C811%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%2226%22%20width%3D%226%22%20height%3D%2214%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%2220%22%20width%3D%226%22%20height%3D%2220%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3Crect%20x%3D%2229%22%20y%3D%2214%22%20width%3D%226%22%20height%3D%2226%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
           <mxGeometry height="48" width="48" x="410" y="110" as="geometry" />
@@ -849,7 +833,6 @@
         <mxCell id="co-pbi-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=11;fontColor=#232F3E;fontStyle=1;" value="Power BI" vertex="1">
           <mxGeometry height="20" width="100" x="384" y="165" as="geometry" />
         </mxCell>
-
         <!-- Dashboard types -->
         <mxCell id="co-d1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F2C811;fillOpacity=10;strokeColor=#DAA520;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#3E3832;" value="Risk Score Distribution&#xa;Monthly histogram + trend" vertex="1">
           <mxGeometry height="55" width="190" x="650" y="90" as="geometry" />
@@ -860,7 +843,6 @@
         <mxCell id="co-d3" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F2C811;fillOpacity=10;strokeColor=#DAA520;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#3E3832;" value="Model Performance&#xa;PR-AUC, calibration curves" vertex="1">
           <mxGeometry height="55" width="190" x="650" y="230" as="geometry" />
         </mxCell>
-
         <mxCell id="co-epbi1" edge="1" parent="1" source="co-pbi" target="co-d1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DAA520;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
@@ -870,7 +852,6 @@
         <mxCell id="co-epbi3" edge="1" parent="1" source="co-pbi" target="co-d3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DAA520;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
         <!-- Users -->
         <mxCell id="co-uh" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontStyle=1;fontColor=#232F3E;" value="Stakeholders" vertex="1">
           <mxGeometry height="25" width="200" x="1020" y="80" as="geometry" />
@@ -884,7 +865,6 @@
         <mxCell id="co-u3" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#CCCCCC;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#666666;" value="Risk Officers&#xa;Portfolio monitoring" vertex="1">
           <mxGeometry height="55" width="180" x="1020" y="250" as="geometry" />
         </mxCell>
-
         <mxCell id="co-eu1" edge="1" parent="1" source="co-d1" target="co-u1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#CCCCCC;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
@@ -894,7 +874,6 @@
         <mxCell id="co-eu3" edge="1" parent="1" source="co-d3" target="co-u3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#CCCCCC;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
         <!-- Gold to Power BI arrow -->
         <mxCell id="co-egold" edge="1" parent="1" source="co-gold" target="co-pbi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#DAA520;endArrow=block;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
@@ -902,17 +881,617 @@
         <mxCell id="co-egold-l" parent="1" style="edgeLabel;html=0;align=center;verticalAlign=middle;fontSize=9;fontColor=#B8860B;fontStyle=1;" value="DirectQuery" vertex="1" connectable="0">
           <mxGeometry x="330" y="168" as="geometry" />
         </mxCell>
-
-        <!-- Cost note -->
-        <mxCell id="co-cost" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D4EDDA;strokeColor=#28A745;strokeWidth=1.5;fontSize=10;fontColor=#155724;align=left;spacingLeft=8;" value="Monthly Infrastructure Cost:&#xa;• SageMaker Batch Transform: ~$5&#xa;• S3 storage: &lt;$1&#xa;• Data Factory connector: &lt;$1&#xa;• CloudWatch: ~$3&#xa;• Model Monitor: ~$5&#xa;• KMS: &lt;$1&#xa;Total: ~$15/month" vertex="1">
-          <mxGeometry height="140" width="230" x="50" y="350" as="geometry" />
+        <!-- Pricing Pipeline Dashboards -->
+        <mxCell id="co-pp-h" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontStyle=1;fontColor=#7B1FA2;" value="Pricing Pipeline Dashboards" vertex="1">
+          <mxGeometry height="25" width="250" x="435" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-src" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;strokeColor=#7B1FA2;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#7B1FA2;" value="Pricing Lakehouse&#xa;(Delta tables via S3)&#xa;Prices + errors + manifests" vertex="1">
+          <mxGeometry height="80" width="200" x="50" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-d1" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;fillOpacity=30;strokeColor=#7B1FA2;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#4A148C;" value="Premium Summary&#xa;Weekly totals by industry" vertex="1">
+          <mxGeometry height="50" width="190" x="650" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-d2" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;fillOpacity=30;strokeColor=#7B1FA2;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#4A148C;" value="Pricing Errors&#xa;Failed policies + reasons" vertex="1">
+          <mxGeometry height="50" width="190" x="650" y="405" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-d3" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;fillOpacity=30;strokeColor=#7B1FA2;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#4A148C;" value="Pipeline Health&#xa;Run history + durations" vertex="1">
+          <mxGeometry height="50" width="190" x="650" y="470" as="geometry" />
+        </mxCell>
+        <!-- Pricing source to PBI -->
+        <mxCell id="co-pp-pbi" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%23F2C811%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%2226%22%20width%3D%226%22%20height%3D%2214%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%2220%22%20width%3D%226%22%20height%3D%2220%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3Crect%20x%3D%2229%22%20y%3D%2214%22%20width%3D%226%22%20height%3D%2226%22%20rx%3D%221.5%22%20fill%3D%22%233E3832%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="40" width="40" x="420" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-pbi-l" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=9;fontColor=#232F3E;fontStyle=1;" value="Power BI&#xa;(Direct Lake)" vertex="1">
+          <mxGeometry height="25" width="80" x="400" y="428" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-esrc" edge="1" parent="1" source="co-pp-src" target="co-pp-pbi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#7B1FA2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-ed1" edge="1" parent="1" source="co-pp-pbi" target="co-pp-d1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#7B1FA2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-ed2" edge="1" parent="1" source="co-pp-pbi" target="co-pp-d2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#7B1FA2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="co-pp-ed3" edge="1" parent="1" source="co-pp-pbi" target="co-pp-d3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#7B1FA2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Pricing dashboards to stakeholders -->
+        <mxCell id="co-pp-eu1" edge="1" parent="1" source="co-pp-d1" target="co-u1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1;strokeColor=#CCCCCC;dashed=1;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Cost note (updated with pricing pipeline) -->
+        <mxCell id="co-cost" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D4EDDA;strokeColor=#28A745;strokeWidth=1.5;fontSize=9;fontColor=#155724;align=left;spacingLeft=8;" value="Monthly Infrastructure Cost:&#xa;ML Pipeline:&#xa;• SageMaker Batch Transform: ~$5&#xa;• Model Monitor: ~$5&#xa;Pricing Pipeline:&#xa;• Glue Python Shell: ~$2&#xa;• Lambda (quote + validation): ~$1&#xa;Shared:&#xa;• S3 storage: &lt;$1  ·  CloudWatch: ~$3&#xa;• Data Pipeline connector: &lt;$1  ·  KMS: &lt;$1&#xa;Total: ~$18/month" vertex="1">
+          <mxGeometry height="160" width="230" x="50" y="530" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
+  <diagram id="pricing-pipeline" name="Pricing Pipeline (AWS)">
+    <mxGraphModel dx="1572" dy="1058" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="pp-title-bg" parent="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#232F3E;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="50" width="1520" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-title" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=18;fontStyle=1;fontColor=#FFFFFF;" value="PRICING PIPELINE — AWS BATCH + REAL-TIME ARCHITECTURE" vertex="1">
+          <mxGeometry height="50" width="1520" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-batch-label" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontStyle=1;fontColor=#4A90D9;" value="WEEKLY BATCH SCORING (Friday 06:00 SAST)" vertex="1">
+          <mxGeometry height="25" width="500" x="50" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-eb-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eventbridge;" value="" vertex="1">
+          <mxGeometry height="60" width="60" x="90" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-eb" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#232F3E;" value="EventBridge&#xa;Scheduler&#xa;cron(0 4 ? * FRI *)" vertex="1">
+          <mxGeometry height="45" width="140" x="50" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-sf-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.step_functions;" value="" vertex="1">
+          <mxGeometry height="60" width="60" x="300" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-sf" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#232F3E;" value="Step Functions&#xa;Orchestrator" vertex="1">
+          <mxGeometry height="30" width="140" x="260" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e1" edge="1" parent="1" source="pp-eb-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#E7157B;entryX=0;entryY=0.5;exitX=1;exitY=0.5;" target="pp-sf-icon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e1l" connectable="0" parent="pp-e1" style="edgeLabel;fontSize=9;fontColor=#666666;" value="triggers" vertex="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-s3in-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="" vertex="1">
+          <mxGeometry height="45" width="45" x="513" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-s3in" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=9;fontStyle=1;fontColor=#3F8624;" value="S3 Input: policies.csv · rate_table.csv" vertex="1">
+          <mxGeometry height="20" width="200" x="565" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-glue-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glue;" value="" vertex="1">
+          <mxGeometry height="60" width="60" x="505" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-glue" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#232F3E;" value="AWS Glue&#xa;Python Shell&#xa;(pricing.py)" vertex="1">
+          <mxGeometry height="40" width="140" x="465" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e2" edge="1" parent="1" source="pp-sf-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#8C4FFF;entryX=0;entryY=0.5;exitX=1;exitY=0.5;" target="pp-glue-icon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e2l" connectable="0" parent="pp-e2" style="edgeLabel;fontSize=9;fontColor=#666666;" value="starts job" vertex="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e3" edge="1" parent="1" source="pp-s3in-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#3F8624;entryX=0.5;entryY=0;exitX=0.5;exitY=1;" target="pp-glue-icon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e3l" connectable="0" parent="pp-e3" style="edgeLabel;fontSize=9;fontColor=#666666;" value="reads" vertex="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-s3out-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="" vertex="1">
+          <mxGeometry height="60" width="60" x="740" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-s3out" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#232F3E;" value="S3 Output Bucket" vertex="1">
+          <mxGeometry height="20" width="140" x="700" y="208" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e4" edge="1" parent="1" source="pp-glue-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#3F8624;entryX=0;entryY=0.5;exitX=1;exitY=0.5;" target="pp-s3out-icon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e4l" connectable="0" parent="pp-e4" style="edgeLabel;fontSize=9;fontColor=#666666;" value="writes" vertex="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-prices" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=8;fontStyle=0;fontColor=#333333;align=center;" value="output/prices/&#xa;run_date={DATE}" vertex="1">
+          <mxGeometry height="36" width="115" x="870" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-errors" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F8CECC;strokeColor=#B85450;fontSize=8;fontStyle=0;fontColor=#333333;align=center;" value="output/errors/&#xa;run_date={DATE}" vertex="1">
+          <mxGeometry height="36" width="115" x="870" y="151" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-manifest" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=8;fontStyle=0;fontColor=#333333;align=center;" value="output/manifests/&#xa;manifest.json" vertex="1">
+          <mxGeometry height="36" width="115" x="870" y="197" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e5a" edge="1" parent="1" source="pp-s3out-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#82B366;" target="pp-prices" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e5b" edge="1" parent="1" source="pp-s3out-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#B85450;" target="pp-errors" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e5c" edge="1" parent="1" source="pp-s3out-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#D6B656;" target="pp-manifest" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e6" edge="1" parent="1" source="pp-manifest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#D6B656;dashed=1;" target="pp-sf-icon" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="950" y="260" />
+              <mxPoint x="950" y="295" />
+              <mxPoint x="330" y="295" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pp-e6l" connectable="0" parent="pp-e6" style="edgeLabel;fontSize=8;fontColor=#666666;labelBackgroundColor=#FFFFFF;" value="reads manifest → decides alert path" vertex="1">
+          <mxGeometry relative="1" x="0.1" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pp-sns-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="305" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-sns" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=9;fontStyle=1;fontColor=#232F3E;" value="SNS Topic&#xa;pricing-alerts" vertex="1">
+          <mxGeometry height="25" width="120" x="270" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e7" edge="1" parent="1" source="pp-sf-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#E7157B;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="pp-sns-icon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ok" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=8;fontStyle=1;fontColor=#333333;align=center;" value="All OK → success email" vertex="1">
+          <mxGeometry height="30" width="125" x="50" y="322" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-partial" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=8;fontStyle=1;fontColor=#333333;align=center;" value="Partial errors → alert + IDs" vertex="1">
+          <mxGeometry height="30" width="135" x="45" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-crash" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F8CECC;strokeColor=#B85450;fontSize=8;fontStyle=1;fontColor=#333333;align=center;" value="Job crash → urgent alert" vertex="1">
+          <mxGeometry height="30" width="125" x="50" y="398" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e8a" edge="1" parent="1" source="pp-sns-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#82B366;" target="pp-ok" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e8b" edge="1" parent="1" source="pp-sns-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#D6B656;" target="pp-partial" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e8c" edge="1" parent="1" source="pp-sns-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#B85450;" target="pp-crash" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-cw-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=9;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;" value="" vertex="1">
+          <mxGeometry height="45" width="45" x="500" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-cw" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=9;fontStyle=1;fontColor=#232F3E;" value="CloudWatch&#xa;Logs &amp; Metrics" vertex="1">
+          <mxGeometry height="25" width="100" x="473" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-iam-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=9;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.identity_and_access_management;" value="" vertex="1">
+          <mxGeometry height="45" width="45" x="670" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-iam" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=9;fontStyle=1;fontColor=#232F3E;" value="IAM&#xa;Least Privilege" vertex="1">
+          <mxGeometry height="25" width="100" x="643" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-div1" parent="1" style="line;strokeWidth=1;strokeColor=#CCCCCC;dashed=1;" value="" vertex="1">
+          <mxGeometry height="10" width="1520" x="40" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-rt-label" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontStyle=1;fontColor=#ED7100;" value="REAL-TIME QUOTE (on-demand broker pricing)" vertex="1">
+          <mxGeometry height="25" width="500" x="50" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-broker" parent="1" style="shape=mxgraph.aws4.users;fillColor=#232F3E;fontColor=#232F3E;fontStyle=1;fontSize=10;align=center;verticalLabelPosition=bottom;verticalAlign=top;" value="Broker" vertex="1">
+          <mxGeometry height="50" width="63" x="88" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-apigw-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;" value="" vertex="1">
+          <mxGeometry height="60" width="60" x="300" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-apigw" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#232F3E;" value="API Gateway&#xa;POST /quote" vertex="1">
+          <mxGeometry height="30" width="120" x="270" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-lambda-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda_function;" value="" vertex="1">
+          <mxGeometry height="60" width="60" x="505" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-lambda" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#232F3E;" value="Lambda&#xa;(pricing.py)&#xa;TTL cache: 5 min" vertex="1">
+          <mxGeometry height="40" width="120" x="475" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-s3rates-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="" vertex="1">
+          <mxGeometry height="60" width="60" x="740" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-s3rates" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#232F3E;" value="S3&#xa;rate_table.csv" vertex="1">
+          <mxGeometry height="30" width="100" x="720" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e9" edge="1" parent="1" source="pp-broker" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#E7157B;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="pp-apigw-icon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e9l" connectable="0" parent="pp-e9" style="edgeLabel;fontSize=9;fontColor=#666666;" value="JSON request" vertex="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e10" edge="1" parent="1" source="pp-apigw-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#ED7100;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="pp-lambda-icon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e11" edge="1" parent="1" source="pp-lambda-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#3F8624;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="pp-s3rates-icon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e11l" connectable="0" parent="pp-e11" style="edgeLabel;fontSize=9;fontColor=#666666;" value="reads rates (cached)" vertex="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-resp" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=9;fontStyle=0;fontColor=#333333;align=center;" value="JSON Response&#xa;{premium: R24,000.00}" vertex="1">
+          <mxGeometry height="40" width="150" x="255" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e12" edge="1" parent="1" source="pp-lambda-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#82B366;dashed=1;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" target="pp-resp" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-div2" parent="1" style="line;strokeWidth=1;strokeColor=#CCCCCC;dashed=1;" value="" vertex="1">
+          <mxGeometry height="10" width="1520" x="40" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-fab-label" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontStyle=1;fontColor=#E8590C;" value="REPORTING — Microsoft Fabric (Friday 07:00 SAST)" vertex="1">
+          <mxGeometry height="25" width="500" x="50" y="725" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-fabpipe-icon" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M24%204L44%2024L24%2044L4%2024Z%22%20fill%3D%22%23E8590C%22%2F%3E%3Cpath%20d%3D%22M24%204L44%2024H24Z%22%20fill%3D%22%23FB923C%22%2F%3E%3Cpath%20d%3D%22M24%2024H44L24%2044Z%22%20fill%3D%22%23C2410C%22%2F%3E%3Cpath%20d%3D%22M4%2024L24%204V24Z%22%20fill%3D%22%23F97316%22%2F%3E%3Cpath%20d%3D%22M4%2024H24V44Z%22%20fill%3D%22%23EA580C%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="305" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-fabpipe" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#E8590C;" value="Fabric&#xa;Data Pipeline&#xa;(copies from S3)" vertex="1">
+          <mxGeometry height="45" width="130" x="265" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e13" edge="1" parent="1" source="pp-s3out-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#E8590C;" target="pp-fabpipe-icon" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770" y="710" />
+              <mxPoint x="200" y="710" />
+              <mxPoint x="200" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pp-e13l" connectable="0" parent="pp-e13" style="edgeLabel;fontSize=8;fontColor=#666666;labelBackgroundColor=#FFFFFF;" value="copies prices, errors, manifests" vertex="1">
+          <mxGeometry relative="1" x="-0.2" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pp-spark-icon" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2222%22%20fill%3D%22%23E25A1C%22%2F%3E%3Cpath%20d%3D%22M24%208l3%208-7%204%207%204-3%208%208-3%204%207%204-7%208%203-3-8%207-4-7-4%203-8-8%203-4-7-4%207z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="510" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-spark" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#E8590C;" value="Spark Notebook&#xa;transform → Delta" vertex="1">
+          <mxGeometry height="30" width="130" x="470" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e14" edge="1" parent="1" source="pp-fabpipe-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#E8590C;" target="pp-spark-icon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-lake-icon" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2212%22%20rx%3D%2218%22%20ry%3D%228%22%20fill%3D%22%234A90D9%22%2F%3E%3Cpath%20d%3D%22M6%2012v24c0%204.4%208.1%208%2018%208s18-3.6%2018-8V12c0%204.4-8.1%208-18%208S6%2016.4%206%2012z%22%20fill%3D%22%236CB4EE%22%2F%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2224%22%20rx%3D%2218%22%20ry%3D%228%22%20fill%3D%22none%22%20stroke%3D%22%234A90D9%22%20stroke-width%3D%221%22%20opacity%3D%220.5%22%2F%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2236%22%20rx%3D%2218%22%20ry%3D%228%22%20fill%3D%22none%22%20stroke%3D%22%234A90D9%22%20stroke-width%3D%221%22%20opacity%3D%220.3%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="725" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-lake" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#4A90D9;" value="Lakehouse&#xa;(Delta Tables)&#xa;prices · errors · run_summary" vertex="1">
+          <mxGeometry height="45" width="170" x="665" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e15" edge="1" parent="1" source="pp-spark-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#6C8EBF;" target="pp-lake-icon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-pbi-icon" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%226%22%20y%3D%224%22%20width%3D%2210%22%20height%3D%2240%22%20rx%3D%223%22%20fill%3D%22%23F2C811%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%2214%22%20width%3D%2210%22%20height%3D%2230%22%20rx%3D%223%22%20fill%3D%22%23E8A500%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2224%22%20width%3D%2210%22%20height%3D%2220%22%20rx%3D%223%22%20fill%3D%22%23D99B00%22%2F%3E%3C%2Fsvg%3E;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="935" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-pbi" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#3E3832;" value="Power BI&#xa;Dashboard&#xa;(Direct Lake)" vertex="1">
+          <mxGeometry height="45" width="120" x="900" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e16" edge="1" parent="1" source="pp-lake-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#DAA520;" target="pp-pbi-icon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-actuaries" parent="1" style="shape=mxgraph.aws4.users;fillColor=#232F3E;fontColor=#232F3E;fontStyle=1;fontSize=10;align=center;verticalLabelPosition=bottom;verticalAlign=top;" value="Actuaries &amp;&#xa;Business" vertex="1">
+          <mxGeometry height="50" width="63" x="1088" y="762" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e17" edge="1" parent="1" source="pp-pbi-icon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#DAA520;" target="pp-actuaries" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-shared" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#4A90D9;verticalAlign=middle;align=center;dashed=1;" value="SHARED: pricing.py&#xa;Decimal arithmetic · ROUND_HALF_UP&#xa;Effective-date rate lookup&#xa;Error-capturing result type&#xa;One source of truth for both paths" vertex="1">
+          <mxGeometry height="100" width="250" x="1120" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-e18" edge="1" parent="1" source="pp-shared" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#6C8EBF;dashed=1;entryX=1;entryY=0.5;exitX=0;exitY=0.5;" target="pp-glue-icon" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1060" y="150" />
+              <mxPoint x="1060" y="175" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pp-e19" edge="1" parent="1" source="pp-shared" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#6C8EBF;dashed=1;exitX=0;exitY=1;entryX=1;entryY=0.5;" target="pp-lambda-icon" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1060" y="200" />
+              <mxPoint x="1060" y="545" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pp-iam-note" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1;fontSize=9;fontColor=#856404;align=left;spacingLeft=8;" value="IAM: Least-privilege policies&#xa;• Glue: s3:Get/Put on pricing bucket only&#xa;• Lambda: s3:Get on rate table only&#xa;• Step Functions: glue:StartJobRun, sns:Publish" vertex="1">
+          <mxGeometry height="70" width="250" x="1120" y="240" as="geometry" />
+        </mxCell>
+        <!-- DIVIDER 3 -->
+        <mxCell id="pp-div3" parent="1" style="line;strokeWidth=1;strokeColor=#CCCCCC;dashed=1;" value="" vertex="1">
+          <mxGeometry height="10" width="1520" x="40" y="855" as="geometry" />
+        </mxCell>
+        <!-- SECTION: Rate Table Validation -->
+        <mxCell id="pp-val-label" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontStyle=1;fontColor=#DD344C;" value="RATE TABLE VALIDATION (on upload)" vertex="1">
+          <mxGeometry height="25" width="400" x="50" y="870" as="geometry" />
+        </mxCell>
+        <!-- Environment zone labels -->
+        <mxCell id="pp-zone-local" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ECEFF1;strokeColor=#90A4AE;strokeWidth=1;dashed=1;fontSize=9;fontStyle=1;fontColor=#546E7A;verticalAlign=top;spacingTop=2;align=center;" value="LOCAL" vertex="1">
+          <mxGeometry height="230" width="150" x="55" y="895" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-zone-staging" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF3E0;strokeColor=#FFB74D;strokeWidth=1;dashed=1;fontSize=9;fontStyle=1;fontColor=#E65100;verticalAlign=top;spacingTop=2;align=center;" value="STAGING" vertex="1">
+          <mxGeometry height="230" width="600" x="230" y="895" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-zone-prod" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#E8F5E9;strokeColor=#81C784;strokeWidth=1;dashed=1;fontSize=9;fontStyle=1;fontColor=#2E7D32;verticalAlign=top;spacingTop=2;align=center;" value="PRODUCTION" vertex="1">
+          <mxGeometry height="130" width="180" x="895" y="895" as="geometry" />
+        </mxCell>
+        <!-- Actuary uploads -->
+        <mxCell id="pp-actuary-upload" parent="1" style="shape=mxgraph.aws4.users;fillColor=#232F3E;fontColor=#232F3E;fontStyle=1;fontSize=10;align=center;verticalLabelPosition=bottom;verticalAlign=top;" value="Actuary&#xa;uploads CSV" vertex="1">
+          <mxGeometry height="50" width="63" x="88" y="920" as="geometry" />
+        </mxCell>
+        <!-- S3 Staging -->
+        <mxCell id="pp-s3staging-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="305" y="920" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-s3staging" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=9;fontStyle=1;fontColor=#3F8624;" value="S3 Staging&#xa;input/staging/" vertex="1">
+          <mxGeometry height="25" width="100" x="280" y="975" as="geometry" />
+        </mxCell>
+        <!-- Arrow: Actuary -> S3 Staging -->
+        <mxCell id="pp-ev1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#3F8624;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-actuary-upload" target="pp-s3staging-icon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ev1l" parent="pp-ev1" style="edgeLabel;fontSize=8;fontColor=#666666;" value="uploads new&#xa;rate_table.csv" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- S3 Event Trigger -->
+        <mxCell id="pp-s3event" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#3F8624;fillOpacity=10;strokeColor=#3F8624;strokeWidth=1;fontSize=8;fontStyle=2;fontColor=#3F8624;align=center;" value="S3 Event&#xa;Notification" vertex="1">
+          <mxGeometry height="30" width="80" x="395" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ev1b" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#3F8624;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-s3staging-icon" target="pp-s3event">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Validation Lambda -->
+        <mxCell id="pp-val-lambda-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda_function;" value="" vertex="1">
+          <mxGeometry height="55" width="55" x="530" y="917" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-val-lambda" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=9;fontStyle=1;fontColor=#232F3E;" value="Validation Lambda&#xa;validate_rate_table.py" vertex="1">
+          <mxGeometry height="25" width="140" x="488" y="977" as="geometry" />
+        </mxCell>
+        <!-- Arrow: S3 Event -> Validation Lambda -->
+        <mxCell id="pp-ev2" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#ED7100;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-s3event" target="pp-val-lambda-icon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ev2l" parent="pp-ev2" style="edgeLabel;fontSize=8;fontColor=#666666;" value="triggers" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Validation checks box -->
+        <mxCell id="pp-val-checks" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#CCCCCC;strokeWidth=1;fontSize=8;fontStyle=0;fontColor=#333333;align=left;spacingLeft=8;spacingTop=4;" value="Checks:&#xa;• Required columns exist&#xa;• No overlapping date windows&#xa;• All rates positive&#xa;• Dates parse correctly&#xa;• No missing industry/scheme keys" vertex="1">
+          <mxGeometry height="85" width="185" x="300" y="1035" as="geometry" />
+        </mxCell>
+        <!-- Dashed connector: Lambda to checks box -->
+        <mxCell id="pp-val-checks-link" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#CCCCCC;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="" edge="1" source="pp-val-lambda-icon" target="pp-val-checks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Pass path: SNS Validation Report to both -->
+        <mxCell id="pp-report-sns-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=9;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;" value="" vertex="1">
+          <mxGeometry height="40" width="40" x="650" y="920" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-report-sns-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=8;fontStyle=1;fontColor=#E7157B;" value="SNS Email&#xa;Validation Report" vertex="1">
+          <mxGeometry height="25" width="100" x="620" y="962" as="geometry" />
+        </mxCell>
+        <!-- Arrow: Lambda -> SNS report (pass) -->
+        <mxCell id="pp-ev3a" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#82B366;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" value="" edge="1" source="pp-val-lambda-icon" target="pp-report-sns-icon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ev3al" parent="pp-ev3a" style="edgeLabel;fontSize=8;fontColor=#82B366;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="PASS" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Validation summary box (what the email contains) -->
+        <mxCell id="pp-report-box" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#E8EAF6;strokeColor=#5C6BC0;strokeWidth=1;fontSize=7;fontStyle=0;fontColor=#333333;align=left;spacingLeft=6;spacingTop=3;" value="Report contains:&#xa;• Row count &amp; date range&#xa;• Rate summary (min/max)&#xa;• Columns validated&#xa;• Diff vs current production file" vertex="1">
+          <mxGeometry height="72" width="155" x="593" y="992" as="geometry" />
+        </mxCell>
+        <!-- Actuary receives notification -->
+        <mxCell id="pp-actuary-recv" parent="1" style="shape=mxgraph.aws4.users;fillColor=#232F3E;fontColor=#232F3E;fontStyle=0;fontSize=8;align=center;verticalLabelPosition=bottom;verticalAlign=top;" value="Actuary&#xa;(notified)" vertex="1">
+          <mxGeometry height="35" width="44" x="790" y="985" as="geometry" />
+        </mxCell>
+        <!-- Arrow: SNS -> Actuary (notification) -->
+        <mxCell id="pp-ev-actuary-notify" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#888888;dashed=1;exitX=1;exitY=0.8;entryX=0;entryY=0.5;" value="" edge="1" source="pp-report-sns-icon" target="pp-actuary-recv">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760" y="952" />
+              <mxPoint x="760" y="1003" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <!-- Senior Approver -->
+        <mxCell id="pp-senior-icon" parent="1" style="shape=mxgraph.aws4.users;fillColor=#5C6BC0;fontColor=#5C6BC0;fontStyle=1;fontSize=9;align=center;verticalLabelPosition=bottom;verticalAlign=top;" value="Senior Approver&#xa;reviews &amp; approves" vertex="1">
+          <mxGeometry height="40" width="50" x="793" y="917" as="geometry" />
+        </mxCell>
+        <!-- Arrow: SNS -> Senior (review) -->
+        <mxCell id="pp-ev-senior-review" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#5C6BC0;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" value="" edge="1" source="pp-report-sns-icon" target="pp-senior-icon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ev-senior-review-l" parent="pp-ev-senior-review" style="edgeLabel;fontSize=7;fontColor=#5C6BC0;fontStyle=2;labelBackgroundColor=#FFFFFF;" value="reviews report" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- S3 Production (shifted right) -->
+        <mxCell id="pp-s3prod-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="955" y="917" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-s3prod" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=9;fontStyle=1;fontColor=#3F8624;" value="S3 Production&#xa;input/rate_table.csv" vertex="1">
+          <mxGeometry height="25" width="120" x="920" y="972" as="geometry" />
+        </mxCell>
+        <!-- Arrow: Senior -> S3 Production (approved) -->
+        <mxCell id="pp-ev3b" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#82B366;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-senior-icon" target="pp-s3prod-icon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ev3bl" parent="pp-ev3b" style="edgeLabel;fontSize=8;fontColor=#82B366;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="Approved → promote" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Pass checkmark -->
+        <mxCell id="pp-pass" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=9;fontStyle=1;fontColor=#333333;align=center;" value="Ready for&#xa;next pricing run" vertex="1">
+          <mxGeometry height="35" width="110" x="925" y="1002" as="geometry" />
+        </mxCell>
+        <!-- Fail path: SNS Alert -->
+        <mxCell id="pp-val-sns-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=8;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;" value="SNS Reject Alert" vertex="1">
+          <mxGeometry height="40" width="40" x="540" y="1075" as="geometry" />
+        </mxCell>
+        <!-- Arrow: Lambda -> SNS (fail) -->
+        <mxCell id="pp-ev4" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#B85450;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="" edge="1" source="pp-val-lambda-icon" target="pp-val-sns-icon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ev4l" parent="pp-ev4" style="edgeLabel;fontSize=8;fontColor=#B85450;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="FAIL" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Fail detail -->
+        <mxCell id="pp-fail" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F8CECC;strokeColor=#B85450;fontSize=7;fontStyle=0;fontColor=#333333;align=center;" value="File stays in staging&#xa;Old rate_table.csv unchanged&#xa;Actuary fixes &amp; re-uploads" vertex="1">
+          <mxGeometry height="40" width="150" x="650" y="1075" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ev5" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#B85450;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-val-sns-icon" target="pp-fail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ev5l" parent="pp-ev5" style="edgeLabel;fontSize=7;fontColor=#B85450;fontStyle=2;labelBackgroundColor=#FFFFFF;" value="reject + alert" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- SECTION: Document Ingestion (LLM-powered) -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- Section divider -->
+        <mxCell id="pp-ing-divider" parent="1" style="line;strokeWidth=1;strokeColor=#CCCCCC;dashed=1;dashPattern=8 4;" vertex="1">
+          <mxGeometry height="1" width="1050" x="50" y="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ing-label" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontStyle=1;fontColor=#7B1FA2;" value="DOCUMENT INGESTION (LLM-powered)" vertex="1">
+          <mxGeometry height="25" width="400" x="50" y="1165" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ing-subtitle" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=9;fontStyle=2;fontColor=#888888;" value="Unstructured documents → production-ready CSV via Textract + Bedrock + actuary review" vertex="1">
+          <mxGeometry height="18" width="550" x="50" y="1188" as="geometry" />
+        </mxCell>
 
+        <!-- Document source -->
+        <mxCell id="pp-doc-source" parent="1" style="shape=mxgraph.aws4.users;fillColor=#232F3E;fontColor=#232F3E;fontStyle=1;fontSize=9;align=center;verticalLabelPosition=bottom;verticalAlign=top;" value="Rates arrive&#xa;(PDF / Excel / scan)" vertex="1">
+          <mxGeometry height="45" width="56" x="72" y="1220" as="geometry" />
+        </mxCell>
+
+        <!-- S3 Documents landing zone -->
+        <mxCell id="pp-s3docs-icon" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=9;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="" vertex="1">
+          <mxGeometry height="45" width="45" x="200" y="1222" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-s3docs-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=8;fontStyle=1;fontColor=#3F8624;" value="S3&#xa;input/documents/" vertex="1">
+          <mxGeometry height="22" width="90" x="178" y="1272" as="geometry" />
+        </mxCell>
+        <!-- Arrow: source -> S3 docs -->
+        <mxCell id="pp-ing-e1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#7B1FA2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-doc-source" target="pp-s3docs-icon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ing-e1l" parent="pp-ing-e1" style="edgeLabel;fontSize=7;fontColor=#666666;" value="uploads" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Processing Lambda -->
+        <mxCell id="pp-proc-lambda" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=9;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda_function;" value="" vertex="1">
+          <mxGeometry height="48" width="48" x="310" y="1220" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-proc-lambda-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=8;fontStyle=1;fontColor=#232F3E;" value="Document&#xa;Processing Lambda" vertex="1">
+          <mxGeometry height="22" width="100" x="284" y="1272" as="geometry" />
+        </mxCell>
+        <!-- Arrow: S3 docs -> Lambda -->
+        <mxCell id="pp-ing-e2" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#ED7100;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-s3docs-icon" target="pp-proc-lambda">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ing-e2l" parent="pp-ing-e2" style="edgeLabel;fontSize=7;fontColor=#666666;" value="S3 event" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Amazon Textract -->
+        <mxCell id="pp-textract" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=9;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.textract;" value="" vertex="1">
+          <mxGeometry height="48" width="48" x="430" y="1220" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-textract-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=8;fontStyle=1;fontColor=#01A88D;" value="Amazon Textract&#xa;OCR + tables" vertex="1">
+          <mxGeometry height="22" width="90" x="409" y="1272" as="geometry" />
+        </mxCell>
+        <!-- Arrow: Lambda -> Textract -->
+        <mxCell id="pp-ing-e3" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#01A88D;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-proc-lambda" target="pp-textract">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Amazon Bedrock (Claude) -->
+        <mxCell id="pp-bedrock" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#01A88D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=9;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;" value="" vertex="1">
+          <mxGeometry height="48" width="48" x="550" y="1220" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-bedrock-label" parent="1" style="text;html=0;align=center;verticalAlign=top;resizable=0;points=[];fontSize=8;fontStyle=1;fontColor=#7B1FA2;" value="Amazon Bedrock&#xa;(Claude) interprets&#xa;→ production schema" vertex="1">
+          <mxGeometry height="30" width="100" x="524" y="1272" as="geometry" />
+        </mxCell>
+        <!-- Arrow: Textract -> Bedrock -->
+        <mxCell id="pp-ing-e4" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#7B1FA2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-textract" target="pp-bedrock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ing-e4l" parent="pp-ing-e4" style="edgeLabel;fontSize=7;fontColor=#666666;" value="raw text&#xa;+ tables" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Template Review UI -->
+        <mxCell id="pp-template-ui" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EDE7F6;strokeColor=#7B1FA2;strokeWidth=2;fontSize=9;fontStyle=1;fontColor=#4A148C;align=center;verticalAlign=top;spacingTop=5;" value="Template Review UI&#xa;(internal web app)" vertex="1">
+          <mxGeometry height="90" width="140" x="680" y="1210" as="geometry" />
+        </mxCell>
+        <!-- Template preview content inside -->
+        <mxCell id="pp-template-preview" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#B39DDB;strokeWidth=1;fontSize=6;fontStyle=0;fontColor=#333333;align=left;spacingLeft=4;spacingTop=2;" value="industry | scheme | rate&#xa;B05       | employer | 2.35&#xa;C12       | voluntary | 1.80&#xa;D01       | employer | 3.10&#xa;eff_from: 2025-07-01&#xa;eff_to:    2026-06-30" vertex="1">
+          <mxGeometry height="52" width="124" x="688" y="1242" as="geometry" />
+        </mxCell>
+        <!-- Arrow: Bedrock -> Template UI -->
+        <mxCell id="pp-ing-e5" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#7B1FA2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="" edge="1" source="pp-bedrock" target="pp-template-ui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pp-ing-e5l" parent="pp-ing-e5" style="edgeLabel;fontSize=7;fontColor=#666666;" value="structured&#xa;JSON" vertex="1" connectable="0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Actuary reviews in template -->
+        <mxCell id="pp-ing-actuary" parent="1" style="shape=mxgraph.aws4.users;fillColor=#232F3E;fontColor=#232F3E;fontStyle=1;fontSize=8;align=center;verticalLabelPosition=bottom;verticalAlign=top;" value="Actuary reviews&#xa;&amp; edits in template" vertex="1">
+          <mxGeometry height="40" width="50" x="870" y="1225" as="geometry" />
+        </mxCell>
+        <!-- Arrow: Template -> Actuary -->
+        <mxCell id="pp-ing-e6" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#7B1FA2;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" value="" edge="1" source="pp-template-ui" target="pp-ing-actuary">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: Actuary submits -> S3 Staging (connects to validation pipeline above) -->
+        <mxCell id="pp-ing-e7" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#3F8624;dashed=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" value="" edge="1" source="pp-ing-actuary" target="pp-s3staging-icon">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="895" y="1195" />
+              <mxPoint x="1060" y="1195" />
+              <mxPoint x="1060" y="1140" />
+              <mxPoint x="160" y="1140" />
+              <mxPoint x="160" y="980" />
+              <mxPoint x="330" y="980" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pp-ing-e7l" parent="pp-ing-e7" style="edgeLabel;fontSize=8;fontColor=#3F8624;fontStyle=1;labelBackgroundColor=#FFFFFF;" value="Submit CSV → input/staging/&#xa;(enters validation pipeline above)" vertex="1" connectable="0">
+          <mxGeometry x="-0.65" relative="1" as="geometry">
+            <mxPoint x="30" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Confidence flags callout -->
+        <mxCell id="pp-ing-confidence" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF9C4;strokeColor=#F9A825;strokeWidth=1;fontSize=7;fontStyle=0;fontColor=#333333;align=left;spacingLeft=5;spacingTop=3;" value="⚠ Low-confidence cells highlighted&#xa;Original document shown side-by-side&#xa;Diff vs current production rates" vertex="1">
+          <mxGeometry height="42" width="175" x="690" y="1310" as="geometry" />
+        </mxCell>
+        <!-- Dashed link from template to confidence box -->
+        <mxCell id="pp-ing-conf-link" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1;strokeColor=#F9A825;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="" edge="1" source="pp-template-ui" target="pp-ing-confidence">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
   <diagram id="databricks" name="Option C: End-to-End Databricks">
-    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+    <mxGraphModel dx="1552" dy="1044" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -922,17 +1501,12 @@
         <mxCell id="db-sub" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#888888;" value="Databricks Lakehouse Platform  ·  Unity Catalog Governance  ·  MLflow Native  ·  South Africa North / af-south-1" vertex="1">
           <mxGeometry height="20" width="1500" x="50" y="60" as="geometry" />
         </mxCell>
-
-        <!-- Platform boundary -->
         <mxCell id="db-plat" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#FF3621;strokeWidth=2.5;arcSize=3;verticalAlign=top;fontStyle=1;fontSize=13;fontColor=#FF3621;spacingTop=5;spacingLeft=12;" value="Databricks Lakehouse Platform — Unity Catalog" vertex="1">
           <mxGeometry height="470" width="1480" x="60" y="90" as="geometry" />
         </mxCell>
-
-        <!-- Row 1: Medallion Data Layers -->
         <mxCell id="db-dh" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" value="Data Layer (Delta Lake)" vertex="1">
           <mxGeometry height="25" width="250" x="90" y="120" as="geometry" />
         </mxCell>
-
         <mxCell id="db-src" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#CCCCCC;fontSize=10;fontStyle=1;" value="Source Systems&#xa;Policy · Claims · HR" vertex="1">
           <mxGeometry height="55" width="150" x="90" y="150" as="geometry" />
         </mxCell>
@@ -948,25 +1522,21 @@
         <mxCell id="db-scores" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="SCORES&#xa;Predictions Delta table" vertex="1">
           <mxGeometry height="55" width="170" x="970" y="150" as="geometry" />
         </mxCell>
-
-        <mxCell id="db-esrc" edge="1" parent="1" source="db-src" target="db-br" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#CD7F32;endArrow=block;endFill=1;">
+        <mxCell id="db-esrc" edge="1" parent="1" source="db-src" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#CD7F32;endArrow=block;endFill=1;" target="db-br">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="db-ebr" edge="1" parent="1" source="db-br" target="db-si" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#808080;endArrow=block;endFill=1;">
+        <mxCell id="db-ebr" edge="1" parent="1" source="db-br" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#808080;endArrow=block;endFill=1;" target="db-si">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="db-esi" edge="1" parent="1" source="db-si" target="db-go" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DAA520;endArrow=block;endFill=1;">
+        <mxCell id="db-esi" edge="1" parent="1" source="db-si" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DAA520;endArrow=block;endFill=1;" target="db-go">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="db-ego" edge="1" parent="1" source="db-go" target="db-scores" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;">
+        <mxCell id="db-ego" edge="1" parent="1" source="db-go" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;" target="db-scores">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <!-- Row 2: ML Layer -->
         <mxCell id="db-mh" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" value="ML Layer (MLflow + Jobs)" vertex="1">
           <mxGeometry height="25" width="250" x="90" y="230" as="geometry" />
         </mxCell>
-
         <mxCell id="db-nb" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="Notebooks&#xa;Feature engineering&#xa;(data_processing.py)" vertex="1">
           <mxGeometry height="65" width="170" x="90" y="260" as="geometry" />
         </mxCell>
@@ -982,25 +1552,22 @@
         <mxCell id="db-mon" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="Lakehouse Monitoring&#xa;Drift detection (PSI)&#xa;Data quality tracking" vertex="1">
           <mxGeometry height="65" width="170" x="970" y="260" as="geometry" />
         </mxCell>
-
-        <mxCell id="db-enb" edge="1" parent="1" source="db-nb" target="db-mlf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;">
+        <mxCell id="db-enb" edge="1" parent="1" source="db-nb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;" target="db-mlf">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="db-emlf" edge="1" parent="1" source="db-mlf" target="db-reg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;">
+        <mxCell id="db-emlf" edge="1" parent="1" source="db-mlf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;" target="db-reg">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="db-ereg" edge="1" parent="1" source="db-reg" target="db-job" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;">
+        <mxCell id="db-ereg" edge="1" parent="1" source="db-reg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;" target="db-job">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="db-ejob" edge="1" parent="1" source="db-job" target="db-mon" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;">
+        <mxCell id="db-ejob" edge="1" parent="1" source="db-job" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#FF3621;endArrow=block;endFill=1;" target="db-mon">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <!-- Vertical connections -->
-        <mxCell id="db-vgo" edge="1" parent="1" source="db-go" target="db-nb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1;strokeColor=#999999;endArrow=block;endFill=1;dashed=1;">
+        <mxCell id="db-vgo" edge="1" parent="1" source="db-go" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1;strokeColor=#999999;endArrow=block;endFill=1;dashed=1;" target="db-nb">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="db-vjob" edge="1" parent="1" source="db-job" target="db-scores" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1;strokeColor=#999999;endArrow=block;endFill=1;dashed=1;">
+        <mxCell id="db-vjob" edge="1" parent="1" source="db-job" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1;strokeColor=#999999;endArrow=block;endFill=1;dashed=1;" target="db-scores">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="920" y="293" />
@@ -1009,12 +1576,9 @@
             </Array>
           </mxGeometry>
         </mxCell>
-
-        <!-- Row 3: Governance + Serving -->
         <mxCell id="db-gh" parent="1" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" value="Governance &amp; Serving" vertex="1">
           <mxGeometry height="25" width="250" x="90" y="350" as="geometry" />
         </mxCell>
-
         <mxCell id="db-uc" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=2;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="Unity Catalog&#xa;• Table + model ACLs&#xa;• Audit logging&#xa;• Data lineage&#xa;• Column-level security" vertex="1">
           <mxGeometry height="85" width="200" x="90" y="380" as="geometry" />
         </mxCell>
@@ -1027,8 +1591,6 @@
         <mxCell id="db-sql" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FF3621;fillOpacity=10;strokeColor=#FF3621;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#FF3621;" value="SQL Warehouse&#xa;Dashboards + alerts&#xa;Power BI via Partner Connect" vertex="1">
           <mxGeometry height="65" width="190" x="810" y="390" as="geometry" />
         </mxCell>
-
-        <!-- Consumers outside the platform -->
         <mxCell id="db-ch" parent="1" style="text;html=0;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontStyle=1;fontColor=#232F3E;" value="Consumers" vertex="1">
           <mxGeometry height="25" width="200" x="690" y="580" as="geometry" />
         </mxCell>
@@ -1038,19 +1600,15 @@
         <mxCell id="db-pbi" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F2C811;fillOpacity=15;strokeColor=#DAA520;strokeWidth=1.5;fontSize=10;fontStyle=1;fontColor=#3E3832;" value="Power BI&#xa;Actuarial dashboards" vertex="1">
           <mxGeometry height="60" width="160" x="730" y="610" as="geometry" />
         </mxCell>
-        <mxCell id="db-eact" edge="1" parent="1" source="db-sql" target="db-act" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#CCCCCC;endArrow=block;endFill=1;">
+        <mxCell id="db-eact" edge="1" parent="1" source="db-sql" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#CCCCCC;endArrow=block;endFill=1;" target="db-act">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="db-epbi" edge="1" parent="1" source="db-sql" target="db-pbi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DAA520;endArrow=block;endFill=1;">
+        <mxCell id="db-epbi" edge="1" parent="1" source="db-sql" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;strokeColor=#DAA520;endArrow=block;endFill=1;" target="db-pbi">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <!-- Key advantage callout -->
         <mxCell id="db-note" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D4EDDA;strokeColor=#28A745;strokeWidth=1.5;fontSize=10;fontColor=#155724;align=left;spacingLeft=8;" value="Key difference from Option A:&#xa;• No cross-cloud data transfer&#xa;• Single governance layer (Unity Catalog)&#xa;• Native MLflow (no SageMaker APIs)&#xa;• Model Serving scales to zero&#xa;• One platform to operate and secure" vertex="1">
           <mxGeometry height="105" width="260" x="1250" y="140" as="geometry" />
         </mxCell>
-
-        <!-- Trade-off callout -->
         <mxCell id="db-trade" parent="1" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF3CD;strokeColor=#DAA520;strokeWidth=1.5;fontSize=10;fontColor=#856404;align=left;spacingLeft=8;" value="Trade-offs vs Option A:&#xa;• Databricks licence required&#xa;• Higher per-unit compute cost (DBU)&#xa;• Fabric migration if data team stays&#xa;• Check SA region feature availability" vertex="1">
           <mxGeometry height="90" width="260" x="1250" y="270" as="geometry" />
         </mxCell>
